@@ -25,10 +25,10 @@ const COLORS = [
 ];
 
 const TYPE = [
-  { name: "--text-5xl", size: "40px", sample: "语义 token" },
-  { name: "--text-3xl", size: "28px", sample: "区块标题" },
-  { name: "--text-xl", size: "20px", sample: "卡片标题" },
-  { name: "--text-base", size: "15px", sample: "正文与标签" },
+  { name: "--text-5xl", size: "72px", sample: "语义 token" },
+  { name: "--text-3xl", size: "36px", sample: "区块标题" },
+  { name: "--text-xl", size: "22px", sample: "卡片标题" },
+  { name: "--text-base", size: "16px", sample: "正文与标签" },
   { name: "--text-sm", size: "14px", sample: "辅助说明" },
   { name: "--text-xs", size: "12px", sample: "最小的标记文字" },
 ];
@@ -40,16 +40,18 @@ const SPACING = [
   { name: "--space-4", value: "16px" },
   { name: "--space-5", value: "20px" },
   { name: "--space-6", value: "24px" },
-  { name: "--space-8", value: "48px" },
-  { name: "--space-10", value: "64px" },
-  { name: "--space-12", value: "96px" },
-  { name: "--space-16", value: "120px" },
+  { name: "--space-8", value: "32px" },
+  { name: "--space-10", value: "40px" },
+  { name: "--space-12", value: "48px" },
+  { name: "--space-16", value: "64px" },
+  { name: "--space-20", value: "80px" },
+  { name: "--space-24", value: "96px" },
 ];
 
 const METRICS = [
   { label: "圆角 · 控件", value: "--radius-control 18px" },
   { label: "圆角 · 面板", value: "--radius-panel 26px" },
-  { label: "圆角 · 卡片", value: "--radius-surface 24px" },
+  { label: "圆角 · 卡片", value: "--radius-surface 34px" },
   { label: "控件高度 · sm", value: "--control-height-sm 36px" },
   { label: "控件高度 · md", value: "--control-height-md 44px" },
   { label: "控件高度 · lg", value: "--control-height-lg 50px" },
