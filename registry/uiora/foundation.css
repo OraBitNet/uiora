@@ -12,25 +12,21 @@
 
 :root {
   /* Type families ------------------------------------------------------- */
-  --font-body: var(--font-inter, "Inter Variable"), "Inter", ui-sans-serif,
-    -apple-system, "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC",
-    "Microsoft YaHei", sans-serif;
-  --font-display: var(--font-geist, "Geist Variable"), var(--font-inter),
-    "Inter", ui-sans-serif, -apple-system, "Segoe UI", "PingFang SC",
-    "Microsoft YaHei", sans-serif;
+  --font-body: var(--font-inter, "Inter Variable"), sans-serif;
+  --font-display: var(--font-geist, "Geist Variable"), sans-serif;
   --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
     "Liberation Mono", monospace;
 
   /* Type scale ---------------------------------------------------------- */
   --text-xs: 0.75rem; /* 12 */
   --text-sm: 0.875rem; /* 14 */
-  --text-base: 0.9375rem; /* 15 */
-  --text-lg: 1.0625rem; /* 17 */
-  --text-xl: 1.25rem; /* 20 */
-  --text-2xl: 1.375rem; /* 22 */
-  --text-3xl: 1.75rem; /* 28 */
-  --text-4xl: 2.125rem; /* 34 */
-  --text-5xl: 2.5rem; /* 40 */
+  --text-base: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18 */
+  --text-xl: 1.375rem; /* 22 */
+  --text-2xl: 1.75rem; /* 28 */
+  --text-3xl: 2.25rem; /* 36 */
+  --text-4xl: 3.25rem; /* 52 */
+  --text-5xl: 4.5rem; /* 72 */
   --text-field: 0.875rem; /* 14, 16 on phones */
 
   --leading-display: 1.1;
@@ -40,22 +36,24 @@
   --tracking-body: -0.01em;
 
   /* Spacing, 4px grid --------------------------------------------------- */
-  --space-1: 4px;
-  --space-2: 8px;
-  --space-3: 12px;
-  --space-4: 16px;
-  --space-5: 20px;
-  --space-6: 24px;
-  --space-8: 48px;
-  --space-10: 64px;
-  --space-12: 96px;
-  --space-16: 120px;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+  --space-20: 5rem;
+  --space-24: 6rem;
 
   /* Radii, concentric --------------------------------------------------- */
   --radius-sm: 8px;
-  --radius-control: 18px;
-  --radius-panel: 26px;
-  --radius-surface: 24px;
+  --radius-control: 1.125rem;
+  --radius-panel: 1.625rem;
+  --radius-surface: 2.125rem;
   --radius-pill: 9999px;
 
   /* Control heights ----------------------------------------------------- */
@@ -130,45 +128,6 @@
 }
 
 /* ==========================================================================
-   Accent hues. These drive the chart series and the default accent family;
-   the exact accent values below are set per data-accent, in both themes.
-   ========================================================================== */
-
-:root,
-[data-accent="neutral"] {
-  --accent-hue: 265;
-  --accent-chroma: 0.008;
-}
-[data-accent="violet"] {
-  --accent-hue: 292;
-  --accent-chroma: 0.2;
-}
-[data-accent="blue"] {
-  --accent-hue: 258;
-  --accent-chroma: 0.19;
-}
-[data-accent="green"] {
-  --accent-hue: 152;
-  --accent-chroma: 0.16;
-}
-[data-accent="amber"] {
-  --accent-hue: 78;
-  --accent-chroma: 0.14;
-}
-[data-accent="orange"] {
-  --accent-hue: 52;
-  --accent-chroma: 0.17;
-}
-[data-accent="coral"] {
-  --accent-hue: 28;
-  --accent-chroma: 0.17;
-}
-[data-accent="rose"] {
-  --accent-hue: 8;
-  --accent-chroma: 0.18;
-}
-
-/* ==========================================================================
    Light theme (default)
    ========================================================================== */
 
@@ -222,6 +181,7 @@
   --success: var(--tone-green);
   --warning: var(--tone-amber);
   --danger: var(--tone-rose);
+  --info: var(--tone-sky);
   --success-subtle: color-mix(in oklab, var(--success) 12%, var(--surface));
   --warning-subtle: color-mix(in oklab, var(--warning) 14%, var(--surface));
   --danger-subtle: color-mix(in oklab, var(--danger) 12%, var(--surface));
@@ -240,10 +200,10 @@
   --control-fill: var(--control-on);
 
   /* Chart series */
-  --series-1: oklch(54% 0.15 var(--accent-hue));
-  --series-2: oklch(62% 0.12 195);
-  --series-3: oklch(66% 0.11 150);
-  --series-4: oklch(72% 0.1 75);
+  --series-1: #1f7dcf;
+  --series-2: #7128a5;
+  --series-3: #e58f00;
+  --series-4: #009e84;
 
   color-scheme: light;
 }
@@ -289,16 +249,113 @@
     0 1px 2px oklch(0% 0 0 / 0.35), 0 2px 6px oklch(0% 0 0 / 0.2);
   --control-fill: oklch(62% 0 0);
 
-  --series-1: oklch(70% 0.14 var(--accent-hue));
-  --series-2: oklch(74% 0.1 195);
-  --series-3: oklch(78% 0.1 150);
-  --series-4: oklch(82% 0.09 75);
+  --series-1: #55adff;
+  --series-2: #9c37be;
+  --series-3: #e66e00;
+  --series-4: #00a861;
 
   --shadow-resting: 0 1px 2px oklch(0% 0 0 / 0.18);
   --shadow-raised: 0 8px 22px oklch(0% 0 0 / 0.22);
   --shadow-floating: 0 22px 55px oklch(0% 0 0 / 0.34);
 
   color-scheme: dark;
+}
+
+/* Chart series follow the accent when the browser supports relative color. */
+@supports (color: oklch(from red clamp(0.4, l * sign(max(c - 0.02, 0)) + 0.5, 0.8) c h)) {
+  :root {
+    --series-1: oklch(
+      from var(--accent)
+        calc(l * sign(max(c - 0.02, 0)) + 0.58 * (1 - sign(max(c - 0.02, 0))))
+        calc(c * sign(max(c - 0.02, 0)) + 0.15 * (1 - sign(max(c - 0.02, 0))))
+        calc(h * sign(max(c - 0.02, 0)) + 250 * (1 - sign(max(c - 0.02, 0))))
+    );
+    --series-2: oklch(
+      from var(--accent)
+        clamp(
+          0.45,
+          l * sign(max(c - 0.02, 0)) + 0.58 * (1 - sign(max(c - 0.02, 0))) -
+            0.25,
+          0.76
+        )
+        0.19
+        calc(
+          h * sign(max(c - 0.02, 0)) + 250 * (1 - sign(max(c - 0.02, 0))) + 57
+        )
+    );
+    --series-3: oklch(
+      from var(--accent)
+        clamp(
+          0.45,
+          l * sign(max(c - 0.02, 0)) + 0.58 * (1 - sign(max(c - 0.02, 0))) +
+            0.14,
+          0.76
+        )
+        0.18
+        calc(
+          h * sign(max(c - 0.02, 0)) + 250 * (1 - sign(max(c - 0.02, 0))) + 184
+        )
+    );
+    --series-4: oklch(
+      from var(--accent)
+        clamp(
+          0.45,
+          l * sign(max(c - 0.02, 0)) + 0.58 * (1 - sign(max(c - 0.02, 0))),
+          0.76
+        )
+        0.21
+        calc(
+          h * sign(max(c - 0.02, 0)) + 250 * (1 - sign(max(c - 0.02, 0))) + 292
+        )
+    );
+  }
+  :root[data-theme="dark"] {
+    --series-1: oklch(
+      from var(--accent)
+        calc(l * sign(max(c - 0.02, 0)) + 0.73 * (1 - sign(max(c - 0.02, 0))))
+        calc(c * sign(max(c - 0.02, 0)) + 0.15 * (1 - sign(max(c - 0.02, 0))))
+        calc(h * sign(max(c - 0.02, 0)) + 250 * (1 - sign(max(c - 0.02, 0))))
+    );
+    --series-2: oklch(
+      from var(--accent)
+        clamp(
+          0.485,
+          l * sign(max(c - 0.02, 0)) + 0.73 * (1 - sign(max(c - 0.02, 0))) -
+            0.19,
+          0.665
+        )
+        0.21
+        calc(
+          h * sign(max(c - 0.02, 0)) + 250 * (1 - sign(max(c - 0.02, 0))) + 66
+        )
+    );
+    --series-3: oklch(
+      from var(--accent)
+        clamp(
+          0.485,
+          l * sign(max(c - 0.02, 0)) + 0.73 * (1 - sign(max(c - 0.02, 0))) +
+            0.02,
+          0.665
+        )
+        0.21
+        calc(
+          h * sign(max(c - 0.02, 0)) + 250 * (1 - sign(max(c - 0.02, 0))) + 175
+        )
+    );
+    --series-4: oklch(
+      from var(--accent)
+        clamp(
+          0.485,
+          l * sign(max(c - 0.02, 0)) + 0.73 * (1 - sign(max(c - 0.02, 0))) -
+            0.1,
+          0.665
+        )
+        0.18
+        calc(
+          h * sign(max(c - 0.02, 0)) + 250 * (1 - sign(max(c - 0.02, 0))) + 270
+        )
+    );
+  }
 }
 
 /* ==========================================================================

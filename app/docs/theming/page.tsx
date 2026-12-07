@@ -12,9 +12,11 @@ export const metadata: Metadata = {
 const themeSnippet = `<html lang="zh-CN" data-theme="light" data-accent="neutral">`;
 
 const overrideSnippet = `:root {
-  /* 换一个强调色：只改色相与彩度，浅色/深色会自动重算 */
-  --accent-hue: 292;
-  --accent-chroma: 0.2;
+  /* 自定义强调色：四个角色一起覆盖 */
+  --accent: #7747ff;
+  --accent-strong: #5528ce;
+  --accent-subtle: rgb(119 71 255 / 0.13);
+  --accent-foreground: var(--background);
 
   /* 换控件圆角 */
   --radius-control: 12px;
@@ -134,9 +136,8 @@ export default function ThemingPage() {
         </p>
         <CodeBlock code={overrideSnippet} />
         <p className="s-body">
-          如果覆盖 --accent，记得同时给出 --accent-strong、--accent-subtle 与
-          --accent-foreground；更稳妥的做法是只改 --accent-hue 与
-          --accent-chroma，让 foundation 计算整组强调色。
+          强调色由 data-accent 提供八种预设；需要自定义时，同时覆盖 --accent、
+          --accent-strong、--accent-subtle 与 --accent-foreground 四个角色。
         </p>
         <CodeBlock code={importSnippet} />
         <p className="s-small">

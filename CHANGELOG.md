@@ -13,7 +13,7 @@
 ### Changed
 
 - Button 升级为带按压弹簧、标签宽度形变与 loading 焦点保留的实现；primary 改为前景色填充，danger 改为描边
-- 共享设计 token 对齐目标设计：字号、圆角、间距、中性色、状态色、阴影、缓动与焦点环
+- 共享设计 token 对齐目标设计：字体栈、字号阶、间距阶、圆角、中性色、状态色、阴影、缓动与焦点环
 - `foundation.css` 补充 duration / ease 动效 token 与 icon-morph 颜色 token
 
 ### Fixed
