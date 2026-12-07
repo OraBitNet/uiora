@@ -17,13 +17,18 @@
 ## 自检
 
 - [ ] `npm run check` 通过
-- [ ] `npm run build` 通过
-- [ ] 新增或修改组件时，registry、Props、示例与可访问性说明已同步
-- [ ] 浅色与深色模式都检查过
+- [ ] 涉及分发产物时 `npm run registry:build` 通过，并抽查 `public/r`
+- [ ] 新增或修改组件时，`registry.ts` 的文件清单、依赖与建议说明已同步
+- [ ] 需要文档时，uiora-web 的 Props、可访问性与示例已同步，并已开对应 PR（附链接）
+- [ ] 浅色与深色模式都检查过（在 uiora-web 预览）
 - [ ] 390px 宽度下没有横向滚动
 - [ ] 只用键盘可以完成主要操作
 - [ ] 开启 reduced motion 后没有位移或缩放动画
-- [ ] 没有提交 `.next`、`public/r`、`cache` 等生成物
+- [ ] 没有提交 `public/r`、`cache` 等生成物
+
+## 关联
+
+<!-- 跨仓库改动请附 uiora-web 的 PR 链接 -->
 
 ## 截图
 
