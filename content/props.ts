@@ -745,4 +745,295 @@ export const props: Record<string, PropRow[]> = {
         "独立导出的状态点，可用于其他位置的头像。每个状态同时有形状与颜色。",
     },
   ],
+  input: [
+    {
+      name: "label",
+      type: "string",
+      description: "必填，可见标签，通过 htmlFor 与输入框关联。",
+    },
+    {
+      name: "description",
+      type: "string",
+      description:
+        "字段下方的说明，通过 aria-describedby 关联；文案里的数字会按增减方向滚动。",
+    },
+    {
+      name: "error",
+      type: "string",
+      description:
+        "错误文案，设置 aria-invalid 并以 role=\"alert\" 的行展示；为空时不占高度。",
+    },
+    {
+      name: "...props",
+      type: "InputHTMLAttributes<HTMLInputElement>",
+      description:
+        "其余属性透传给原生 input，包括 ref、type、value、onChange、placeholder 与 disabled。",
+    },
+  ],
+  textarea: [
+    {
+      name: "label",
+      type: "string",
+      description: "必填，可见标签，通过 htmlFor 与多行输入框关联。",
+    },
+    {
+      name: "description",
+      type: "string",
+      description:
+        "字段下方的说明，通过 aria-describedby 关联，适合放实时字数；其中的数字会滚动更新。",
+    },
+    {
+      name: "error",
+      type: "string",
+      description:
+        "错误文案，设置 aria-invalid 并以 role=\"alert\" 的行展示。",
+    },
+    {
+      name: "...props",
+      type: "TextareaHTMLAttributes<HTMLTextAreaElement>",
+      description:
+        "其余属性透传给原生 textarea，包括 ref、rows、value、onChange 与 maxLength。",
+    },
+  ],
+  "password-field": [
+    {
+      name: "label",
+      type: "string",
+      description: "必填，可见标签，通过 htmlFor 与输入框关联。",
+    },
+    {
+      name: "description",
+      type: "string",
+      description: "字段下方的说明，通过 aria-describedby 关联。",
+    },
+    {
+      name: "messages",
+      type: "Partial<{ showPassword: string; hidePassword: string }>",
+      defaultValue: '{ showPassword: "Show password", hidePassword: "Hide password" }',
+      description:
+        "显示与隐藏切换按钮的名称，用于翻译或改写；只传需要覆盖的字段。",
+    },
+    {
+      name: "...props",
+      type: 'Omit<InputHTMLAttributes<HTMLInputElement>, "type">',
+      description:
+        "其余属性透传给输入框，包括 ref、value、onChange、name 与 autoComplete。密码框的 type 由组件自己维护。",
+    },
+  ],
+  "password-strength": [
+    {
+      name: "label",
+      type: "string",
+      description: "必填，可见标签，通过 htmlFor 与输入框关联。",
+    },
+    {
+      name: "value / defaultValue",
+      type: "string",
+      description: "受控值或非受控初值，默认空字符串。",
+    },
+    {
+      name: "onValueChange",
+      type: "(value: string, strength: PasswordStrengthResult) => void",
+      description:
+        "每次变化时调用，同时给出 { level, label, met } 评分，可用 level 控制提交按钮是否可用。",
+    },
+    {
+      name: "rules",
+      type: "PasswordRule[]",
+      defaultValue: "defaultPasswordRules",
+      description:
+        "规则清单：{ id, label, test, remaining? }。强度是已满足规则在四段上的比例。",
+    },
+    {
+      name: "error",
+      type: "string",
+      description:
+        "错误文案，设置 aria-invalid，并在每次出现新错误时让字段抖动一次。",
+    },
+    {
+      name: "revealed / onRevealedChange",
+      type: "boolean / (revealed: boolean) => void",
+      description: "受控的显示状态与变更回调。",
+    },
+    {
+      name: "messages",
+      type: "PasswordStrengthMessagesInput",
+      defaultValue: "defaultPasswordStrengthMessages",
+      description:
+        "全部内置文案：levels 的五个强度词、showPassword、meterLabel、noPassword、rulesLabel、ruleMet、ruleNotMet、remainingPrefix / remainingSuffix 与 summary。只传需要修改的部分。",
+    },
+    {
+      name: "shortLength",
+      type: "number",
+      defaultValue: "8",
+      description: "少于此长度时强度计停在第一段并显示“太短”。",
+    },
+    {
+      name: "countCharacters",
+      type: "(password: string) => number",
+      defaultValue: "countCodePoints",
+      description:
+        "shortLength 的计数方式，默认按码点计数，让一个 emoji 只算一个字符。",
+    },
+    {
+      name: "...props",
+      type: 'Omit<InputHTMLAttributes<HTMLInputElement>, "type" | "value" | "defaultValue" | "children">',
+      description:
+        "其余属性透传给输入框，包括 ref、name、autoComplete 与 disabled。",
+    },
+    {
+      name: "具名导出",
+      type: "estimateStrength / defaultPasswordRules / createPasswordRules",
+      description:
+        "另提供在服务端或表单外复用的评分函数、默认规则与自定义长度规则的工厂函数。",
+    },
+  ],
+  "search-field": [
+    {
+      name: "label",
+      type: "string",
+      description: "必填，可见标签，通过 htmlFor 与搜索框关联。",
+    },
+    {
+      name: "value",
+      type: "string",
+      description: "必填，当前搜索词。组件始终受控。",
+    },
+    {
+      name: "onValueChange",
+      type: "(value: string) => void",
+      description:
+        "每次输入与清空时调用；清空会传入空字符串并把焦点交还输入框。",
+    },
+    {
+      name: "...props",
+      type: 'Omit<InputHTMLAttributes<HTMLInputElement>, "type">',
+      description:
+        "其余属性透传给输入框，包括 ref、placeholder、name 与 disabled。",
+    },
+  ],
+  "expanding-search": [
+    {
+      name: "label",
+      type: "string",
+      description:
+        "必填，同时命名图标按钮、输入框与结果列表，例如“搜索项目与文档”。",
+    },
+    {
+      name: "items",
+      type: "ExpandingSearchItem[]",
+      description:
+        "必填，可搜索条目：{ id, title, meta?, group?, icon?, keywords? }。按标题与关键词在本地过滤。",
+    },
+    {
+      name: "suggestions",
+      type: "ExpandingSearchItem[]",
+      defaultValue: "[]",
+      description: "尚未输入时展示的建议，例如最近访问。",
+    },
+    {
+      name: "suggestionsLabel",
+      type: "string",
+      defaultValue: '"Recent"',
+      description: "建议分组的标题。",
+    },
+    {
+      name: "placeholder",
+      type: "string",
+      description: "输入框占位文案，默认使用 label。",
+    },
+    {
+      name: "onSelect",
+      type: "(item: ExpandingSearchItem) => void",
+      description: "选中结果时调用，随后搜索框收回图标。",
+    },
+    {
+      name: "onExpandedChange",
+      type: "(expanded: boolean) => void",
+      description: "展开与收回时调用。",
+    },
+    {
+      name: "expandedWidth",
+      type: "number",
+      defaultValue: "360",
+      description: "展开后的最大宽度，不会超过容器。",
+    },
+    {
+      name: "maxResults",
+      type: "number",
+      defaultValue: "6",
+      description: "最多展示的结果数量。",
+    },
+    {
+      name: "anchor",
+      type: '"start" | "center" | "end"',
+      defaultValue: '"end"',
+      description:
+        "图标停靠的位置，输入框向另一侧生长；居中时两侧同时展开。",
+    },
+    {
+      name: "emptyHint",
+      type: "string",
+      defaultValue: '"Try a shorter word or check the spelling."',
+      description: "无结果时的提示文案。",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "追加在根节点上的类名。",
+    },
+  ],
+  "inline-edit": [
+    {
+      name: "value",
+      type: "string",
+      description: "必填，已保存的值；非编辑状态下外部传入的新值会替换当前文本。",
+    },
+    {
+      name: "onSave",
+      type: "(next: string) => void | Promise<unknown>",
+      description:
+        "必填，保存新值。返回 Promise 时展示保存中，reject 时回滚并允许重试。",
+    },
+    {
+      name: "label",
+      type: "string",
+      description: "必填，可访问名称，例如“项目名称”。",
+    },
+    {
+      name: "validate",
+      type: "(next: string) => string | null | undefined",
+      description: "返回错误文案时阻止保存，并把错误挂在字段上。",
+    },
+    {
+      name: "placeholder",
+      type: "string",
+      defaultValue: '""',
+      description: "值为空时显示的占位文案。",
+    },
+    {
+      name: "multiline",
+      type: "boolean",
+      defaultValue: "false",
+      description:
+        "换行并随内容增高；Enter 仍然保存，Shift+Enter 插入换行。",
+    },
+    {
+      name: "variant",
+      type: '"title" | "body"',
+      defaultValue: '"title"',
+      description: "字号风格：title 用于名称与标题，body 用于描述。",
+    },
+    {
+      name: "as",
+      type: '"span" | "p" | "h1" | "h2" | "h3"',
+      defaultValue: '"span"',
+      description: "承载文本的元素，让标题在页面结构里仍然是标题。",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "追加在根节点上的类名。",
+    },
+  ],
 };

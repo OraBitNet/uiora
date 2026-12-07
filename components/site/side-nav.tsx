@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { componentItems } from "@/registry/registry";
 
-const CATEGORIES = ["基础", "按钮", "手势", "菜单"] as const;
+const CATEGORIES = ["基础", "文本输入", "按钮", "手势", "菜单"] as const;
 
 export function SideNav() {
   const pathname = usePathname();
