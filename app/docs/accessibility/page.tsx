@@ -41,18 +41,18 @@ export default function AccessibilityPage() {
             也不要给可聚焦控件写 outline: none。
           </p>
           <p className="s-body">
-            每个交互都必须能用 Tab 到达、用 Enter 或 Space 触发。Radix 驱动的
-            Dialog、Select 与 Tabs 已经处理了方向键与焦点限制。
+            每个交互都必须能用 Tab 到达、用 Enter 或 Space 触发。菜单与提示浮层
+            由 Radix 驱动，方向键、typeahead 与关闭后的焦点归还已经处理好。
           </p>
         </div>
       </section>
 
       <section className="s-section">
-        <h2 className="s-h3">表单与错误</h2>
+        <h2 className="s-h3">名称与图标</h2>
         <div className="s-stack">
           <p className="s-body">
-            输入框始终配一个可见的 label。错误状态用 aria-invalid 标记，
-            并把错误文案与输入框关联；只把边框换成红色不足以让读屏器理解。
+            每个控件都要有可读名称：优先使用可见标签，没有可见标签时用 aria-label。
+            错误状态用 aria-invalid 标记，并把错误文案与控件关联。
           </p>
           <p className="s-body">
             纯装饰图标加 aria-hidden="true"，图标按钮必须有 aria-label。
@@ -61,14 +61,14 @@ export default function AccessibilityPage() {
       </section>
 
       <section className="s-section">
-        <h2 className="s-h3">浮层</h2>
+        <h2 className="s-h3">浮层与菜单</h2>
         <div className="s-stack">
           <p className="s-body">
-            Dialog 必须有 DialogTitle；没有标题时读屏器无法朗读浮层用途。
-            建议同时提供 DialogDescription，用一句话说明会发生什么。
+            菜单使用 role="menu" 与 menuitem，触发器标注 aria-haspopup 与
+            aria-expanded。打开后焦点进入第一个可用项，Escape 关闭并把焦点还给触发器。
           </p>
           <p className="s-body">
-            模态浮层会把焦点限制在内部并锁定背景滚动。关闭按钮需要可读的
+            会锁定背景滚动的模态浮层需要把焦点限制在内部。关闭按钮要有可读的
             aria-label，关闭后焦点回到触发元素。
           </p>
         </div>

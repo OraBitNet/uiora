@@ -1,7 +1,19 @@
 /* ==========================================================================
    Docs site. Not part of the registry: it consumes the library it documents.
-   Every value comes from a foundation token.
+   Components keep the foundation scale; the site adds a larger display scale
+   in --site-text-* so headings read like a site, not like a control.
    ========================================================================== */
+
+:root {
+  /* Site display scale, 72 / 52 / 36 / 22 / 18 / 16 / 14. */
+  --site-text-display: 4.5rem;
+  --site-text-h1: 3.25rem;
+  --site-text-h2: 2.25rem;
+  --site-text-h3: 1.375rem;
+  --site-text-lede: 1.125rem;
+  --site-text-body: 1rem;
+  --site-text-small: 0.875rem;
+}
 
 *,
 *::before,
@@ -207,7 +219,7 @@ button {
 
 .s-display {
   font-family: var(--font-display);
-  font-size: var(--text-5xl);
+  font-size: var(--site-text-display);
   font-weight: 500;
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-display);
@@ -216,7 +228,7 @@ button {
 
 .s-h1 {
   font-family: var(--font-display);
-  font-size: var(--text-4xl);
+  font-size: var(--site-text-h1);
   font-weight: 500;
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-display);
@@ -225,7 +237,7 @@ button {
 
 .s-h2 {
   font-family: var(--font-display);
-  font-size: var(--text-3xl);
+  font-size: var(--site-text-h2);
   font-weight: 500;
   letter-spacing: var(--tracking-display);
   line-height: var(--leading-tight);
@@ -233,7 +245,7 @@ button {
 }
 
 .s-h3 {
-  font-size: var(--text-xl);
+  font-size: var(--site-text-h3);
   font-weight: 500;
   letter-spacing: var(--tracking-body);
   line-height: var(--leading-tight);
@@ -242,20 +254,20 @@ button {
 
 .s-lede {
   max-width: 60ch;
-  font-size: var(--text-lg);
+  font-size: var(--site-text-lede);
   line-height: 1.5;
   color: var(--text-secondary);
 }
 
 .s-body {
   max-width: 68ch;
-  font-size: var(--text-base);
+  font-size: var(--site-text-body);
   line-height: 1.6;
   color: var(--text-secondary);
 }
 
 .s-small {
-  font-size: var(--text-sm);
+  font-size: var(--site-text-small);
   color: var(--text-muted);
 }
 
@@ -417,6 +429,44 @@ button {
   gap: var(--space-3);
 }
 
+/* 首页预览：站点自有的表面，只用来框住按钮与菜单示例。 */
+.s-hero-panel {
+  display: flex;
+  width: 100%;
+  max-width: 520px;
+  flex-direction: column;
+  gap: var(--space-5);
+  padding: var(--space-6);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-resting);
+}
+
+.s-hero-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.s-hero-panel-title {
+  font-size: var(--site-text-body);
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.s-hero-panel-meta {
+  font-size: var(--site-text-small);
+  color: var(--text-muted);
+}
+
+.s-hero-panel-body {
+  font-size: var(--site-text-small);
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
 .s-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -447,13 +497,13 @@ a.s-tile:hover {
 }
 
 .s-tile-name {
-  font-size: var(--text-base);
+  font-size: var(--site-text-body);
   font-weight: 500;
   color: var(--foreground);
 }
 
 .s-tile-desc {
-  font-size: var(--text-sm);
+  font-size: var(--site-text-small);
   color: var(--text-secondary);
   line-height: 1.5;
 }
@@ -512,13 +562,44 @@ a.s-tile:hover {
   color: var(--text-muted);
 }
 
+/* 右键菜单示例：文件行本身就是可聚焦目标，悬停只是提示可以打开菜单。 */
+.s-menu-target {
+  display: flex;
+  width: 100%;
+  max-width: 340px;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text-secondary);
+  cursor: context-menu;
+  transition:
+    border-color var(--duration-fast) var(--ease-out),
+    background-color var(--duration-fast) var(--ease-out);
+}
+
+.s-menu-target:hover {
+  border-color: var(--border-strong);
+  background-color: var(--surface-raised);
+}
+
+.s-menu-target-text {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
 .s-list {
   display: grid;
   gap: var(--space-2);
   margin: 0;
   padding-left: 1.25rem;
   color: var(--text-secondary);
-  font-size: var(--text-sm);
+  font-size: var(--site-text-small);
   line-height: var(--leading-body);
 }
 
@@ -526,7 +607,7 @@ a.s-tile:hover {
   border-top: 1px solid var(--border);
   padding-block: var(--space-6);
   color: var(--text-muted);
-  font-size: var(--text-sm);
+  font-size: var(--site-text-small);
 }
 
 .s-footer-inner {
@@ -548,7 +629,7 @@ a.s-tile:hover {
 .s-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: var(--text-sm);
+  font-size: var(--site-text-small);
 }
 
 .s-table th,
@@ -724,11 +805,11 @@ a.s-tile:hover {
   }
 
   .s-display {
-    font-size: var(--text-3xl);
+    font-size: var(--site-text-h2);
   }
 
   .s-h1 {
-    font-size: var(--text-3xl);
+    font-size: var(--site-text-h2);
   }
 
   .s-hero {

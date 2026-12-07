@@ -1,10 +1,4 @@
 import Link from "next/link";
-import {
-  Card,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/registry/uiora/card/card";
 import { Button } from "@/registry/uiora/button/button";
 import { InstallCommand } from "@/components/site/code-block";
 import { HeroPreview } from "@/components/site/hero-preview";
@@ -24,7 +18,7 @@ const PRINCIPLES = [
   {
     title: "克制的基础集",
     description:
-      "基础组件覆盖动作、表单、状态、容器与浮层。缺的部分先用现有组件组合，确认重复出现三次之后再提取。",
+      "基础组件目前覆盖按钮、手势与菜单。缺的部分先用现有组件组合，确认重复出现三次之后再提取。",
   },
 ];
 
@@ -72,12 +66,10 @@ export default function HomePage() {
           <h2 className="s-h2">三件必须一致的事</h2>
           <div className="s-grid">
             {PRINCIPLES.map((item) => (
-              <Card key={item.title}>
-                <CardHeader>
-                  <CardTitle>{item.title}</CardTitle>
-                  <CardDescription>{item.description}</CardDescription>
-                </CardHeader>
-              </Card>
+              <div key={item.title} className="s-tile">
+                <span className="s-tile-name">{item.title}</span>
+                <span className="s-tile-desc">{item.description}</span>
+              </div>
             ))}
           </div>
         </section>

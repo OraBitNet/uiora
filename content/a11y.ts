@@ -65,39 +65,22 @@ export const a11y: Record<string, string[]> = {
     "计数变化由 role=\"status\" 播报；胶囊消失时焦点交接给相邻胶囊或加号。",
     "面板是 role=\"toolbar\"，方向键与 Home/End 移动，Escape 关闭并回到加号。",
   ],
-  input: [
-    "始终配一个可见的 label，并用 htmlFor 关联到输入框。",
-    "错误状态设置 invalid，让组件输出 aria-invalid；错误文案需要与输入框关联。",
-    "leading 槽位默认对读屏器隐藏，不要只靠图标表达字段含义。",
+  "dropdown-menu": [
+    "触发器是原生 button，Radix 提供 aria-haspopup、aria-expanded 与菜单项的 menuitem 角色。",
+    "上下方向键与首尾跳转由 Radix 处理，字母输入可按名称定位；Escape 关闭并把焦点还给触发器。",
+    "危险项用 destructive 标色，同时把标签写成会发生的具体结果；禁用项会被键盘跳过。",
+    "高亮只做视觉提示，图标对读屏器隐藏，可访问名称始终来自 label。",
   ],
-  switch: [
-    "有 label 时控件会自动关联，点击标签也能切换。",
-    "description 用一句话说明打开之后发生什么，并通过 aria-describedby 关联。",
-    "切换立即生效；需要随表单一起提交时改用 checkbox。",
+  "context-menu": [
+    "目标是可聚焦区域，带 aria-haspopup、aria-expanded 与可读名称；Shift+F10 或菜单键打开。",
+    "菜单是 role=\"menu\"，条目是 menuitem，打开后焦点进入第一个可用项，关闭后回到目标。",
+    "checked 只显示勾选图标，不向读屏器暴露选中状态；需要时把状态写进标签文案。",
+    "目标同时响应轻点，因此不要包住本身需要点击行为的控件。",
   ],
-  badge: [
-    "状态不能只靠颜色表达，必须同时有文字或形状。",
-    "装饰性的 dot 对读屏器隐藏，不承载额外信息。",
-    "不要用 badge 装饰标题或堆叠多个强调色。",
-  ],
-  card: [
-    "CardTitle 默认渲染为 h3，页面标题层级需要按上下文调整。",
-    "卡片本身不是交互元素；整卡可点击时，用链接或按钮包住主要内容。",
-    "不要在卡片里再套卡片，也不要用卡片替代一条分割线就能解决的分组。",
-  ],
-  tabs: [
-    "每个 TabsTrigger 的 value 必须与对应 TabsContent 配对。",
-    "方向键由 Radix 处理，水平与垂直方向分别对应左右和上下键。",
-    "标签文案保持简短，不要把整段说明放进 trigger。",
-  ],
-  select: [
-    "SelectItem 必须提供 value；禁用项保留在列表里并标记 disabled。",
-    "触发器需要可读的当前值，占位文案由 SelectValue 的 placeholder 提供。",
-    "选项超过 5 个再用 Select；少量选项用 radio-group 让用户一眼看全。",
-  ],
-  dialog: [
-    "DialogTitle 必填，否则读屏器无法朗读浮层用途。",
-    "建议提供 DialogDescription，用一句话说明会发生什么。",
-    "模态浮层会限制焦点并锁定背景滚动，关闭后焦点回到触发元素。",
+  "user-menu": [
+    "触发器标注「Account menu, 姓名」并在显示状态时补充当前状态；带 aria-haspopup 与 aria-expanded。",
+    "条目是 menuitem，主题与状态开关是带 aria-checked 的 menuitemradio 组，左右方向键在组内选择。",
+    "上下方向键、首尾跳转与字母输入定位在菜单项之间移动；Escape 与 Tab 关闭并回到头像。",
+    "异步退出时按下的条目设置 aria-busy，快捷键提示对读屏器隐藏；窄屏抽屉由遮罩、下滑或外部点击关闭。",
   ],
 };
