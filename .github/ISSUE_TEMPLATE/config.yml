@@ -1,7 +1,7 @@
 blank_issues_enabled: false
 contact_links:
   - name: 安装与使用文档
-    url: https://uiora.dev/docs
+    url: https://ui.orabit.net/docs
     about: 安装、主题、可访问性与 Vite 配置
   - name: 贡献指南
     url: https://github.com/OraBitNet/uiora/blob/main/CONTRIBUTING.md
