@@ -1,23 +1,14 @@
 # dependencies
 /node_modules
 
-# Next.js build
-/.next
-/out
-/build
-/.vercel
-/.turbo
-
 # generated registry output
 /public/r
 
 # TypeScript
 *.tsbuildinfo
-next-env.d.ts
 
 # local artifacts
 /cache
-/.screenshots
 /.trae
 
 # env files
@@ -30,11 +21,6 @@ npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
-
-# test output
-/coverage
-/playwright-report
-/test-results
 
 # OS files
 .DS_Store

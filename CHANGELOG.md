@@ -4,6 +4,13 @@
 
 ## [Unreleased]
 
+### Changed
+
+- 拆分仓库：文档站、示例、Props 表与 `/r/[name]` 分发接口迁移到 `uiora-web`，本仓库只保留 `registry/`、校验与打包脚本
+- `package.json` 移除 `dev` / `build` / `start` 与 Next.js 依赖，运行时依赖降为 `devDependencies`（仅供 typecheck 与校验）
+- `check:registry` 不再校验站点的 Props、可访问性与示例条目，改由 `uiora-web` 的 `check:content` 负责
+- 新增 `types/css.d.ts`，让 registry 源码在没有 Next.js 类型注入时可独立 typecheck
+
 ### Added
 
 - 十个按钮组件：Action Button、Split Button、Button Group、Floating Button Group、Expanding Button Group、Copy Button、Confirm Morph、Hold to Confirm、Action Swap、Icon Morph

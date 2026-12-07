@@ -9,7 +9,16 @@
 - 一个 PR 只做一件事；新增或修改一个组件，不要顺手重构无关文件。
 - 参与本项目即表示同意遵守 [行为准则](./CODE_OF_CONDUCT.md)。
 
-完整的开发流程（需求就绪、设计确认、分支、评审、发布与回滚）见 [docs/development-workflow.md](./docs/development-workflow.md)。本文件只保留贡献者最常用的步骤。
+完整的开发流程（需求就绪、设计确认、分支、评审、发布与回滚）见 [docs/development-workflow.md](./docs/development-workflow.md)。
+
+## 两个仓库
+
+| 仓库 | 负责 |
+| --- | --- |
+| uiora（本仓库） | 组件源码、CSS Modules、设计 token、`registry.ts` 声明与分发校验 |
+| [uiora-web](https://github.com/OraBitNet/uiora-web) | 文档站、示例、Props 表、可访问性说明与 `/r/[name]` 接口 |
+
+本仓库没有开发服务器。要预览组件，需要同时检出两个仓库，并在 uiora-web 中执行 `npm run sync:registry` 后再 `npm run dev`。
 
 ## 开发环境
 
@@ -17,10 +26,10 @@
 
 ```bash
 npm install
-npm run dev
+npm run check
 ```
 
-完整的规范、目录职责与代码约定见 [CLAUDE.md](./CLAUDE.md)。开始写代码前请至少读完「心智模型」「组件开发规范」「注册表与分发」三节。
+完整的规范、目录职责与代码约定见 [CLAUDE.md](./CLAUDE.md)。开始写代码前请至少读完“心智模型”“组件开发规范”“注册表与分发”三节。
 
 ## 分支与提交
 
@@ -38,20 +47,18 @@ chore/<topic>       工具链与杂项
 ```text
 feat(button): keep focus while loading
 fix(registry): correct target path
-docs(install): add Vite alias setup
-chore(ci): run build on pull requests
+chore(ci): run registry build on pull requests
 ```
 
-## 新增组件
+## 新增或修改组件
 
-1. 在 `registry/uiora/<name>/` 下创建 `<name>.tsx` 与 `<name>.module.css`
+1. 在 `registry/uiora/<name>/` 下创建或修改 `<name>.tsx` 与 `<name>.module.css`
 2. 在 `registry/registry.ts` 注册：分类、依赖、文件、`whenToUse`
-3. 在 `content/props.ts` 补 Props 表
-4. 在 `content/a11y.ts` 补可访问性说明
-5. 在 `components/site/examples.tsx` 补示例，代码字符串与渲染结果保持一致
-6. 运行 `npm run check`，必要时 `npm run build`
+3. 运行 `npm run check`
+4. 切换到 uiora-web：`npm run sync:registry`，补 `content/props.ts`、`content/a11y.ts`、`components/site/examples.tsx`，再运行 `npm run check` 与 `npm run dev`
+5. 在两个仓库分别开 PR，并在描述里互相引用
 
-详细检查清单见 [CLAUDE.md](./CLAUDE.md) 的「新增组件检查清单」。
+详细清单见 [CLAUDE.md](./CLAUDE.md) 的“新增组件检查清单”。
 
 ## 代码约定
 
@@ -61,23 +68,23 @@ chore(ci): run build on pull requests
 - 图标按钮必须有 `aria-label`，装饰图标加 `aria-hidden`
 - 每个动画都要有 `prefers-reduced-motion` 分支
 - 文案使用中文、语气克制、句子完整，不使用 emoji
-- 不新增依赖；确需新增时在 PR 中说明用途与对安装产物的影响
+- 不新增依赖；确需新增时在 PR 中说明用途，并同步该 item 的 `dependencies`
 
 ## 提交前自检
 
 ```bash
 npm run check
-npm run build
+npm run registry:build   # 涉及分发产物时
 ```
 
 - [ ] `npm run check` 全部通过
-- [ ] `npm run build` 通过
-- [ ] 浅色与深色模式都检查过
+- [ ] `registry:build` 后 `public/r` 条目数与组件数一致（涉及分发时）
+- [ ] uiora-web 已同步，浅色与深色模式都检查过
 - [ ] 390px 宽度下没有横向滚动
 - [ ] 只用键盘可以完成主要操作
 - [ ] 开启 reduced motion 后没有位移或缩放动画
 - [ ] Props、示例与可访问性说明已同步
-- [ ] 没有提交 `.next`、`public/r`、`cache` 等生成物
+- [ ] 没有提交 `public/r`、`cache` 等生成物
 
 ## Pull Request
 

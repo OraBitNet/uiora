@@ -7,10 +7,11 @@
 - [CLAUDE.md](../CLAUDE.md)：代码、组件与注册表的实现规范
 - [CONTRIBUTING.md](../CONTRIBUTING.md)：贡献者快速上手
 - [CHANGELOG.md](../CHANGELOG.md)：版本变更记录
+- [uiora-web](https://github.com/OraBitNet/uiora-web)：文档站与分发接口所在仓库，有独立的流程与门禁
 
 ## 1. 适用范围
 
-适用于本仓库的所有改动：组件源码、registry、文档站、脚本、CI 与依赖升级。文档、脚本与配置的改动同样走本流程，只是检查项更少。
+适用于本仓库的所有改动：组件源码、registry、校验脚本、CI 与依赖升级。文档站、示例与 Props 表在 uiora-web 提交，走它自己的流程；涉及组件 API 的改动需要两个仓库各一个 PR 并互相引用。
 
 ## 2. 角色
 
@@ -45,12 +46,12 @@ Issue / 需求
   → 需求就绪（DoR）
   → 设计确认（API、token、状态矩阵）
   → 分支
-  → 实现（registry + props + a11y + examples）
-  → 自检（npm run check / build）
-  → PR
+  → 实现（registry + registry.ts）
+  → 自检（npm run check / registry:build）
+  → PR（文档改动在 uiora-web 同步开 PR）
   → Review
   → Squash Merge
-  → 发布（版本、CHANGELOG、tag、部署）
+  → 发布（版本、CHANGELOG、tag、同步站点）
   → 安装冒烟
 ```
 
@@ -110,10 +111,10 @@ chore(ci): run build on pull requests
 
 ### 5.5 实现
 
-- 先改 `registry/`，再同步 `content/props.ts`、`content/a11y.ts` 与 `components/site/examples.tsx`
+- 先改 `registry/`，再更新 `registry/registry.ts`；需要同步文档时，在 uiora-web 更新 `content/props.ts`、`content/a11y.ts` 与 `components/site/examples.tsx`
 - 组件源码只使用相对 import 与语义 token
 - 不新增依赖；确需新增时在 PR 说明用途、体积与对安装产物的影响
-- 不提交 `.next`、`public/r`、`cache`、`.screenshots`
+- 不提交 `public/r`、`cache`
 - 不顺手重构无关模块，不混入格式化改动
 
 ### 5.6 自检
@@ -122,10 +123,10 @@ chore(ci): run build on pull requests
 
 ```bash
 npm run check
-npm run build
+npm run registry:build   # 涉及分发产物时
 ```
 
-并手动确认：
+并手动确认（在 uiora-web 中）：
 
 - 浅色与深色模式
 - 390px 宽度
@@ -174,14 +175,14 @@ PR 标题与最终 squash 提交一致。描述必须包含：
 | --- | --- | --- |
 | `npm run typecheck` | 必须 | TypeScript strict |
 | `npm run lint` | 必须 | Biome |
-| `npm run check:registry` | 必须 | 文件、target、依赖、颜色、文档条目 |
+| `npm run check:registry` | 必须 | 文件、target、依赖、颜色、item 齐备 |
 | `npm run check:install` | 必须 | 安装后 import 可解析 |
-| `npm run build` | 必须 | Next.js 构建与 registry 预生成 |
+| `npm run registry:build` | 建议 | 涉及分发产物时必须跑，并抽查 `public/r` |
 | 单元测试 | 计划 | 行为、受控/非受控、键盘 |
 | 可访问性测试 | 计划 | axe 或等价检查 |
 | 视觉回归 | 计划 | 浅色/深色 × 390/1280 |
 
-CI 由 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 执行 `npm run check` 与 `npm run build`。分支保护开启后，这两项应设为必需检查。
+CI 由 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 执行 `npm run check` 与 `npm run registry:build`。分支保护开启后，这两项应设为必需检查。站点构建与文档校验属于 uiora-web 的 CI。
 
 ## 7. 发布与版本
 
@@ -197,11 +198,11 @@ CI 由 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 执行 `npm run c
 
 1. 确认 `main` 的 CI 全绿
 2. 更新 `CHANGELOG.md` 与 `package.json` 版本号
-3. 运行 `npm run check` 与 `npm run build`
+3. 运行 `npm run check` 与 `npm run registry:build`
 4. 检查 `public/r/*.json` 的 item 数量与内容
 5. 创建 tag（如 `v0.2.0`）
 6. 推送 `main` 与 tag
-7. 部署文档站
+7. 在 uiora-web 同步该 tag 的 registry（`npm run sync:registry -- --from <path>` 或切到对应提交），确认站点与文档一致
 8. 在全新 Next.js 与 Vite 项目里各安装一次组件，确认真实安装路径
 9. 发布说明引用 CHANGELOG
 
@@ -231,9 +232,10 @@ CI 由 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 执行 `npm run c
 
 一个改动只有满足以下条件才算完成：
 
-- [ ] `npm run check` 与 `npm run build` 通过
-- [ ] registry、Props、可访问性、示例与文档五处同步
-- [ ] 浅色、深色、390px、键盘、reduced motion 已验证
+- [ ] `npm run check` 通过，涉及分发时 `npm run registry:build` 通过
+- [ ] registry 声明、文件清单与依赖一致
+- [ ] uiora-web 的 Props、可访问性与示例已同步（需要时）
+- [ ] 浅色、深色、390px、键盘、reduced motion 已验证（在 uiora-web 中）
 - [ ] 没有提交生成物或本地产物
 - [ ] 新增依赖有明确理由，并更新 registry 的 `dependencies`
 - [ ] CHANGELOG 已按需更新
@@ -253,18 +255,18 @@ CI 由 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 执行 `npm run c
 
 已具备：
 
-- `main` 主分支与 GitHub 远程，首个提交已推送
-- CI：`npm run check` + `npm run build`，`main` 已开启分支保护与必需状态检查
+- `main` 主分支与 GitHub 远程
+- CI：`npm run check` + `npm run registry:build`，`main` 已开启分支保护与必需状态检查
 - Issue / PR 模板、行为准则、安全政策、CHANGELOG
 - registry 与安装冒烟脚本
-- 安装、主题、可访问性与组件文档
+- 与文档站分仓：本仓库只分发组件源码与注册表，站点在 uiora-web
 
 待补齐：
 
 - 单元测试、可访问性测试与视觉回归
 - 发布自动化（changesets 或 release-please）
 - 依赖更新自动化（Dependabot / Renovate）
-- 文档站的正式部署地址与发布后冒烟
+- 文档站的正式部署地址与发布后冒烟（属 uiora-web）
 
 ## 12. 附：速查
 
@@ -289,5 +291,5 @@ docs(theming): document accent hue override
 
 ```bash
 npm run check
-npm run build
+npm run registry:build
 ```

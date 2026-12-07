@@ -2,13 +2,13 @@
 
 一套以 shadcn registry 分发的开源 React 组件库。组件由语义 token 与 CSS Modules 驱动，安装后源码归你所有，可以直接修改，不受上游版本绑架。
 
-源码与 issue：[github.com/OraBitNet/uiora](https://github.com/OraBitNet/uiora)
+本仓库只包含**会被分发给用户的内容**：组件源码、CSS Modules、设计 token 与注册表声明。文档站在独立仓库 [uiora-web](https://github.com/OraBitNet/uiora-web)，`https://uiora.dev/r/{name}.json` 由它提供。
 
 - **语义 token**：颜色、字体、间距、圆角、阴影与动效都写在 `foundation.css`
 - **两种主题、八种强调色**：`data-theme` 与 `data-accent` 切换，组件无需改动
 - **可访问性优先**：键盘焦点、屏幕阅读器名称、加载态焦点与 reduced motion 都有约定
 - **无 Tailwind**：原生 CSS + CSS Modules，零样式运行时
-- **Next.js 与 Vite**：两种项目的安装步骤都写在文档里
+- **Next.js 与 Vite**：两种项目的安装步骤都写在文档站里
 
 ## 快速开始
 
@@ -45,72 +45,82 @@ export function Actions() {
 }
 ```
 
-完整步骤见 [安装文档](https://uiora.dev/docs)，包括 Vite 别名、字体与主题切换。
+完整步骤见[安装文档](https://uiora.dev/docs)，包括 Vite 别名、字体与主题切换。
 
 ## 组件
 
-| 组件 | 分类 | 说明 |
-| --- | --- | --- |
-| Button | 按钮 | 触发一个动作，带按压反馈与标签宽度形变 |
-| Action Button | 按钮 | 异步动作，在按钮内显示 pending 与成功 |
-| Split Button | 按钮 | 主操作加一个相近动作的下拉菜单 |
-| Button Group | 按钮 | 相关动作合并在一个表面，带共享高亮 |
-| Floating Button Group | 按钮 | 浮动工具条，共享高亮在按钮间移动 |
-| Expanding Button Group | 按钮 | 紧凑图标组，悬停或聚焦时展开标签 |
-| Copy Button | 按钮 | 复制文本并在原位确认 |
-| Confirm Morph | 按钮 | 破坏性操作在原位确认、执行并提供 Undo |
-| Hold to Confirm | 手势 | 按住才提交，提前松开回退 |
-| Action Swap | 按钮 | 在多个长期状态之间循环 |
-| Icon Morph | 按钮 | 八个双状态图标，用形变代替切换 |
-| Swipe Actions | 手势 | 列表行横向滑动露出操作，并保留同名的更多操作菜单 |
-| Reactions | 手势 | 带计数的回应条，点按切换，加号打开回应面板 |
-| Dropdown Menu | 菜单 | 锚定在触发器上的动作列表，一个高亮在选项之间滑动 |
-| Context Menu | 菜单 | 贴近内容对象的右键菜单，同时支持键盘打开 |
-| User Menu | 菜单 | 头像后的账户菜单，窄屏变成底部抽屉 |
+| 分类 | 组件 |
+| --- | --- |
+| 基础 | `foundation`（token 层）、`cx`、`motion-tokens` |
+| 按钮 | `button`、`action-button`、`split-button`、`button-group`、`floating-button-group`、`expanding-button-group`、`copy-button`、`confirm-morph`、`action-swap`、`icon-morph` |
+| 手势 | `hold-to-confirm`、`swipe-actions`、`reactions` |
+| 菜单 | `dropdown-menu`、`context-menu`、`user-menu` |
+| 文本输入 | `input`、`textarea`、`password-field`、`password-strength`、`search-field`、`expanding-search`、`inline-edit` |
+
+每项的标题、说明、依赖与安装落点都在 `registry/registry.ts` 中声明，文档站的组件页由它派生。
+
+## 仓库结构
+
+```text
+registry/
+  registry.ts             注册表，分发内容的唯一事实来源
+  uiora/
+    foundation.css        全部设计 token、主题、焦点环
+    lib/cx.ts             类名拼接工具
+    lib/motion-tokens.ts  共享动效预设
+    lib/use-copy-feedback.ts  复制反馈工具
+    <name>/<name>.tsx     组件源码
+    <name>/<name>.module.css  组件样式
+scripts/
+  build-registry.mjs      生成 public/r/*.json
+  check-registry.mjs      注册表与源码一致性校验
+  test-install.mjs        安装冒烟：按 target 复制并验证 import
+types/css.d.ts            CSS Modules 的最小类型声明
+public/r/                 构建产物，已 gitignore
+```
 
 ## 本地开发
 
-要求 Node.js 22.18 或更高版本（registry 校验脚本使用原生 TypeScript 类型擦除）。
+要求 Node.js 22.18 或更高版本（校验脚本使用原生 TypeScript 类型擦除）。
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run check      # typecheck + lint + registry + install smoke
-npm run build      # 生成 public/r/*.json 并构建文档站
+npm run check            # typecheck + lint + registry + install smoke
+npm run registry:build   # 生成 public/r/*.json
+npm run registry:clean   # 删除 public/r
 ```
 
-常用的单项命令：
+单项命令：
 
 ```bash
 npm run typecheck
 npm run lint
-npm run check:registry   # registry 声明与实际文件是否一致
-npm run check:install    # 按 target 复制到临时目录，验证安装后 import 可解析
-npm run registry:build   # 生成静态 registry JSON
-npm run registry:clean   # 删除 public/r，开发时使用动态路由
+npm run check:registry
+npm run check:install
 ```
 
-## 项目结构
+本仓库没有开发服务器：预览组件请使用 [uiora-web](https://github.com/OraBitNet/uiora-web)，它会把 `registry/` 同步过去渲染。
 
-```text
-app/                    文档站（Next.js App Router）
-components/site/        文档站专用组件，不对外分发
-content/                Props、可访问性说明与示例数据
-docs/                   开发流程规范
-registry/
-  registry.ts           分发内容的唯一事实来源
-  uiora/                组件源码、CSS Modules 与 foundation.css
-scripts/                registry 构建、校验与安装冒烟
-```
+## 分发产物
 
-开发约定见 [CLAUDE.md](./CLAUDE.md)，完整开发流程见 [docs/development-workflow.md](./docs/development-workflow.md)，贡献入口见 [CONTRIBUTING.md](./CONTRIBUTING.md)。
+`npm run registry:build` 会把 `registry.ts` 声明的每个 item 展开成 `public/r/<name>.json`（文件内容内联），并生成索引 `public/r/registry.json`。这份产物可以直接静态托管，也可以用 `npx shadcn add <url>` 逐项安装。
+
+## 相关仓库
+
+| 仓库 | 职责 |
+| --- | --- |
+| uiora（本仓库） | 组件源码、token、注册表声明与分发内容校验 |
+| [uiora-web](https://github.com/OraBitNet/uiora-web) | 文档站、示例、Props 表与 `/r/[name]` 分发接口 |
 
 ## 贡献
 
 - 先开 issue 对齐范围，再做实现
-- 一个 PR 只做一件事，新增组件时同步 registry、Props、示例与可访问性说明
+- 一个 PR 只做一件事；新增组件时同步 registry、文件清单与依赖声明
+- 组件 API 变化会影响文档站，需在 uiora-web 同步 Props、可访问性与示例，并在 PR 中互相引用
 - 提交前运行 `npm run check`
 - 参与即表示同意遵守 [行为准则](./CODE_OF_CONDUCT.md)
+
+开发约定见 [CLAUDE.md](./CLAUDE.md)，完整流程见 [docs/development-workflow.md](./docs/development-workflow.md)。
 
 ## 许可证
 

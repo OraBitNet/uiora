@@ -7,7 +7,9 @@
  *   - registry 源码不使用 @/ 别名，相对 import 可以解析
  *   - 源码 import 的 npm 包都声明在 dependencies 里
  *   - 组件样式不写十六进制颜色、!important 或 color-mix(in oklch, ...)
- *   - 每个组件在 content/props.ts、content/a11y.ts 与 components/site/examples.tsx 中都有条目
+ *
+ * 站点侧的文档覆盖（Props、可访问性、示例）由 uiora-web 仓库的 check:content 负责，
+ * 本脚本只校验分发内容自身。
  *
  * 运行：npm run check:registry（需要 Node 22.18+，使用原生 TypeScript 类型擦除）
  */
@@ -191,23 +193,6 @@ for (const item of registry) {
     const paths = new Set(item.files.map((file) => file.path));
     if (!paths.has(tsx)) fail(`${where}: files 缺少 ${tsx}`);
     if (!paths.has(css)) fail(`${where}: files 缺少 ${css}`);
-  }
-}
-
-const propsSource = await read("content/props.ts");
-const a11ySource = await read("content/a11y.ts");
-const examplesSource = await read("components/site/examples.tsx");
-
-for (const item of registry.filter((entry) => entry.type === "registry:ui")) {
-  const entry = new RegExp(`\\n  "?${item.name}"?: \\[`);
-  if (!entry.test(propsSource)) {
-    fail(`${item.name}: content/props.ts 缺少 props.${item.name}`);
-  }
-  if (!entry.test(a11ySource)) {
-    fail(`${item.name}: content/a11y.ts 缺少 a11y.${item.name}`);
-  }
-  if (!entry.test(examplesSource)) {
-    fail(`${item.name}: components/site/examples.tsx 缺少 EXAMPLE.${item.name}`);
   }
 }
 
