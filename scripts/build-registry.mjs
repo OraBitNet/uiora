@@ -37,7 +37,7 @@ async function inlineFiles(item) {
 
 const index = {
   name: "uiora",
-  homepage: "https://uiora.dev",
+  homepage: "https://ui.orabit.net",
   items: registry.map((item) => ({
     name: item.name,
     type: item.type,

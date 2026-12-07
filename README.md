@@ -2,7 +2,7 @@
 
 一套以 shadcn registry 分发的开源 React 组件库。组件由语义 token 与 CSS Modules 驱动，安装后源码归你所有，可以直接修改，不受上游版本绑架。
 
-本仓库只包含**会被分发给用户的内容**：组件源码、CSS Modules、设计 token 与注册表声明。文档站在独立仓库 [uiora-web](https://github.com/OraBitNet/uiora-web)，`https://uiora.dev/r/{name}.json` 由它提供。
+本仓库只包含**会被分发给用户的内容**：组件源码、CSS Modules、设计 token 与注册表声明。文档站在独立仓库 [uiora-web](https://github.com/OraBitNet/uiora-web)，`https://ui.orabit.net/r/{name}.json` 由它提供。
 
 - **语义 token**：颜色、字体、间距、圆角、阴影与动效都写在 `foundation.css`
 - **两种主题、八种强调色**：`data-theme` 与 `data-accent` 切换，组件无需改动
@@ -17,7 +17,7 @@
 ```json
 {
   "registries": {
-    "@uiora": "https://uiora.dev/r/{name}.json"
+    "@uiora": "https://ui.orabit.net/r/{name}.json"
   }
 }
 ```
@@ -45,7 +45,7 @@ export function Actions() {
 }
 ```
 
-完整步骤见[安装文档](https://uiora.dev/docs)，包括 Vite 别名、字体与主题切换。
+完整步骤见[安装文档](https://ui.orabit.net/docs)，包括 Vite 别名、字体与主题切换。
 
 ## 组件
 
