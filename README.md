@@ -51,7 +51,17 @@ export function Actions() {
 
 | 组件 | 分类 | 说明 |
 | --- | --- | --- |
-| Button | 基础 | 触发一个动作，一个界面只保留一个 primary |
+| Button | 按钮 | 触发一个动作，带按压反馈与标签宽度形变 |
+| Action Button | 按钮 | 异步动作，在按钮内显示 pending 与成功 |
+| Split Button | 按钮 | 主操作加一个相近动作的下拉菜单 |
+| Button Group | 按钮 | 相关动作合并在一个表面，带共享高亮 |
+| Floating Button Group | 按钮 | 浮动工具条，共享高亮在按钮间移动 |
+| Expanding Button Group | 按钮 | 紧凑图标组，悬停或聚焦时展开标签 |
+| Copy Button | 按钮 | 复制文本并在原位确认 |
+| Confirm Morph | 按钮 | 破坏性操作在原位确认、执行并提供 Undo |
+| Hold to Confirm | 按钮 | 按住才提交，提前松开回退 |
+| Action Swap | 按钮 | 在多个长期状态之间循环 |
+| Icon Morph | 按钮 | 八个双状态图标，用形变代替切换 |
 | Input | 表单 | 单行文本输入，可带前置图标与后缀插槽 |
 | Switch | 表单 | 立即生效的开关，带可点击标签与说明 |
 | Badge | 数据展示 | 状态与强调标记，颜色只在有含义时出现 |

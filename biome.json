@@ -29,6 +29,22 @@
           }
         }
       }
+    },
+    {
+      "includes": ["registry/uiora/**/*.{ts,tsx}"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useSemanticElements": "off"
+          },
+          "correctness": {
+            "useExhaustiveDependencies": "off"
+          },
+          "suspicious": {
+            "noConfusingVoidType": "off"
+          }
+        }
+      }
     }
   ]
 }

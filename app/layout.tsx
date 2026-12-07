@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · uiora",
   },
   description:
-    "一套语义化 token、CSS Modules 与八个可复制的 React 组件。通过 shadcn registry 分发，代码属于你。",
+    "一套语义化 token、CSS Modules 与可复制的 React 组件。通过 shadcn registry 分发，代码属于你。",
 };
 
 const themeScript = `try{var t=localStorage.getItem("uiora-theme");if(t==="dark"||t==="light"){document.documentElement.dataset.theme=t}var a=localStorage.getItem("uiora-accent");if(a){document.documentElement.dataset.accent=a}}catch(e){}`;

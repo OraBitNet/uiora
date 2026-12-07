@@ -21,7 +21,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   type: "registry:ui" | "registry:file" | "registry:lib";
-  category: "基础" | "表单" | "数据展示" | "浮层";
+  category: "基础" | "按钮" | "表单" | "数据展示" | "浮层";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -75,16 +75,186 @@ export const registry: RegistryItem[] = [
     ],
   },
   {
+    name: "motion-tokens",
+    title: "Motion tokens",
+    description:
+      "共享动效预设：时长、缓动、弹簧、交错与模糊。按钮族组件依赖它。",
+    type: "registry:lib",
+    category: "基础",
+    files: [
+      {
+        path: "registry/uiora/lib/motion-tokens.ts",
+        target: "components/uiora/lib/motion-tokens.ts",
+        type: "registry:lib",
+      },
+    ],
+  },
+  {
     name: "button",
     title: "Button",
-    description: "触发一个动作。一个界面只保留一个 primary。",
+    description:
+      "触发一个动作，带按压反馈与标签宽度形变。一个界面只保留一个 primary。",
     type: "registry:ui",
-    category: "基础",
-    dependencies: ["@radix-ui/react-slot", "lucide-react"],
-    registryDependencies: ["@uiora/cx"],
+    category: "按钮",
+    dependencies: ["motion", "@radix-ui/react-slot"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("button"),
     whenToUse:
-      "提交、确认、创建。破坏性动作用 danger，次级动作从 secondary 或 ghost 里选，不要出现两个 primary。",
+      "提交、确认、创建等单一动作。primary 使用前景色填充，破坏性动作用描边的 danger；只需要在按钮内显示异步结果时用 action-button。",
+  },
+  {
+    name: "action-button",
+    title: "Action Button",
+    description:
+      "带尾部箭头的行动按钮，异步执行并在按钮内显示 pending 与成功。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("action-button"),
+    whenToUse:
+      "保存、发布、提交等需要就地显示结果的动作。只是普通 loading 用 button；状态会长期保留时用 action-swap。",
+  },
+  {
+    name: "split-button",
+    title: "Split Button",
+    description: "主操作与一个下拉菜单合并，提供少量相近动作。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: [
+      "motion",
+      "lucide-react",
+      "@radix-ui/react-dropdown-menu",
+    ],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("split-button"),
+    whenToUse:
+      "一个默认动作加两到五个变体，例如合并方式或导出格式。没有默认动作时用 button-group 或下拉菜单。",
+  },
+  {
+    name: "button-group",
+    title: "Button Group",
+    description:
+      "相关动作合并在一个表面内，带共享高亮、分隔线与可选菜单。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: [
+      "motion",
+      "lucide-react",
+      "@radix-ui/react-dropdown-menu",
+    ],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("button-group"),
+    whenToUse:
+      "同一对象的少量相关动作，例如回复、全部回复与转发。选项需要保持选中时用 toggle-group；只有一个主操作时用 split-button。",
+  },
+  {
+    name: "floating-button-group",
+    title: "Floating Button Group",
+    description:
+      "轻量浮动工具条，一个共享高亮在按钮之间移动，按压后稳定落位。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: ["motion", "@radix-ui/react-tooltip"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: [
+      ...ui("floating-button-group"),
+      {
+        path: "registry/uiora/tooltip/tooltip.tsx",
+        target: "components/uiora/tooltip/tooltip.tsx",
+        type: "registry:ui",
+      },
+      {
+        path: "registry/uiora/tooltip/tooltip.module.css",
+        target: "components/uiora/tooltip/tooltip.module.css",
+        type: "registry:file",
+      },
+    ],
+    whenToUse:
+      "编辑器、画布或选区工具条。选项需要保持选中时用 toggle-group；动作过多时改用下拉菜单。",
+  },
+  {
+    name: "expanding-button-group",
+    title: "Expanding Button Group",
+    description:
+      "紧凑图标组，悬停或聚焦时展开标签，动作完成后在按钮内确认。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("expanding-button-group"),
+    whenToUse:
+      "空间紧张但标签需要一眼可见的消息、文件或卡片操作条。只有一两个动作时用普通按钮；超过约六个动作时用菜单。",
+  },
+  {
+    name: "copy-button",
+    title: "Copy Button",
+    description:
+      "复制文本并在原位显示 Copied 或失败，图标与文字一起给出反馈。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: [
+      ...ui("copy-button"),
+      {
+        path: "registry/uiora/lib/use-copy-feedback.ts",
+        target: "components/uiora/lib/use-copy-feedback.ts",
+        type: "registry:lib",
+      },
+    ],
+    whenToUse:
+      "API key、安装命令、链接或代码片段旁。复制有多个变体时用 split-button；完整代码块用 code-block。",
+  },
+  {
+    name: "confirm-morph",
+    title: "Confirm Morph",
+    description:
+      "破坏性按钮在原位变成确认问题、spinner 与带 Undo 的结果。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("confirm-morph"),
+    whenToUse:
+      "删除、撤销访问或丢弃草稿等需要就地确认的动作。后果需要多行说明时用 dialog；误触几乎不可能时用 hold-to-confirm。",
+  },
+  {
+    name: "hold-to-confirm",
+    title: "Hold to Confirm",
+    description: "按住才提交，填充跟随按住进度，提前松开则回退。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("hold-to-confirm"),
+    whenToUse:
+      "删除、撤销等破坏性动作，且后果已经在屏幕上可见。需要先阅读说明时用 dialog；安全且可撤销的动作用 button。",
+  },
+  {
+    name: "action-swap",
+    title: "Action Swap",
+    description:
+      "在多个状态间循环的胶囊按钮，异步工作时显示 pending 与失败。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("action-swap"),
+    whenToUse:
+      "关注与已关注、发送与已发送等会长期切换的状态。单次保存结果用 action-button；标签不变时用 button。",
+  },
+  {
+    name: "icon-morph",
+    title: "Icon Morph",
+    description: "八个双状态图标，用形变代替直接切换。",
+    type: "registry:ui",
+    category: "按钮",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("icon-morph"),
+    whenToUse:
+      "菜单与关闭、播放与暂停、复制与勾选等图标切换。完整复制控件用 copy-button；带文字的主题切换用 theme-switch。",
   },
   {
     name: "input",

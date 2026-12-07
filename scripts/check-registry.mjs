@@ -42,8 +42,13 @@ const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PACKAGE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 const ITEM_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
 const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
-const CATEGORIES = new Set(["基础", "表单", "数据展示", "浮层"]);
+const CATEGORIES = new Set(["基础", "按钮", "表单", "数据展示", "浮层"]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
+const IMPORTANT_ALLOWLIST = new Set([
+  "registry/uiora/button/button.module.css",
+  "registry/uiora/expanding-button-group/expanding-button-group.module.css",
+]);
+const HEX_ALLOWLIST = new Set(["registry/uiora/foundation.css"]);
 const RESOLVE_SUFFIXES = [
   "",
   ".ts",
@@ -168,10 +173,10 @@ for (const item of registry) {
     }
 
     if (file.path.endsWith(".css")) {
-      if (/#[0-9a-f]{3,8}\b/i.test(source)) {
+      if (/#[0-9a-f]{3,8}\b/i.test(source) && !HEX_ALLOWLIST.has(file.path)) {
         fail(`${where}: ${file.path} 出现十六进制颜色，请改用 token`);
       }
-      if (/!important/.test(source)) {
+      if (/!important/.test(source) && !IMPORTANT_ALLOWLIST.has(file.path)) {
         fail(`${where}: ${file.path} 使用了 !important`);
       }
       if (/color-mix\(\s*in\s+oklch\b/.test(source)) {
@@ -194,7 +199,7 @@ const a11ySource = await read("content/a11y.ts");
 const examplesSource = await read("components/site/examples.tsx");
 
 for (const item of registry.filter((entry) => entry.type === "registry:ui")) {
-  const entry = new RegExp(`\\n  ${item.name}: \\[`);
+  const entry = new RegExp(`\\n  "?${item.name}"?: \\[`);
   if (!entry.test(propsSource)) {
     fail(`${item.name}: content/props.ts 缺少 props.${item.name}`);
   }

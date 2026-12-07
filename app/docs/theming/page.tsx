@@ -119,7 +119,8 @@ export default function ThemingPage() {
             --radius-surface。
           </p>
           <p className="s-body">
-            动效只用 --duration-fast / base / slow 与 --ease-out / ease-in-out。
+            动效只用 --duration-fast / base / slow 与 --ease-out / ease-in-out；
+            按钮族另外使用 --duration-standard、--duration-spring 与 --ease-spring。
             所有动画都必须有 prefers-reduced-motion 分支。
           </p>
         </div>
