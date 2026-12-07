@@ -202,7 +202,7 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 | `title` | 展示名，如 `Button` |
 | `description` | 一句中文，说明它做什么 |
 | `type` | `registry:ui` / `registry:file` / `registry:lib` |
-| `category` | 只能是 `基础`、`按钮`、`手势`、`表单`、`数据展示`、`浮层` |
+| `category` | 只能是 `基础`、`按钮`、`手势`、`菜单` |
 | `dependencies` | 源码实际 import 的 npm 包，如 `@radix-ui/react-slot`、`lucide-react` |
 | `registryDependencies` | 其他 registry 项，组件通常包含 `@uiora/cx`；`foundation` 不在这里声明，由用户主动安装一次 |
 | `files` | `path` 是仓库内路径，`target` 是用户项目中的落点 |
@@ -262,6 +262,7 @@ target: `components/uiora/${name}/${name}.tsx`
 - 文案统一中文、语气克制、句子完整；不使用 emoji，不使用营销式夸张表达。
 - 代码示例优先用 `CodeBlock` / `InstallCommand` 渲染，保证可复制。
 - 导航与分类从 `registry.ts` 派生，不要在 `side-nav.tsx` 里手写组件列表。
+- 站点标题与正文使用 `app/site.css` 内的 `--site-text-*` 展示阶；组件预览仍使用 `foundation.css` 的 `--text-*` 紧凑尺度。不要把展示阶写进 registry，否则安装到用户项目后会破坏组件密度。
 
 ## Next.js 16 与 React 19 注意事项
 

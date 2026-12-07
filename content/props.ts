@@ -18,7 +18,7 @@ export const props: Record<string, PropRow[]> = {
       name: "size",
       type: '"sm" | "md" | "lg"',
       defaultValue: '"md"',
-      description: "控件高度：36 / 44 / 50。触屏主操作优先用 lg。",
+      description: "控件高度：32 / 40 / 44。触屏主操作优先用 lg。",
     },
     {
       name: "loading",
@@ -610,172 +610,139 @@ export const props: Record<string, PropRow[]> = {
       description: "追加在根节点上的类名。",
     },
   ],
-  input: [
-    {
-      name: "size",
-      type: '"sm" | "md"',
-      defaultValue: '"md"',
-      description: "控件高度：36 / 44。",
-    },
-    {
-      name: "leading",
-      type: "ReactNode",
-      description: "输入框内部的装饰节点，通常是一个 16px 图标，不接收点击。",
-    },
-    {
-      name: "trailing",
-      type: "ReactNode",
-      description: "输入框内部的后置节点，可以放可点击的清除按钮或单位。",
-    },
-    {
-      name: "invalid",
-      type: "boolean",
-      defaultValue: "false",
-      description: "把边框换成 danger，并设置 aria-invalid 供读屏器识别。",
-    },
-    {
-      name: "containerClassName",
-      type: "string",
-      description: "作用在定位插槽的包裹层上。边框与焦点环属于 input 本身。",
-    },
-    {
-      name: "...props",
-      type: "InputHTMLAttributes",
-      description: "其余属性透传给 <input>。type 默认为 text。",
-    },
-  ],
-  switch: [
+  "dropdown-menu": [
     {
       name: "label",
-      type: "ReactNode",
-      description: "可点击的标签文本。有 label 时控件被包进一行。",
+      type: "string",
+      description:
+        "必填，触发器文字，同时作为可访问名称。标签变化时逐字形变，触发器宽度随之弹到新宽度。",
     },
     {
-      name: "description",
+      name: "items",
+      type: "DropdownItem[]",
+      description:
+        "必填，按顺序排列的菜单项：{ label, onSelect?, disabled?, icon?, destructive?, separatorBefore? }。label 同时作为 key，保持唯一。",
+    },
+    {
+      name: "icon",
       type: "ReactNode",
-      description: "标签下方的说明，解释打开之后发生什么。",
+      description: "触发器左侧的图标，对读屏器隐藏。",
+    },
+  ],
+  "context-menu": [
+    {
+      name: "children",
+      type: "ReactNode",
+      description: "必填，被包裹的目标内容；目标本身会成为一个 Tab 停点。",
+    },
+    {
+      name: "items",
+      type: "ContextMenuItem[]",
+      description:
+        "必填，菜单项：{ id, label, icon?, onSelect?, disabled?, destructive?, checked? }。没有图标且 checked 为 true 时显示勾。",
+    },
+    {
+      name: "label",
+      type: "string",
+      defaultValue: '"Context menu"',
+      description: "目标与菜单共用的可访问名称，例如「文件操作」。",
+    },
+  ],
+  "user-menu": [
+    {
+      name: "user",
+      type: "UserMenuUser",
+      description:
+        "必填，{ name, email, plan?, avatarSrc?, avatarSrcSet? }。没有头像时回退到首字母；plan 显示为小号强调标记。",
+    },
+    {
+      name: "items",
+      type: "UserMenuItem[]",
+      defaultValue: "[]",
+      description:
+        "账户入口：{ label, icon?, keys?, onSelect? }，保持三到四项。keys 显示快捷键提示。",
+    },
+    {
+      name: "showName",
+      type: "boolean",
+      defaultValue: "false",
+      description: "640px 以上在头像旁显示姓名与箭头；手机上只显示头像。",
+    },
+    {
+      name: "theme / defaultTheme",
+      type: '"light" | "dark" | "system"',
+      defaultValue: '"system"',
+      description: "受控或非受控的主题偏好。",
+    },
+    {
+      name: "onThemeChange",
+      type: "(theme: ThemePreference) => void",
+      description:
+        "只报告选择，应用到页面由业务决定；菜单保持打开。",
+    },
+    {
+      name: "showTheme",
+      type: "boolean",
+      defaultValue: "true",
+      description: "显示浅色、深色与跟随系统三选一的内联开关。",
+    },
+    {
+      name: "status / defaultStatus",
+      type: '"available" | "busy" | "away"',
+      defaultValue: '"available"',
+      description:
+        "在线状态。传入 status 或 onStatusChange 时显示状态点与内联状态开关。",
+    },
+    {
+      name: "onStatusChange",
+      type: "(status: UserStatus) => void",
+      description: "选择状态时调用，菜单保持打开。",
+    },
+    {
+      name: "onSignOut",
+      type: "() => void | Promise<unknown>",
+      description:
+        "退出登录。返回 Promise 时菜单保持打开，条目显示转圈，settle 后关闭。",
+    },
+    {
+      name: "signOutKeys",
+      type: "string[]",
+      description: "退出登录条目上的快捷键提示。",
+    },
+    {
+      name: "open / defaultOpen / onOpenChange",
+      type: "boolean / boolean / (open: boolean) => void",
+      defaultValue: "false",
+      description: "受控或非受控的打开状态；初始打开时不会抢焦点。",
     },
     {
       name: "align",
-      type: '"start" | "end"',
-      defaultValue: '"start"',
-      description: "标签相对开关的位置，end 用于设置列表里右对齐的开关。",
+      type: '"start" | "center" | "end"',
+      defaultValue: '"end"',
+      description: "桌面面板相对触发器的对齐方式。",
     },
     {
-      name: "checked / onCheckedChange",
-      type: "boolean / (checked: boolean) => void",
-      description: "受控用法。不传时组件自己维护状态。",
-    },
-    {
-      name: "disabled",
-      type: "boolean",
-      description: "禁用开关并降低不透明度。",
-    },
-  ],
-  badge: [
-    {
-      name: "tone",
-      type: '"neutral" | "accent" | "success" | "warning" | "danger"',
-      defaultValue: '"neutral"',
-      description:
-        "accent 表示强调（New、推荐）；其余三种只表示状态，不能用来装饰。",
-    },
-    {
-      name: "dot",
-      type: "boolean",
-      defaultValue: "false",
-      description: "在文字前加一个继承当前语气色的小圆点。",
-    },
-  ],
-  card: [
-    {
-      name: "Card / CardHeader / CardContent / CardFooter",
-      type: "HTMLAttributes",
-      description: "布局分区，全部透传 className 与其余属性。",
-    },
-    {
-      name: "CardTitle",
-      type: "HTMLAttributes<HTMLHeadingElement>",
-      description: "渲染为 h3，字号 lg、字重 500。需要别的层级时改 asChild 或换标签。",
-    },
-  ],
-  tabs: [
-    {
-      name: "value / defaultValue",
-      type: "string",
-      description: "当前选中的 tab。不传 value 时由组件内部维护。",
-    },
-    {
-      name: "onValueChange",
-      type: "(value: string) => void",
-      description: "切换时触发，参数是新值。",
-    },
-    {
-      name: "orientation",
-      type: '"horizontal" | "vertical"',
-      defaultValue: '"horizontal"',
-      description: "方向键的切换方向。",
-    },
-    {
-      name: "TabsTrigger value",
-      type: "string",
-      description: "必填，和对应 TabsContent 的 value 配对。",
-    },
-  ],
-  select: [
-    {
-      name: "value / defaultValue",
-      type: "string",
-      description: "当前选中项的值。",
-    },
-    {
-      name: "onValueChange",
-      type: "(value: string) => void",
-      description: "选择变化时触发。",
-    },
-    {
-      name: "SelectTrigger",
-      type: "ReactNode",
-      description: "触发器内部放 SelectValue，占位文案由 SelectValue 的 placeholder 提供。",
-    },
-    {
-      name: "SelectItem value",
-      type: "string",
-      description: "必填。设为 disabled 时该项不可选但仍在列表里。",
-    },
-    {
-      name: "SelectGroup / SelectLabel / SelectSeparator",
-      type: "ReactNode",
-      description: "长列表分组，分组标题不使用大写字母。",
-    },
-  ],
-  dialog: [
-    {
-      name: "open / onOpenChange",
-      type: "boolean / (open: boolean) => void",
-      description: "受控用法。不传时由 DialogTrigger 打开。",
-    },
-    {
-      name: "modal",
+      name: "portal",
       type: "boolean",
       defaultValue: "true",
-      description: "为 true 时锁定背景滚动并把焦点限制在浮层内。",
+      description:
+        "桌面面板渲染到 body。传 false 时留在触发器包裹层内，适合受限预览；移动端抽屉始终使用 body。",
     },
     {
-      name: "hideClose",
-      type: "boolean",
-      defaultValue: "false",
-      description: "只放在 DialogContent 上，用于隐藏右上角关闭按钮。",
+      name: "ref",
+      type: "Ref<HTMLButtonElement>",
+      description: "转发到触发器按钮，用于关闭后把焦点交还。",
     },
     {
-      name: "DialogTitle",
-      type: "ReactNode",
-      description: "必填。没有标题时读屏器无法朗读浮层用途。",
+      name: "className",
+      type: "string",
+      description: "追加在触发器上的类名。",
     },
     {
-      name: "DialogDescription",
-      type: "ReactNode",
-      description: "建议填写，一句话说明会发生什么。",
+      name: "PresenceDot status",
+      type: '"available" | "busy" | "away" | "offline"',
+      description:
+        "独立导出的状态点，可用于其他位置的头像。每个状态同时有形状与颜色。",
     },
   ],
 };

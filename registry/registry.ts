@@ -21,7 +21,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   type: "registry:ui" | "registry:file" | "registry:lib";
-  category: "基础" | "按钮" | "手势" | "表单" | "数据展示" | "浮层";
+  category: "基础" | "按钮" | "手势" | "菜单";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -217,7 +217,7 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("confirm-morph"),
     whenToUse:
-      "删除、撤销访问或丢弃草稿等需要就地确认的动作。后果需要多行说明时用 dialog；误触几乎不可能时用 hold-to-confirm。",
+      "删除、撤销访问或丢弃草稿等需要就地确认的动作。后果需要多行说明时不要用它；误触几乎不可能时用 hold-to-confirm。",
   },
   {
     name: "hold-to-confirm",
@@ -229,7 +229,7 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("hold-to-confirm"),
     whenToUse:
-      "删除、撤销等破坏性动作，且后果已经在屏幕上可见。需要先阅读说明时用 dialog；安全且可撤销的动作用 button。",
+      "删除、撤销等破坏性动作，且后果已经在屏幕上可见。需要先阅读说明时不要用它；安全且可撤销的动作用 button。",
   },
   {
     name: "action-swap",
@@ -278,88 +278,44 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("reactions"),
     whenToUse:
-      "评论、动态或发布说明上的轻量表态，需要计数与多人叠加。只想表达单一长期状态时用 action-swap；只展示计数用 badge。",
+      "评论、动态或发布说明上的轻量表态，需要计数与多人叠加。只想表达单一长期状态时用 action-swap；只展示计数时用纯文本即可。",
   },
   {
-    name: "input",
-    title: "Input",
-    description: "单行文本输入，可带前置图标与后缀插槽。",
+    name: "dropdown-menu",
+    title: "Dropdown Menu",
+    description: "锚定在触发器上的动作列表，一个高亮在选项之间滑动。",
     type: "registry:ui",
-    category: "表单",
-    registryDependencies: ["@uiora/cx"],
-    files: ui("input"),
+    category: "菜单",
+    dependencies: ["@radix-ui/react-dropdown-menu", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("dropdown-menu"),
     whenToUse:
-      "输入长度在一行内。多行用 textarea，选项固定且少于 5 个用 radio-group。",
+      "行或卡片上的一组命令，触发器应当常驻可见，例如重命名、复制与删除。某个动作是默认操作时用 split-button；对内容对象做右键操作时用 context-menu；账户入口用 user-menu。",
   },
   {
-    name: "switch",
-    title: "Switch",
-    description: "立即生效的开关，带可点击的标签与说明。",
+    name: "context-menu",
+    title: "Context Menu",
+    description: "贴近内容对象的右键菜单，同时支持键盘打开。",
     type: "registry:ui",
-    category: "表单",
-    dependencies: ["@radix-ui/react-switch"],
-    registryDependencies: ["@uiora/cx"],
-    files: ui("switch"),
+    category: "菜单",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("context-menu"),
     whenToUse:
-      "切换后立刻生效的设置项。需要随表单一起提交时用 checkbox。",
+      "文件、卡片或行上的次要操作，屏幕上不出现菜单按钮时更安静，并且需要 Shift+F10 键盘入口。动作值得常驻触发器时用 dropdown-menu；触屏列表用 swipe-actions；目标自己需要点击行为时不要用它。",
   },
   {
-    name: "badge",
-    title: "Badge",
-    description: "状态与强调标记。颜色只在有含义时出现。",
+    name: "user-menu",
+    title: "User Menu",
+    description:
+      "头像后的账户菜单：身份、账户入口、主题与退出登录，窄屏变成底部抽屉。",
     type: "registry:ui",
-    category: "数据展示",
-    registryDependencies: ["@uiora/cx"],
-    files: ui("badge"),
+    category: "菜单",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("user-menu"),
     whenToUse:
-      "accent 表示强调（New、推荐），success / warning / danger 只表示状态。不要用它装饰标题。",
-  },
-  {
-    name: "card",
-    title: "Card",
-    description: "一个有真实边界的容器，包含标题、描述、内容与页脚。",
-    type: "registry:ui",
-    category: "数据展示",
-    registryDependencies: ["@uiora/cx"],
-    files: ui("card"),
-    whenToUse:
-      "内容确实需要与页面其余部分分开时。能用间距和一条分割线解决，就不要套卡片，也不要在卡片里再套卡片。",
-  },
-  {
-    name: "tabs",
-    title: "Tabs",
-    description: "同一对象的并列面板，键盘方向键可切换。",
-    type: "registry:ui",
-    category: "数据展示",
-    dependencies: ["@radix-ui/react-tabs"],
-    registryDependencies: ["@uiora/cx"],
-    files: ui("tabs"),
-    whenToUse:
-      "同一份数据的几个并列视图。只是切换筛选条件时，用 segmented-control 而不是 tabs。",
-  },
-  {
-    name: "select",
-    title: "Select",
-    description: "从较长列表里选一项，支持分组、禁用与键盘输入定位。",
-    type: "registry:ui",
-    category: "表单",
-    dependencies: ["@radix-ui/react-select", "lucide-react"],
-    registryDependencies: ["@uiora/cx"],
-    files: ui("select"),
-    whenToUse:
-      "选项超过 5 个。少于 5 个且需要一眼看全时，用 radio-group。",
-  },
-  {
-    name: "dialog",
-    title: "Dialog",
-    description: "必须打断当前流程的决策浮层，焦点被限制在内部。",
-    type: "registry:ui",
-    category: "浮层",
-    dependencies: ["@radix-ui/react-dialog", "lucide-react"],
-    registryDependencies: ["@uiora/cx"],
-    files: ui("dialog"),
-    whenToUse:
-      "需要用户确认或填写一小段信息的临界决策。长表单或需要对照页面内容的详情，用 drawer。",
+      "应用顶栏唯一的账户入口，集中身份、账户链接、主题与退出登录，窄屏自动变成底部抽屉。通用命令列表用 dropdown-menu；只需要深浅色切换时用独立的主题切换控件。",
   },
 ];
 

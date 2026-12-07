@@ -76,7 +76,7 @@ export default function DocsPage() {
           导入时带上目录名。安装只会带上它自己的文件与 cx 工具，不会触碰
           foundation.css，所以你调过的 token 不会被后续安装覆盖。
         </p>
-        <InstallCommand command="npx shadcn@latest add @uiora/button @uiora/input @uiora/switch" />
+        <InstallCommand command="npx shadcn@latest add @uiora/button @uiora/action-button @uiora/dropdown-menu" />
         <CodeBlock code={componentSnippet} />
       </section>
 
