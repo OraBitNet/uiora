@@ -253,15 +253,14 @@ CI 由 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 执行 `npm run c
 
 已具备：
 
-- `main` 主分支与 GitHub 远程
-- CI：`npm run check` + `npm run build`
+- `main` 主分支与 GitHub 远程，首个提交已推送
+- CI：`npm run check` + `npm run build`，`main` 已开启分支保护与必需状态检查
 - Issue / PR 模板、行为准则、安全政策、CHANGELOG
 - registry 与安装冒烟脚本
 - 安装、主题、可访问性与组件文档
 
 待补齐：
 
-- 首次提交与推送、开启分支保护与必需检查
 - 单元测试、可访问性测试与视觉回归
 - 发布自动化（changesets 或 release-please）
 - 依赖更新自动化（Dependabot / Renovate）
