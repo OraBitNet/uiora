@@ -1,9 +1,34 @@
 "use client";
 
-import type * as React from "react";
-import { Search, Mail } from "lucide-react";
+import * as React from "react";
+import {
+  Archive,
+  Check,
+  Forward,
+  Heart,
+  Link2,
+  Mail,
+  Play,
+  Redo2,
+  Reply,
+  ReplyAll,
+  Search,
+  Share2,
+  Trash2,
+  Undo2,
+} from "lucide-react";
 
 import { Button } from "@/registry/uiora/button/button";
+import { ActionButton } from "@/registry/uiora/action-button/action-button";
+import { SplitButton } from "@/registry/uiora/split-button/split-button";
+import { ButtonGroup } from "@/registry/uiora/button-group/button-group";
+import { FloatingButtonGroup } from "@/registry/uiora/floating-button-group/floating-button-group";
+import { ExpandingButtonGroup } from "@/registry/uiora/expanding-button-group/expanding-button-group";
+import { CopyButton } from "@/registry/uiora/copy-button/copy-button";
+import { ConfirmMorph } from "@/registry/uiora/confirm-morph/confirm-morph";
+import { HoldToConfirm } from "@/registry/uiora/hold-to-confirm/hold-to-confirm";
+import { ActionSwap } from "@/registry/uiora/action-swap/action-swap";
+import { IconMorph } from "@/registry/uiora/icon-morph/icon-morph";
 import { Input } from "@/registry/uiora/input/input";
 import { Switch } from "@/registry/uiora/switch/switch";
 import { Badge } from "@/registry/uiora/badge/badge";
@@ -60,6 +85,192 @@ const buttonStatesCode = `<Button size="sm" variant="secondary">小</Button>
 <Button loading>保存中</Button>
 <Button disabled>不可用</Button>`;
 
+const buttonMorphCode = `<Button variant="secondary" onClick={save}>
+  {saved ? "已保存" : "保存草稿"}
+</Button>`;
+
+const buttonLinkCode = `<Button asChild>
+  <a href="#button">查看组件</a>
+</Button>`;
+
+const actionButtonCode = `<ActionButton
+  label="发布版本"
+  pendingLabel="发布中"
+  successLabel="已发布"
+  onAction={publish}
+/>`;
+
+const splitButtonCode = `<SplitButton
+  label="合并"
+  actions={actions}
+  onClick={merge}
+/>`;
+
+const buttonGroupCode = `<ButtonGroup
+  label="邮件操作"
+  items={items}
+  menu={menu}
+/>`;
+
+const floatingButtonGroupCode = `<FloatingButtonGroup
+  label="画布操作"
+  items={items}
+  variant="floating"
+/>`;
+
+const expandingButtonGroupCode = `<ExpandingButtonGroup
+  label="消息操作"
+  items={items}
+/>`;
+
+const copyButtonCode = `<CopyButton value="npm i uiora" />
+<CopyButton value="https://uiora.dev" label="复制链接" iconOnly />`;
+
+const confirmMorphCode = `<ConfirmMorph
+  label="删除项目"
+  prompt="删除这个项目？"
+  onConfirm={remove}
+  onUndo={restore}
+/>`;
+
+const holdToConfirmCode = `<HoldToConfirm label="按住撤销访问" onConfirm={revoke} />`;
+
+const actionSwapCode = `<ActionSwap states={states} />`;
+
+const iconMorphCode = `<IconMorph name="menu" state={on} size={20} />`;
+
+const splitActions = [
+  { label: "压缩合并", onSelect: () => {} },
+  { label: "变基合并", onSelect: () => {} },
+  { label: "创建合并提交", onSelect: () => {} },
+];
+
+const groupItems = [
+  { id: "reply", label: "回复", icon: <Reply size={15} />, onSelect: () => {} },
+  {
+    id: "reply-all",
+    label: "全部回复",
+    icon: <ReplyAll size={15} />,
+    onSelect: () => {},
+  },
+  {
+    id: "forward",
+    label: "转发",
+    icon: <Forward size={15} />,
+    onSelect: () => {},
+  },
+];
+
+const groupMenu = {
+  label: "更多操作",
+  items: [
+    { id: "archive", label: "归档" },
+    { id: "delete", label: "删除", destructive: true },
+  ],
+};
+
+const floatingItems = [
+  { id: "undo", label: "撤销", icon: <Undo2 size={16} />, iconOnly: true },
+  { id: "redo", label: "重做", icon: <Redo2 size={16} />, iconOnly: true },
+  { type: "separator" as const, id: "cluster" },
+  { id: "share", label: "分享", icon: <Share2 size={16} />, iconOnly: true },
+  {
+    id: "present",
+    label: "演示",
+    icon: <Play size={16} />,
+    iconOnly: true,
+    pressed: true,
+  },
+];
+
+const expandingItems = [
+  {
+    id: "archive",
+    label: "归档",
+    icon: <Archive size={15} />,
+    doneLabel: "已归档",
+    onSelect: async () => {
+      await new Promise((resolve) => setTimeout(resolve, 700));
+    },
+  },
+  {
+    id: "copy",
+    label: "复制链接",
+    icon: <Link2 size={15} />,
+    doneLabel: "已复制",
+    onSelect: () => true,
+  },
+  {
+    id: "delete",
+    label: "删除",
+    icon: <Trash2 size={15} />,
+    tone: "danger" as const,
+  },
+];
+
+const swapStates = [
+  { id: "idle", label: "关注", icon: <Heart size={14} /> },
+  {
+    id: "following",
+    label: "已关注",
+    icon: <Check size={14} />,
+    tone: "accent" as const,
+  },
+];
+
+const morphIcons = [
+  { name: "menu", label: "菜单" },
+  { name: "play", label: "播放" },
+  { name: "plus", label: "添加" },
+  { name: "copy", label: "复制" },
+  { name: "theme", label: "主题" },
+  { name: "chevron", label: "展开" },
+  { name: "bell", label: "通知" },
+  { name: "heart", label: "喜欢" },
+] as const;
+
+function MorphButtonDemo() {
+  const [saved, setSaved] = React.useState(false);
+
+  return (
+    <Button
+      variant="secondary"
+      onClick={() => {
+        setSaved(true);
+        window.setTimeout(() => setSaved(false), 1800);
+      }}
+    >
+      {saved ? "已保存" : "保存草稿"}
+    </Button>
+  );
+}
+
+function IconMorphDemo() {
+  const [states, setStates] = React.useState<Record<string, boolean>>({});
+
+  return (
+    <div className="s-row">
+      {morphIcons.map((item) => (
+        <button
+          key={item.name}
+          type="button"
+          className="s-icon-button"
+          aria-label={item.label}
+          aria-pressed={states[item.name] ?? false}
+          onClick={() =>
+            setStates((current) => ({
+              ...current,
+              [item.name]: !current[item.name],
+            }))
+          }
+        >
+          <IconMorph name={item.name} state={states[item.name] ?? false} />
+        </button>
+      ))}
+    </div>
+  );
+}
+
 const EXAMPLES: Record<string, Example[]> = {
   button: [
     {
@@ -90,6 +301,147 @@ const EXAMPLES: Record<string, Example[]> = {
           <Button disabled>不可用</Button>
         </div>
       ),
+    },
+    {
+      title: "标签形变",
+      code: buttonMorphCode,
+      node: <MorphButtonDemo />,
+    },
+    {
+      title: "作为链接",
+      code: buttonLinkCode,
+      node: (
+        <Button asChild>
+          <a href="#button">查看组件</a>
+        </Button>
+      ),
+    },
+  ],
+
+  "action-button": [
+    {
+      title: "异步动作",
+      code: actionButtonCode,
+      node: (
+        <ActionButton
+          label="发布版本"
+          pendingLabel="发布中"
+          successLabel="已发布"
+          onAction={async () => {
+            await new Promise((resolve) => setTimeout(resolve, 900));
+          }}
+        />
+      ),
+    },
+  ],
+
+  "split-button": [
+    {
+      title: "主操作与变体",
+      code: splitButtonCode,
+      node: (
+        <SplitButton
+          label="合并"
+          actions={splitActions}
+          onClick={() => {}}
+        />
+      ),
+    },
+  ],
+
+  "button-group": [
+    {
+      title: "相关动作",
+      code: buttonGroupCode,
+      node: (
+        <ButtonGroup
+          label="邮件操作"
+          items={groupItems}
+          menu={groupMenu}
+        />
+      ),
+    },
+  ],
+
+  "floating-button-group": [
+    {
+      title: "浮动工具条",
+      code: floatingButtonGroupCode,
+      node: (
+        <FloatingButtonGroup
+          label="画布操作"
+          items={floatingItems}
+          variant="floating"
+        />
+      ),
+    },
+  ],
+
+  "expanding-button-group": [
+    {
+      title: "紧凑操作条",
+      code: expandingButtonGroupCode,
+      node: (
+        <ExpandingButtonGroup label="消息操作" items={expandingItems} />
+      ),
+    },
+  ],
+
+  "copy-button": [
+    {
+      title: "复制并在原位确认",
+      code: copyButtonCode,
+      node: (
+        <div className="s-row">
+          <CopyButton value="npm i uiora" />
+          <CopyButton value="https://uiora.dev" label="复制链接" iconOnly />
+        </div>
+      ),
+    },
+  ],
+
+  "confirm-morph": [
+    {
+      title: "删除并提供撤销",
+      code: confirmMorphCode,
+      node: (
+        <ConfirmMorph
+          label="删除项目"
+          prompt="删除这个项目？"
+          onConfirm={async () => {
+            await new Promise((resolve) => setTimeout(resolve, 800));
+          }}
+          onUndo={async () => {
+            await new Promise((resolve) => setTimeout(resolve, 600));
+          }}
+        />
+      ),
+    },
+  ],
+
+  "hold-to-confirm": [
+    {
+      title: "按住确认",
+      code: holdToConfirmCode,
+      node: (
+        <HoldToConfirm label="按住撤销访问" onConfirm={() => {}} />
+      ),
+    },
+  ],
+
+  "action-swap": [
+    {
+      title: "长期状态切换",
+      code: actionSwapCode,
+      node: <ActionSwap states={swapStates} />,
+    },
+  ],
+
+  "icon-morph": [
+    {
+      title: "八个双状态图标",
+      code: iconMorphCode,
+      node: <IconMorphDemo />,
     },
   ],
 

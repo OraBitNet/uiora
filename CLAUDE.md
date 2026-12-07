@@ -17,8 +17,9 @@ uiora 是一套开源 React 组件库，以 **shadcn registry** 的形式分发�
 | --- | --- |
 | 框架 | Next.js 16（App Router） |
 | UI | React 19 + TypeScript 7（strict） |
-| 无头组件 | Radix UI（dialog / select / slot / switch / tabs） |
+| 无头组件 | Radix UI（dialog / select / slot / switch / tabs / dropdown-menu / tooltip） |
 | 图标 | lucide-react |
+| 动效 | Motion（按钮族）+ CSS transition / animation（其他组件） |
 | 样式 | 原生 CSS + CSS Modules + CSS 变量，**不使用 Tailwind** |
 | 类名拼接 | 自研 `cx`（`registry/uiora/lib/cx.ts`） |
 | Lint | Biome（只启用 lint，不启用格式化） |
@@ -75,6 +76,8 @@ registry/
   uiora/
     foundation.css        全部设计 token、主题、焦点环
     lib/cx.ts             cx 工具
+    lib/motion-tokens.ts  共享动效预设
+    lib/use-copy-feedback.ts  复制反馈工具
     <name>/<name>.tsx     组件源码
     <name>/<name>.module.css  组件样式
 ```
@@ -98,7 +101,7 @@ registry/
 | 注册表 | 根目录 `registry.json` + 预构建 `public/r/<id>.json`，由脚本校验 | `registry/registry.ts` + 动态 `/r/[name]`，构建时生成 `public/r` |
 | 源码目录 | `registry/components/<id>/`、`registry/blocks/<id>/` | `registry/uiora/<name>/` |
 | 源码 import | `@/`，CLI 安装时重写 | 相对路径，无重写步骤 |
-| 动效 | `motion` + `lib/motion-tokens.ts` | CSS transition + foundation token |
+| 动效 | `motion` + `lib/motion-tokens.ts` | 按钮族 Motion + 其他组件 CSS transition |
 | 质量门禁 | typecheck + eslint + check:registry | typecheck + Biome + registry + install smoke |
 | 文档 | 独立站点，仓库只放组件 | 文档站与库同仓 |
 
@@ -150,7 +153,7 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 - 库组件一律 `React.forwardRef`，内部函数保持具名（`function Thing(...)`），便于 DevTools 与错误栈。
 - 继承原生属性时直接 `extends React.XxxHTMLAttributes<T>`；与原生属性冲突时用 `Omit`（参考 `Input` 对 `size` 的处理）。
 - 包装 Radix 时使用 `React.ComponentRef<typeof Primitive>` 与 `React.ComponentPropsWithoutRef<typeof Primitive>`。
-- 需要把样式交给子元素时提供 `asChild`，内部用 `@radix-ui/react-slot` 的 `Slot`。
+- 需要把样式交给子元素时提供 `asChild`，用 `motion.create(Slot)` 保留按压缩放。
 - 状态相关样式用 `data-*` 表达（`data-loading`、`data-size`、`data-leading`），不要拼动态类名字符串。
 - 只加 `"use client"` 到真正需要交互的文件；纯展示组件（`badge`、`card`）保持服务端可用。
 - 受控与非受控都要能用：有 `value/onValueChange` 时透传给底层，没有时由 Radix 或内部 state 维护。
@@ -176,17 +179,18 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 - 过渡使用 `--duration-*` 与 `--ease-*`，不要写 `0.3s ease`。
 - 混色统一用 `color-mix(in oklab, ...)`；不要用 `in oklch`，生产构建后色相会偏移（上游 uiarc 已确认这个坑）。
 - 允许的少量字面值：`1px` 边框、`transform: scale(...)`、`100%`、`0`。其余尺寸优先用 token；确实属于结构性常量（如图标尺寸、列表项高度）时才写像素，并确认没有对应 token。
-- 变体/尺寸写成独立类，叠加在基础类上；交互选择器统一用 `.x:not(:disabled):hover` 形式，避免 `!important`。
+- 变体/尺寸写成独立类，叠加在基础类上；交互选择器统一用 `.x:not(:disabled):hover` 形式。避免 `!important`，只有 `button` 与 `expanding-button-group` 的浮层触发保护与 SSR 水合宽度在 `check:registry` 白名单中例外。
 - 深色模式与强调色只通过 token 生效：`html[data-theme="dark"]`、`html[data-accent="violet"]`。组件里不要写主题分支。
 - 文档站样式集中在 `app/site.css`，类名统一 `s-` 前缀；页面里尽量复用 `s-*` 类，内联 style 只用于一次性布局微调。
 - 不引入 Tailwind 工具类。`components.json` 里的 tailwind 字段只是 shadcn CLI 的兼容元数据，不代表项目使用 Tailwind。
 
 ### 动效
 
-- 只用 CSS transition / animation，时长与缓动来自 `--duration-*` / `--ease-*`。
+- 按钮族使用 `motion` + `registry/uiora/lib/motion-tokens.ts`；其余组件使用 CSS transition / animation。
+- CSS 时长与缓动来自 `--duration-*` / `--ease-*`；Motion 使用 `motionTokens`，不写魔法数字。
 - 每个动画必须有 `prefers-reduced-motion: reduce` 分支：去掉位移、缩放与循环，只保留必要的淡入 / 淡出。
 - 不做布局抖动，不做纯装饰的无限循环动画（loading 指示除外）。
-- 不为动画新增依赖。确需引入动画库时，先单独确认并同步 registry 的 `dependencies`。
+- 不新增第二套动画库。新增带动画的组件时，在 `dependencies` 声明 `motion` 并复用 `motionTokens`。
 
 ## 注册表与分发
 
@@ -198,7 +202,7 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 | `title` | 展示名，如 `Button` |
 | `description` | 一句中文，说明它做什么 |
 | `type` | `registry:ui` / `registry:file` / `registry:lib` |
-| `category` | 只能是 `基础`、`表单`、`数据展示`、`浮层` |
+| `category` | 只能是 `基础`、`按钮`、`表单`、`数据展示`、`浮层` |
 | `dependencies` | 源码实际 import 的 npm 包，如 `@radix-ui/react-slot`、`lucide-react` |
 | `registryDependencies` | 其他 registry 项，组件通常包含 `@uiora/cx`；`foundation` 不在这里声明，由用户主动安装一次 |
 | `files` | `path` 是仓库内路径，`target` 是用户项目中的落点 |
@@ -215,7 +219,7 @@ target: `components/uiora/${name}/${name}.tsx`
 
 文档同步要求：组件的公开 API 一旦变化，必须同时更新 `registry/registry.ts` 的说明、`content/props.ts` 的 Props 表、`content/a11y.ts` 的可访问性说明，以及 `components/site/examples.tsx` 的示例与代码字符串。五者不一致视为未完成。
 
-`npm run check:registry` 会校验文件是否存在、`target` 是否与安装路径对应、源码是否使用 `@/`、依赖是否声明、样式是否出现十六进制色 / `!important` / `color-mix(in oklch)`，以及组件是否缺少 Props、可访问性与示例条目。`npm run check:install` 会按 `target` 复制到临时目录，验证安装后的 import 仍可解析。调整注册表规则时同步更新这些脚本。
+`npm run check:registry` 会校验文件是否存在、`target` 是否与安装路径对应、源码是否使用 `@/`、依赖是否声明、组件样式是否出现十六进制色 / `!important` / `color-mix(in oklch)`，以及组件是否缺少 Props、可访问性与示例条目。`foundation.css` 是 token 定义处，允许十六进制；两个水合/浮层保护文件允许 `!important`。`npm run check:install` 会按 `target` 复制到临时目录，验证安装后的 import 仍可解析。调整注册表规则时同步更新这些脚本。
 
 ## 开发流程
 
@@ -277,6 +281,7 @@ target: `components/uiora/${name}/${name}.tsx`
 - 库源码的注释用英文，解释"为什么"而不是"做了什么"；registry 元数据与站点文案用中文。
 - 不新增依赖。确需新增时先确认它会被打进用户安装物，并同步 `dependencies` 字段。
 - 不提交 `package-lock.json` 的无意义变动，不提交 `.next`、`tsconfig.tsbuildinfo`、`next-env.d.ts`。
+- Biome 对 `registry/uiora/**` 的动效组件放宽了三类规则：hook 依赖、`void` 联合类型与语义角色检查。这些豁免只服务测量与动画实现，不要扩大到其他目录或新写代码。
 
 ## 常见陷阱
 

@@ -5,10 +5,10 @@ import { componentItems } from "@/registry/registry";
 
 export const metadata: Metadata = {
   title: "组件",
-  description: "uiora 提供的八个组件，按用途分组。",
+  description: "uiora 提供的组件，按用途分组。",
 };
 
-const CATEGORIES = ["基础", "表单", "数据展示", "浮层"] as const;
+const CATEGORIES = ["基础", "按钮", "表单", "数据展示", "浮层"] as const;
 
 export default function ComponentsPage() {
   return (
@@ -16,7 +16,7 @@ export default function ComponentsPage() {
       <div className="s-page-head">
         <h1 className="s-h1">组件</h1>
         <p className="s-lede">
-          八个组件，每个都以源码形式安装到你的项目里。点进去可以看到示例、可用的
+          每个组件都以源码形式安装到你的项目里。点进去可以看到示例、可用的
           props，以及什么时候不该用它。
         </p>
       </div>

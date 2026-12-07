@@ -9,6 +9,12 @@ import { a11y } from "@/content/a11y";
 import { props } from "@/content/props";
 import { componentItems, getRegistryItem } from "@/registry/registry";
 
+function fileLabel(type: string) {
+  if (type === "registry:ui") return "组件源码";
+  if (type === "registry:lib") return "工具函数";
+  return "样式（CSS Modules）";
+}
+
 export function generateStaticParams() {
   return componentItems.map((item) => ({ slug: item.name }));
 }
@@ -85,11 +91,7 @@ export default async function ComponentPage({
                   <td>
                     <code>{file.target}</code>
                   </td>
-                  <td>
-                    {file.type === "registry:ui"
-                      ? "组件源码"
-                      : "样式（CSS Modules）"}
-                  </td>
+                  <td>{fileLabel(file.type)}</td>
                 </tr>
               ))}
             </tbody>

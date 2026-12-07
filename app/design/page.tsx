@@ -29,24 +29,36 @@ const TYPE = [
   { name: "--text-3xl", size: "28px", sample: "区块标题" },
   { name: "--text-xl", size: "20px", sample: "卡片标题" },
   { name: "--text-base", size: "15px", sample: "正文与标签" },
-  { name: "--text-sm", size: "13px", sample: "辅助说明" },
+  { name: "--text-sm", size: "14px", sample: "辅助说明" },
   { name: "--text-xs", size: "12px", sample: "最小的标记文字" },
 ];
 
-const SPACING = ["1", "2", "3", "4", "5", "6", "8", "10", "12", "16"].map(
-  (step) => ({ name: `--space-${step}`, value: `${Number(step) * 4}px` }),
-);
+const SPACING = [
+  { name: "--space-1", value: "4px" },
+  { name: "--space-2", value: "8px" },
+  { name: "--space-3", value: "12px" },
+  { name: "--space-4", value: "16px" },
+  { name: "--space-5", value: "20px" },
+  { name: "--space-6", value: "24px" },
+  { name: "--space-8", value: "48px" },
+  { name: "--space-10", value: "64px" },
+  { name: "--space-12", value: "96px" },
+  { name: "--space-16", value: "120px" },
+];
 
 const METRICS = [
-  { label: "圆角 · 控件", value: "--radius-control 14px" },
-  { label: "圆角 · 面板", value: "--radius-panel 20px" },
+  { label: "圆角 · 控件", value: "--radius-control 18px" },
+  { label: "圆角 · 面板", value: "--radius-panel 26px" },
   { label: "圆角 · 卡片", value: "--radius-surface 24px" },
   { label: "控件高度 · sm", value: "--control-height-sm 36px" },
   { label: "控件高度 · md", value: "--control-height-md 44px" },
   { label: "控件高度 · lg", value: "--control-height-lg 50px" },
-  { label: "动效 · 快", value: "--duration-fast 120ms" },
+  { label: "动效 · 快", value: "--duration-fast 160ms" },
   { label: "动效 · 常规", value: "--duration-base 200ms" },
+  { label: "动效 · 标准", value: "--duration-standard 240ms" },
+  { label: "动效 · 弹簧", value: "--duration-spring 580ms" },
   { label: "缓动", value: "--ease-out" },
+  { label: "缓动 · 弹簧", value: "--ease-spring" },
 ];
 
 export default function DesignPage() {
