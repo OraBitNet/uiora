@@ -44,6 +44,13 @@ import { Reactions } from "@/registry/uiora/reactions/reactions";
 import { DropdownMenu } from "@/registry/uiora/dropdown-menu/dropdown-menu";
 import { ContextMenu } from "@/registry/uiora/context-menu/context-menu";
 import { UserMenu } from "@/registry/uiora/user-menu/user-menu";
+import { Input } from "@/registry/uiora/input/input";
+import { Textarea } from "@/registry/uiora/textarea/textarea";
+import { PasswordField } from "@/registry/uiora/password-field/password-field";
+import { PasswordStrength } from "@/registry/uiora/password-strength/password-strength";
+import { SearchField } from "@/registry/uiora/search-field/search-field";
+import { ExpandingSearch } from "@/registry/uiora/expanding-search/expanding-search";
+import { InlineEdit } from "@/registry/uiora/inline-edit/inline-edit";
 
 import { CodeBlock } from "./code-block";
 import { Preview } from "./preview";
@@ -492,6 +499,250 @@ function UserMenuDemo() {
   );
 }
 
+const inputCode = `<Input
+  label="项目名称"
+  value={name}
+  onChange={(event) => setName(event.target.value)}
+  maxLength={40}
+  description={\`还可输入 \${40 - name.length} 个字符\`}
+/>`;
+
+const inputErrorCode = `<Input
+  label="邮箱"
+  defaultValue="linqing@"
+  error="请输入完整的邮箱地址"
+/>`;
+
+const textareaCode = `<Textarea
+  label="项目简介"
+  rows={3}
+  value={bio}
+  maxLength={280}
+  onChange={(event) => setBio(event.target.value)}
+  description={\`还可以写 \${280 - bio.length} 个字符\`}
+/>`;
+
+const passwordFieldCode = `<PasswordField
+  label="密码"
+  name="password"
+  autoComplete="current-password"
+  description="至少 8 位，建议混合字母与数字。"
+/>`;
+
+const passwordStrengthCode = `<PasswordStrength
+  label="新密码"
+  name="new-password"
+  autoComplete="new-password"
+  onValueChange={(_, strength) => setLevel(strength.level)}
+/>`;
+
+const searchFieldCode = `<SearchField
+  label="搜索成员"
+  placeholder="姓名或邮箱"
+  value={query}
+  onValueChange={setQuery}
+/>`;
+
+const expandingSearchCode = `<ExpandingSearch
+  label="搜索项目与文档"
+  items={items}
+  suggestions={recentItems}
+  onSelect={(item) => open(item.id)}
+/>`;
+
+const inlineEditCode = `<InlineEdit
+  as="h2"
+  label="项目名称"
+  value={name}
+  validate={(next) => (next.trim() ? null : "名称不能为空")}
+  onSave={saveName}
+/>`;
+
+const inlineEditMultilineCode = `<InlineEdit
+  as="p"
+  variant="body"
+  multiline
+  label="项目描述"
+  value={description}
+  onSave={saveDescription}
+/>`;
+
+function InputDemo() {
+  const [name, setName] = React.useState("季度产品评审");
+
+  return (
+    <div style={{ width: "100%", maxWidth: 360 }}>
+      <Input
+        label="项目名称"
+        value={name}
+        onChange={(event) => setName(event.target.value)}
+        maxLength={40}
+        description={`还可输入 ${40 - name.length} 个字符`}
+      />
+    </div>
+  );
+}
+
+function TextareaDemo() {
+  const [bio, setBio] = React.useState("用一句话描述这个项目的目标。");
+
+  return (
+    <div style={{ width: "100%", maxWidth: 420 }}>
+      <Textarea
+        label="项目简介"
+        rows={3}
+        value={bio}
+        maxLength={280}
+        onChange={(event) => setBio(event.target.value)}
+        description={`还可以写 ${280 - bio.length} 个字符`}
+      />
+    </div>
+  );
+}
+
+function PasswordFieldDemo() {
+  return (
+    <div style={{ width: "100%", maxWidth: 320 }}>
+      <PasswordField
+        label="密码"
+        name="password"
+        autoComplete="current-password"
+        description="至少 8 位，建议混合字母与数字。"
+      />
+    </div>
+  );
+}
+
+function PasswordStrengthDemo() {
+  const [, setLevel] = React.useState(0);
+
+  return (
+    <div style={{ width: "100%", maxWidth: 360 }}>
+      <PasswordStrength
+        label="新密码"
+        name="new-password"
+        autoComplete="new-password"
+        onValueChange={(_, strength) => setLevel(strength.level)}
+      />
+    </div>
+  );
+}
+
+const members = ["林清", "周予安", "陈望", "Alex Rivera"];
+
+function SearchFieldDemo() {
+  const [query, setQuery] = React.useState("");
+  const results = members.filter((member) => member.includes(query));
+
+  return (
+    <div className="s-stack-tight" style={{ width: "100%", maxWidth: 360 }}>
+      <SearchField
+        label="搜索成员"
+        placeholder="姓名或邮箱"
+        value={query}
+        onValueChange={setQuery}
+      />
+      <p className="s-small">
+        {query ? `匹配 ${results.length} 位成员` : `共 ${members.length} 位成员`}
+      </p>
+    </div>
+  );
+}
+
+const searchItems = [
+  {
+    id: "registry",
+    title: "registry 校验",
+    group: "文档",
+    meta: "昨天更新",
+    keywords: ["字段", "安装"],
+  },
+  {
+    id: "motion",
+    title: "动效 token",
+    group: "文档",
+    meta: "三天前更新",
+    keywords: ["spring", "duration"],
+  },
+  {
+    id: "inbox",
+    title: "收件箱",
+    group: "项目",
+    meta: "12 条未读",
+  },
+  {
+    id: "billing",
+    title: "账单与用量",
+    group: "设置",
+    meta: "本月",
+  },
+];
+
+const recentItems = [
+  { id: "inbox", title: "收件箱", group: "最近" },
+  { id: "registry", title: "registry 校验", group: "最近" },
+];
+
+function ExpandingSearchDemo() {
+  return (
+    <div
+      style={{
+        display: "flex",
+        width: "100%",
+        maxWidth: 640,
+        minHeight: 120,
+        alignItems: "flex-start",
+        justifyContent: "flex-end",
+      }}
+    >
+      <ExpandingSearch
+        label="搜索项目与文档"
+        items={searchItems}
+        suggestions={recentItems}
+        onSelect={() => {}}
+      />
+    </div>
+  );
+}
+
+function InlineEditDemo() {
+  const [name, setName] = React.useState("季度增长计划");
+
+  return (
+    <div style={{ width: "100%", maxWidth: 360 }}>
+      <InlineEdit
+        as="h2"
+        label="项目名称"
+        value={name}
+        validate={(next) => (next.trim() ? null : "名称不能为空")}
+        onSave={async (next) => {
+          await new Promise((resolve) => setTimeout(resolve, 700));
+          setName(next);
+        }}
+      />
+    </div>
+  );
+}
+
+function InlineEditMultilineDemo() {
+  const [description, setDescription] = React.useState(
+    "每周同步一次进度，重点看留存与付费转化。",
+  );
+
+  return (
+    <div style={{ width: "100%", maxWidth: 420 }}>
+      <InlineEdit
+        as="p"
+        variant="body"
+        multiline
+        label="项目描述"
+        value={description}
+        onSave={(next) => setDescription(next)}
+      />
+    </div>
+  );
+}
+
 const EXAMPLES: Record<string, Example[]> = {
   button: [
     {
@@ -715,6 +966,80 @@ const EXAMPLES: Record<string, Example[]> = {
       title: "头像后的账户入口",
       code: userMenuCode,
       node: <UserMenuDemo />,
+    },
+  ],
+
+  input: [
+    {
+      title: "单行输入与实时计数",
+      code: inputCode,
+      node: <InputDemo />,
+    },
+    {
+      title: "错误提示",
+      code: inputErrorCode,
+      node: (
+        <div style={{ width: "100%", maxWidth: 360 }}>
+          <Input
+            label="邮箱"
+            defaultValue="linqing@"
+            error="请输入完整的邮箱地址"
+          />
+        </div>
+      ),
+    },
+  ],
+
+  textarea: [
+    {
+      title: "多行输入与字数",
+      code: textareaCode,
+      node: <TextareaDemo />,
+    },
+  ],
+
+  "password-field": [
+    {
+      title: "登录密码",
+      code: passwordFieldCode,
+      node: <PasswordFieldDemo />,
+    },
+  ],
+
+  "password-strength": [
+    {
+      title: "新建密码与强度",
+      code: passwordStrengthCode,
+      node: <PasswordStrengthDemo />,
+    },
+  ],
+
+  "search-field": [
+    {
+      title: "就地过滤",
+      code: searchFieldCode,
+      node: <SearchFieldDemo />,
+    },
+  ],
+
+  "expanding-search": [
+    {
+      title: "页头展开搜索",
+      code: expandingSearchCode,
+      node: <ExpandingSearchDemo />,
+    },
+  ],
+
+  "inline-edit": [
+    {
+      title: "标题就地重命名",
+      code: inlineEditCode,
+      node: <InlineEditDemo />,
+    },
+    {
+      title: "多行描述",
+      code: inlineEditMultilineCode,
+      node: <InlineEditMultilineDemo />,
     },
   ],
 };

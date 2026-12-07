@@ -83,4 +83,45 @@ export const a11y: Record<string, string[]> = {
     "上下方向键、首尾跳转与字母输入定位在菜单项之间移动；Escape 与 Tab 关闭并回到头像。",
     "异步退出时按下的条目设置 aria-busy，快捷键提示对读屏器隐藏；窄屏抽屉由遮罩、下滑或外部点击关闭。",
   ],
+  input: [
+    "label 与输入框通过 htmlFor 关联，description 与 error 的 id 合并进 aria-describedby，读屏器一次读到说明与错误。",
+    "error 非空时设置 aria-invalid，并用 role=\"alert\" 立即播报。",
+    "滚动更新的辅助文案对读屏器隐藏，另提供视觉隐藏的纯文本，避免重复朗读。",
+    "键盘焦点由 foundation 的 :focus-visible 统一提供，字段只用边框颜色表达焦点，不额外画环。",
+  ],
+  textarea: [
+    "原生 textarea 配真实 label，说明与错误 id 合并进 aria-describedby。",
+    "错误设置 aria-invalid，并通过 role=\"alert\" 行播报。",
+    "动画文案对读屏器隐藏，同时提供隐藏的纯文本版本。",
+    "高度由 rows 与用户拖动决定，不做自动增高，避免与键盘操作抢布局。",
+  ],
+  "password-field": [
+    "显示与隐藏切换是原生 button，带 aria-pressed，名称在“显示密码”与“隐藏密码”之间切换。",
+    "说明通过 aria-describedby 关联，密码框始终保留可见标签。",
+    "把 autoComplete 设为 current-password 或 new-password，让密码管理器正常工作。",
+    "切换不会移动焦点，键盘用户按 Enter 或 Space 即可操作。",
+  ],
+  "password-strength": [
+    "强度计是 role=\"meter\"，aria-valuenow 为 0 到 4，aria-valuetext 使用当前强度词。",
+    "规则清单通过 aria-describedby 与输入框关联，错误同时设置 aria-invalid。",
+    "role=\"status\" 的播报区域在每次变化后朗读强度与已满足的规则数量。",
+    "显示切换按钮使用 aria-pressed 与 aria-controls，名称保持稳定。",
+  ],
+  "search-field": [
+    "原生 type=\"search\" 输入配真实 label。",
+    "清空按钮名称为“清空搜索”，点击后把焦点交还输入框。",
+    "搜索图标对读屏器隐藏；清空按钮占固定槽位，出现时不会改变输入宽度。",
+  ],
+  "expanding-search": [
+    "输入框是 role=\"combobox\"，带 aria-expanded、aria-controls、aria-autocomplete=\"list\" 与 aria-activedescendant。",
+    "结果列表是 role=\"listbox\"，条目为 role=\"option\"，分组带可读标题；结果数与空状态通过礼貌播报区域播报。",
+    "方向键在结果之间循环，Enter 选中，Escape 收回图标；收回后输入框不进入 Tab 顺序。",
+    "图标按钮带可读名称，名称同时说明搜索范围。",
+  ],
+  "inline-edit": [
+    "静止文本是原生按钮，名称为“标签: 值”，可聚焦并被读屏器识别为可编辑。",
+    "编辑框带 aria-label 与 aria-invalid，校验与保存错误进入礼貌播报区域并通过 aria-describedby 关联。",
+    "保存进度与结果通过 role=\"status\" 播报，保存与取消按钮都有可读名称。",
+    "Enter 或 Space 开始编辑，Enter 保存，Escape 取消，Tab 离开时保存。",
+  ],
 };

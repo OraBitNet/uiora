@@ -21,7 +21,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   type: "registry:ui" | "registry:file" | "registry:lib";
-  category: "基础" | "按钮" | "手势" | "菜单";
+  category: "基础" | "按钮" | "手势" | "菜单" | "文本输入";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -316,6 +316,97 @@ export const registry: RegistryItem[] = [
     files: ui("user-menu"),
     whenToUse:
       "应用顶栏唯一的账户入口，集中身份、账户链接、主题与退出登录，窄屏自动变成底部抽屉。通用命令列表用 dropdown-menu；只需要深浅色切换时用独立的主题切换控件。",
+  },
+  {
+    name: "input",
+    title: "Input",
+    description:
+      "单行文本输入，标签、描述与错误提示齐全，辅助文案中的数字会滚动更新。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("input"),
+    whenToUse:
+      "表单里的姓名、邮箱、标题等单行取值，需要错误与说明就近呈现。多行内容用 textarea；读多写少、就地重命名的字段用 inline-edit。",
+  },
+  {
+    name: "textarea",
+    title: "Textarea",
+    description:
+      "多行文本输入，用于备注、简介与较长内容，可带实时字数统计。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("textarea"),
+    whenToUse:
+      "简介、备注、反馈等自由多行文本，尤其适合实时字数统计。单行取值用 input；页面上就地编辑的段落用 inline-edit 的多行模式。",
+  },
+  {
+    name: "password-field",
+    title: "Password Field",
+    description:
+      "带显示与隐藏切换的密码输入，眼睛图标通过划线表达当前状态。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("password-field"),
+    whenToUse:
+      "登录、确认密码等需要临时查看的敏感输入。创建或修改密码、需要强度反馈时用 password-strength；非敏感值用 input。",
+  },
+  {
+    name: "password-strength",
+    title: "Password Strength",
+    description:
+      "新建密码输入，含四段强度计、规则清单与随输入变化的强度文案。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("password-strength"),
+    whenToUse:
+      "注册与修改密码，规则需要随输入逐条点亮。登录用 password-field；与密码无关的进度展示用 progress。",
+  },
+  {
+    name: "search-field",
+    title: "Search Field",
+    description:
+      "受控搜索输入，清空按钮在固定槽位内缩放出现，字段宽度不跳动。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("search-field"),
+    whenToUse:
+      "就地过滤可见的列表、表格或看板。空间紧张的页头搜索用 expanding-search；搜索用于确定表单取值时用下拉或组合框。",
+  },
+  {
+    name: "expanding-search",
+    title: "Expanding Search",
+    description:
+      "图标展开成搜索框，输入时在下方展示分组结果、建议与滑动高亮。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("expanding-search"),
+    whenToUse:
+      "页头或工具栏空间紧张，但需要结果预览与快速跳转。就地过滤当前列表用 search-field；跨应用命令搜索用命令面板。",
+  },
+  {
+    name: "inline-edit",
+    title: "Inline Edit",
+    description:
+      "文本原位变成输入框，乐观保存，失败时回滚并提供重试。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("inline-edit"),
+    whenToUse:
+      "读多写少的单个标题或描述，例如项目名称。多个字段需要一起提交时用普通表单与 input / textarea；字段应始终看起来可编辑时也用 input。",
   },
 ];
 
