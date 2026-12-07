@@ -1,0 +1,218 @@
+/**
+ * Registry 校验
+ * ---------------------------------------------------------------------------
+ * 确认 registry/registry.ts 声明的分发内容与仓库实际状态一致：
+ *   - 每个 item 的 name / category / type 合法，且不占用保留名 registry
+ *   - 每个 files[].path 真实存在，target 与安装路径一一对应
+ *   - registry 源码不使用 @/ 别名，相对 import 可以解析
+ *   - 源码 import 的 npm 包都声明在 dependencies 里
+ *   - 组件样式不写十六进制颜色、!important 或 color-mix(in oklch, ...)
+ *   - 每个组件在 content/props.ts、content/a11y.ts 与 components/site/examples.tsx 中都有条目
+ *
+ * 运行：npm run check:registry（需要 Node 22.18+，使用原生 TypeScript 类型擦除）
+ */
+import { readFile, stat } from "node:fs/promises";
+import path from "node:path";
+
+const ROOT = process.cwd();
+const problems = [];
+const fail = (message) => problems.push(message);
+
+const abs = (file) => path.join(ROOT, file);
+const read = (file) => readFile(abs(file), "utf8");
+const exists = async (file) => {
+  try {
+    return (await stat(abs(file))).isFile();
+  } catch {
+    return false;
+  }
+};
+
+let registry;
+try {
+  ({ registry } = await import("../registry/registry.ts"));
+} catch (error) {
+  console.error(
+    "无法加载 registry/registry.ts：此脚本需要 Node 22.18+（原生 TypeScript 类型擦除）。",
+  );
+  throw error;
+}
+
+const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const PACKAGE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
+const ITEM_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
+const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
+const CATEGORIES = new Set(["基础", "表单", "数据展示", "浮层"]);
+const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
+const RESOLVE_SUFFIXES = [
+  "",
+  ".ts",
+  ".tsx",
+  ".css",
+  ".module.css",
+  "/index.ts",
+  "/index.tsx",
+];
+
+function specifiersOf(source) {
+  const found = new Set();
+  for (const pattern of [
+    /\bfrom\s+["']([^"']+)["']/g,
+    /\bimport\s+["']([^"']+)["']/g,
+  ]) {
+    for (const match of source.matchAll(pattern)) found.add(match[1]);
+  }
+  return [...found];
+}
+
+function packageNameOf(specifier) {
+  const parts = specifier.split("/");
+  return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
+}
+
+async function resolveRelative(fromFile, specifier) {
+  const base = path.posix.normalize(
+    path.posix.join(path.posix.dirname(fromFile), specifier),
+  );
+  for (const suffix of RESOLVE_SUFFIXES) {
+    if (await exists(base + suffix)) return base + suffix;
+  }
+  return null;
+}
+
+const names = new Set();
+
+for (const item of registry) {
+  const where = item.name ?? "(未命名 item)";
+
+  if (!NAME.test(item.name)) {
+    fail(`${where}: name 必须是全小写，多词用 kebab-case`);
+  }
+  if (item.name === "registry") {
+    fail(`${where}: registry 是索引路由的保留名`);
+  }
+  if (names.has(item.name)) {
+    fail(`${where}: name 重复`);
+  }
+  names.add(item.name);
+
+  if (!item.title?.trim()) fail(`${where}: 缺少 title`);
+  if (!item.description?.trim()) fail(`${where}: 缺少 description`);
+  if (!ITEM_TYPES.has(item.type)) fail(`${where}: type 非法`);
+  if (!CATEGORIES.has(item.category)) fail(`${where}: category 非法`);
+  if (item.type === "registry:ui" && !item.whenToUse?.trim()) {
+    fail(`${where}: registry:ui 必须提供 whenToUse`);
+  }
+
+  for (const dependency of item.dependencies ?? []) {
+    if (!PACKAGE.test(dependency)) {
+      fail(`${where}: dependencies 中的 ${JSON.stringify(dependency)} 不是合法包名`);
+    }
+  }
+
+  for (const dependency of item.registryDependencies ?? []) {
+    const match = /^@uiora\/([a-z0-9-]+)$/.exec(dependency);
+    if (!match) {
+      fail(`${where}: registryDependencies 必须使用 @uiora/<name> 形式`);
+      continue;
+    }
+    if (!registry.some((entry) => entry.name === match[1])) {
+      fail(`${where}: registryDependencies 引用了不存在的 ${dependency}`);
+    }
+  }
+
+  if (!item.files?.length) {
+    fail(`${where}: files 不能为空`);
+    continue;
+  }
+
+  for (const file of item.files) {
+    if (!FILE_TYPES.has(file.type)) {
+      fail(`${where}: ${file.path} 的 type 非法`);
+    }
+    if (!(await exists(file.path))) {
+      fail(`${where}: 缺少源文件 ${file.path}`);
+      continue;
+    }
+
+    const expectedTarget = file.path.replace(/^registry\//, "components/");
+    if (file.target !== expectedTarget) {
+      fail(`${where}: ${file.path} 的 target 应为 ${expectedTarget}`);
+    }
+    if (!file.target.startsWith("components/uiora/")) {
+      fail(`${where}: ${file.target} 必须落在 components/uiora/ 下`);
+    }
+
+    const source = await read(file.path);
+
+    if (/\.(?:ts|tsx)$/.test(file.path)) {
+      for (const specifier of specifiersOf(source)) {
+        if (specifier.startsWith("@/")) {
+          fail(`${where}: ${file.path} 使用了 @/ 别名（${specifier}），安装后会失效`);
+          continue;
+        }
+        if (specifier.startsWith(".")) {
+          if (!(await resolveRelative(file.path, specifier))) {
+            fail(`${where}: ${file.path} 无法解析相对 import ${specifier}`);
+          }
+          continue;
+        }
+        if (specifier.startsWith("node:")) continue;
+
+        const packageName = packageNameOf(specifier);
+        if (PEER_PACKAGES.has(packageName)) continue;
+        if (!(item.dependencies ?? []).includes(packageName)) {
+          fail(`${where}: ${file.path} 导入了 ${packageName}，但没有写进 dependencies`);
+        }
+      }
+    }
+
+    if (file.path.endsWith(".css")) {
+      if (/#[0-9a-f]{3,8}\b/i.test(source)) {
+        fail(`${where}: ${file.path} 出现十六进制颜色，请改用 token`);
+      }
+      if (/!important/.test(source)) {
+        fail(`${where}: ${file.path} 使用了 !important`);
+      }
+      if (/color-mix\(\s*in\s+oklch\b/.test(source)) {
+        fail(`${where}: ${file.path} 使用 color-mix(in oklch)，请改为 in oklab`);
+      }
+    }
+  }
+
+  if (item.type === "registry:ui") {
+    const tsx = `registry/uiora/${item.name}/${item.name}.tsx`;
+    const css = `registry/uiora/${item.name}/${item.name}.module.css`;
+    const paths = new Set(item.files.map((file) => file.path));
+    if (!paths.has(tsx)) fail(`${where}: files 缺少 ${tsx}`);
+    if (!paths.has(css)) fail(`${where}: files 缺少 ${css}`);
+  }
+}
+
+const propsSource = await read("content/props.ts");
+const a11ySource = await read("content/a11y.ts");
+const examplesSource = await read("components/site/examples.tsx");
+
+for (const item of registry.filter((entry) => entry.type === "registry:ui")) {
+  const entry = new RegExp(`\\n  ${item.name}: \\[`);
+  if (!entry.test(propsSource)) {
+    fail(`${item.name}: content/props.ts 缺少 props.${item.name}`);
+  }
+  if (!entry.test(a11ySource)) {
+    fail(`${item.name}: content/a11y.ts 缺少 a11y.${item.name}`);
+  }
+  if (!entry.test(examplesSource)) {
+    fail(`${item.name}: components/site/examples.tsx 缺少 EXAMPLE.${item.name}`);
+  }
+}
+
+if (problems.length > 0) {
+  console.error(
+    `Registry 校验失败：\n${problems.map((problem) => `  - ${problem}`).join("\n")}`,
+  );
+  process.exit(1);
+}
+
+console.log(
+  `Registry OK: ${registry.length} 个 item，${registry.filter((entry) => entry.type === "registry:ui").length} 个组件。`,
+);

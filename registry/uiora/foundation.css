@@ -1,0 +1,262 @@
+/*
+ * uiora foundation
+ * ---------------------------------------------------------------------------
+ * Import this file once, in your root layout or global stylesheet:
+ *
+ *   import "@/components/uiora/foundation.css";
+ *
+ * Every token is a semantic role, never a raw colour, and carries no library
+ * prefix: --background, --surface, --accent. Import order matters once, after
+ * your own theme file, so these roles win.
+ */
+
+:root {
+  /* Type families ------------------------------------------------------- */
+  --font-body: var(--font-inter), "Inter", ui-sans-serif, -apple-system,
+    "Segoe UI", Roboto, "Helvetica Neue", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --font-display: var(--font-geist), "Geist", var(--font-inter), "Inter",
+    ui-sans-serif, -apple-system, "Segoe UI", "PingFang SC", "Microsoft YaHei",
+    sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas,
+    "Liberation Mono", monospace;
+
+  /* Type scale ---------------------------------------------------------- */
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.8125rem; /* 13 */
+  --text-base: 0.9375rem; /* 15 */
+  --text-lg: 1.0625rem; /* 17 */
+  --text-xl: 1.25rem; /* 20 */
+  --text-2xl: 1.375rem; /* 22 */
+  --text-3xl: 1.75rem; /* 28 */
+  --text-4xl: 2.125rem; /* 34 */
+  --text-5xl: 2.5rem; /* 40 */
+  --text-field: 0.875rem; /* 14, 16 on phones */
+
+  --leading-display: 1.1;
+  --leading-tight: 1.25;
+  --leading-body: 1.45;
+  --tracking-display: -0.03em;
+  --tracking-body: -0.011em;
+
+  /* Spacing, 4px grid --------------------------------------------------- */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-8: 48px;
+  --space-10: 64px;
+  --space-12: 96px;
+  --space-16: 120px;
+
+  /* Radii, concentric --------------------------------------------------- */
+  --radius-sm: 8px;
+  --radius-control: 14px;
+  --radius-panel: 20px;
+  --radius-surface: 24px;
+  --radius-pill: 999px;
+
+  /* Control heights ----------------------------------------------------- */
+  --control-height-sm: 36px;
+  --control-height-md: 44px;
+  --control-height-lg: 50px;
+
+  /* Elevation ----------------------------------------------------------- */
+  --shadow-resting: 0 1px 2px oklch(0% 0 0 / 0.05);
+  --shadow-raised: 0 1px 2px oklch(0% 0 0 / 0.05),
+    0 4px 12px oklch(0% 0 0 / 0.06);
+
+  /* Motion -------------------------------------------------------------- */
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-slow: 320ms;
+  --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Focus --------------------------------------------------------------- */
+  --focus-outline: var(--accent);
+  --focus-outline-width: 2px;
+  --focus-outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Accents
+   The accent is a single hue plus a chroma. Switching data-accent on <html>
+   re-derives the whole accent family, so no component changes.
+   ========================================================================== */
+
+:root,
+[data-accent="neutral"] {
+  --accent-hue: 265;
+  --accent-chroma: 0.008;
+}
+[data-accent="violet"] {
+  --accent-hue: 292;
+  --accent-chroma: 0.2;
+}
+[data-accent="blue"] {
+  --accent-hue: 258;
+  --accent-chroma: 0.19;
+}
+[data-accent="green"] {
+  --accent-hue: 152;
+  --accent-chroma: 0.16;
+}
+[data-accent="amber"] {
+  --accent-hue: 78;
+  --accent-chroma: 0.14;
+}
+[data-accent="orange"] {
+  --accent-hue: 52;
+  --accent-chroma: 0.17;
+}
+[data-accent="coral"] {
+  --accent-hue: 28;
+  --accent-chroma: 0.17;
+}
+[data-accent="rose"] {
+  --accent-hue: 8;
+  --accent-chroma: 0.18;
+}
+
+/* ==========================================================================
+   Light theme (default)
+   ========================================================================== */
+
+:root {
+  /* Page and surfaces */
+  --background: oklch(99.2% 0.001 265);
+  --surface: oklch(100% 0 0);
+  --surface-raised: oklch(100% 0 0);
+  --surface-muted: oklch(97.2% 0.002 265);
+
+  /* Text */
+  --foreground: oklch(21% 0.012 265);
+  --text-secondary: oklch(47% 0.008 265);
+  --text-muted: oklch(62% 0.006 265);
+
+  /* Lines */
+  --border: oklch(91.8% 0.004 265);
+  --border-subtle: oklch(95.4% 0.003 265);
+  --border-strong: oklch(82% 0.006 265);
+
+  /* Accent */
+  --accent: oklch(30% var(--accent-chroma) var(--accent-hue));
+  --accent-strong: oklch(22% var(--accent-chroma) var(--accent-hue));
+  --accent-subtle: oklch(
+    95.5% calc(var(--accent-chroma) * 0.16) var(--accent-hue)
+  );
+  --accent-foreground: oklch(99% 0.004 var(--accent-hue));
+
+  /* Status */
+  --success: oklch(52% 0.13 152);
+  --success-subtle: oklch(95.5% 0.035 152);
+  --warning: oklch(62% 0.13 78);
+  --warning-subtle: oklch(96% 0.045 82);
+  --danger: oklch(54% 0.19 25);
+  --danger-subtle: oklch(96% 0.032 25);
+
+  /* Selection controls */
+  --control-track: oklch(89% 0.004 265);
+  --control-track-hover: oklch(85% 0.005 265);
+  --control-on: oklch(26% var(--accent-chroma) var(--accent-hue));
+  --control-thumb: oklch(100% 0 0);
+
+  /* Chart series */
+  --series-1: oklch(54% 0.15 var(--accent-hue));
+  --series-2: oklch(62% 0.12 195);
+  --series-3: oklch(66% 0.11 150);
+  --series-4: oklch(72% 0.1 75);
+
+  --shadow-floating: 0 2px 4px oklch(0% 0 0 / 0.04),
+    0 12px 32px oklch(0% 0 0 / 0.12), 0 1px 0 oklch(100% 0 0 / 0.6) inset;
+
+  color-scheme: light;
+}
+
+/* ==========================================================================
+   Dark theme
+   ========================================================================== */
+
+:root[data-theme="dark"],
+.dark {
+  --background: oklch(17.5% 0.004 265);
+  --surface: oklch(20.5% 0.005 265);
+  --surface-raised: oklch(23.5% 0.005 265);
+  --surface-muted: oklch(24.5% 0.005 265);
+
+  --foreground: oklch(96% 0.003 265);
+  --text-secondary: oklch(74% 0.005 265);
+  --text-muted: oklch(60% 0.006 265);
+
+  --border: oklch(29.5% 0.006 265);
+  --border-subtle: oklch(25.5% 0.005 265);
+  --border-strong: oklch(40% 0.008 265);
+
+  --accent: oklch(88% var(--accent-chroma) var(--accent-hue));
+  --accent-strong: oklch(96% var(--accent-chroma) var(--accent-hue));
+  --accent-subtle: oklch(
+    29% calc(var(--accent-chroma) * 0.45) var(--accent-hue) / 0.55
+  );
+  --accent-foreground: oklch(18% 0.008 var(--accent-hue));
+
+  --success: oklch(76% 0.13 152);
+  --success-subtle: oklch(32% 0.06 152 / 0.6);
+  --warning: oklch(82% 0.12 82);
+  --warning-subtle: oklch(34% 0.06 82 / 0.6);
+  --danger: oklch(72% 0.16 25);
+  --danger-subtle: oklch(32% 0.09 25 / 0.6);
+
+  --control-track: oklch(33% 0.006 265);
+  --control-track-hover: oklch(37% 0.007 265);
+  --control-on: oklch(90% var(--accent-chroma) var(--accent-hue));
+  --control-thumb: oklch(96% 0.002 265);
+
+  --series-1: oklch(70% 0.14 var(--accent-hue));
+  --series-2: oklch(74% 0.1 195);
+  --series-3: oklch(78% 0.1 150);
+  --series-4: oklch(82% 0.09 75);
+
+  --shadow-floating: 0 2px 6px oklch(0% 0 0 / 0.3),
+    0 16px 40px oklch(0% 0 0 / 0.45), 0 1px 0 oklch(100% 0 0 / 0.06) inset;
+
+  color-scheme: dark;
+}
+
+/* ==========================================================================
+   Base layer. Low specificity so app styles always win.
+   ========================================================================== */
+
+:where(html) {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+:where(body) {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+:where(::selection) {
+  background-color: var(--accent-subtle);
+  color: var(--accent-strong);
+}
+
+/* Keyboard focus. Pointer focus never draws a ring. */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+:where(a) {
+  color: inherit;
+  text-decoration: none;
+}
