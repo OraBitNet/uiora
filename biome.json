@@ -14,6 +14,9 @@
     "enabled": true,
     "rules": {
       "preset": "recommended"
+    },
+    "domains": {
+      "next": "all"
     }
   },
   "assist": {
@@ -21,17 +24,9 @@
   },
   "overrides": [
     {
-      "includes": ["app/layout.tsx"],
-      "linter": {
-        "rules": {
-          "security": {
-            "noDangerouslySetInnerHtml": "off"
-          }
-        }
-      }
-    },
-    {
-      "includes": ["registry/uiora/**/*.{ts,tsx}"],
+      "includes": [
+        "registry/uiora/**/*.{ts,tsx}"
+      ],
       "linter": {
         "rules": {
           "a11y": {
