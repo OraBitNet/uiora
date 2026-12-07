@@ -487,6 +487,31 @@ a.s-tile:hover {
   gap: var(--space-3);
 }
 
+/* 滑动操作示例：行内两行文本，标题与摘要各占一行并省略溢出。 */
+.s-swipe-row {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.s-swipe-title,
+.s-swipe-preview {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.s-swipe-title {
+  font-weight: 500;
+  color: var(--foreground);
+}
+
+.s-swipe-preview {
+  color: var(--text-muted);
+}
+
 .s-list {
   display: grid;
   gap: var(--space-2);

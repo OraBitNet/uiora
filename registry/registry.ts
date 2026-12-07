@@ -21,7 +21,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   type: "registry:ui" | "registry:file" | "registry:lib";
-  category: "基础" | "按钮" | "表单" | "数据展示" | "浮层";
+  category: "基础" | "按钮" | "手势" | "表单" | "数据展示" | "浮层";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -224,7 +224,7 @@ export const registry: RegistryItem[] = [
     title: "Hold to Confirm",
     description: "按住才提交，填充跟随按住进度，提前松开则回退。",
     type: "registry:ui",
-    category: "按钮",
+    category: "手势",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("hold-to-confirm"),
@@ -255,6 +255,30 @@ export const registry: RegistryItem[] = [
     files: ui("icon-morph"),
     whenToUse:
       "菜单与关闭、播放与暂停、复制与勾选等图标切换。完整复制控件用 copy-button；带文字的主题切换用 theme-switch。",
+  },
+  {
+    name: "swipe-actions",
+    title: "Swipe Actions",
+    description: "列表行横向滑动露出操作，同时提供同名的更多操作菜单。",
+    type: "registry:ui",
+    category: "手势",
+    dependencies: ["@radix-ui/react-dropdown-menu", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("swipe-actions"),
+    whenToUse:
+      "触屏优先的三件式列表：收件箱、通知、任务，每行一到两个快速操作。桌面表格用行内菜单；单条破坏性操作且不在列表里时用 hold-to-confirm。",
+  },
+  {
+    name: "reactions",
+    title: "Reactions",
+    description: "带计数的回应条，点按即切换，加号打开回应面板。",
+    type: "registry:ui",
+    category: "手势",
+    dependencies: ["@radix-ui/react-popover", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("reactions"),
+    whenToUse:
+      "评论、动态或发布说明上的轻量表态，需要计数与多人叠加。只想表达单一长期状态时用 action-swap；只展示计数用 badge。",
   },
   {
     name: "input",

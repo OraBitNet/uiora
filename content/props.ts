@@ -505,6 +505,111 @@ export const props: Record<string, PropRow[]> = {
       description: "其余属性透传给 svg。",
     },
   ],
+  "swipe-actions": [
+    {
+      name: "SwipeActions label",
+      type: "string",
+      description: "必填，列表的可访问名称。",
+    },
+    {
+      name: "SwipeActions children",
+      type: "ReactNode",
+      description:
+        "必填，直接子元素是 SwipeActionsRow，按条目 id 设 key；移除一项时高度收拢。",
+    },
+    {
+      name: "SwipeActions className",
+      type: "string",
+      description: "追加在外层表面上的类名。",
+    },
+    {
+      name: "SwipeActionsRow label",
+      type: "string",
+      description: "必填，这一行「更多操作」按钮的名称，通常用条目标题。",
+    },
+    {
+      name: "SwipeActionsRow leading",
+      type: "SwipeAction[]",
+      defaultValue: "[]",
+      description: "左侧操作，右滑露出；整行滑动时第一个提交。",
+    },
+    {
+      name: "SwipeActionsRow trailing",
+      type: "SwipeAction[]",
+      defaultValue: "[]",
+      description: "右侧操作，左滑露出；整行滑动时最后一个提交。",
+    },
+    {
+      name: "SwipeActionsRow fullSwipe",
+      type: "boolean",
+      defaultValue: "true",
+      description: "允许长滑或快滑直接提交最外侧的操作。",
+    },
+    {
+      name: "SwipeActionsRow children",
+      type: "ReactNode",
+      description: "必填，行内容，高度不小于 64。",
+    },
+    {
+      name: "SwipeActionsRow className",
+      type: "string",
+      description: "追加在这一行上的类名。",
+    },
+    {
+      name: "SwipeAction label / icon / onSelect",
+      type: "string / ReactNode / () => void",
+      description:
+        "必填。露出操作与菜单共用同一份动作；移除条目就在 onSelect 里做，不要另建菜单。",
+    },
+    {
+      name: "SwipeAction tone",
+      type: '"neutral" | "accent" | "danger"',
+      defaultValue: '"neutral"',
+      description: "露出操作的填充。危险动作配一个说明结果的标签。",
+    },
+    {
+      name: "SwipeAction keepRow",
+      type: "boolean",
+      description:
+        "操作后弹回原位而不是滑走，用于「标记未读」这类不删除条目的动作。",
+    },
+  ],
+  reactions: [
+    {
+      name: "options",
+      type: "ReactionOption[]",
+      description:
+        "必填，面板提供的全部回应，例如 { id, label, icon }。icon 传 Lucide 组件而不是元素。",
+    },
+    {
+      name: "value",
+      type: "Reaction[]",
+      description:
+        "受控值，胶囊顺序与它一致；计数归零的回应会离开回应条。",
+    },
+    {
+      name: "defaultValue",
+      type: "Reaction[]",
+      defaultValue: "[]",
+      description: "非受控初值。",
+    },
+    {
+      name: "onValueChange",
+      type: "(next: Reaction[], change: { id: string; reacted: boolean }) => void",
+      description: "返回下一份回应列表，以及产生这次变化的那一项。",
+    },
+    {
+      name: "label",
+      type: "string",
+      defaultValue: '"Reactions"',
+      description: "回应条的可访问名称。",
+    },
+    {
+      name: "className",
+      type: "string",
+      description: "追加在根节点上的类名。",
+    },
+  ],
   input: [
     {
       name: "size",

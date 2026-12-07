@@ -8,12 +8,15 @@ import {
   Heart,
   Link2,
   Mail,
+  MailOpen,
+  PartyPopper,
   Play,
   Redo2,
   Reply,
   ReplyAll,
   Search,
   Share2,
+  ThumbsUp,
   Trash2,
   Undo2,
 } from "lucide-react";
@@ -29,6 +32,11 @@ import { ConfirmMorph } from "@/registry/uiora/confirm-morph/confirm-morph";
 import { HoldToConfirm } from "@/registry/uiora/hold-to-confirm/hold-to-confirm";
 import { ActionSwap } from "@/registry/uiora/action-swap/action-swap";
 import { IconMorph } from "@/registry/uiora/icon-morph/icon-morph";
+import {
+  SwipeActions,
+  SwipeActionsRow,
+} from "@/registry/uiora/swipe-actions/swipe-actions";
+import { Reactions } from "@/registry/uiora/reactions/reactions";
 import { Input } from "@/registry/uiora/input/input";
 import { Switch } from "@/registry/uiora/switch/switch";
 import { Badge } from "@/registry/uiora/badge/badge";
@@ -138,6 +146,43 @@ const holdToConfirmCode = `<HoldToConfirm label="按住撤销访问" onConfirm={
 const actionSwapCode = `<ActionSwap states={states} />`;
 
 const iconMorphCode = `<IconMorph name="menu" state={on} size={20} />`;
+
+const swipeActionsCode = `<SwipeActions label="收件箱">
+  {messages.map((message) => (
+    <SwipeActionsRow
+      key={message.id}
+      label={message.subject}
+      leading={[
+        {
+          label: "未读",
+          icon: <MailOpen size={18} />,
+          tone: "accent",
+          keepRow: true,
+          onSelect: markUnread,
+        },
+      ]}
+      trailing={[
+        {
+          label: "归档",
+          icon: <Archive size={18} />,
+          tone: "danger",
+          onSelect: () => archive(message.id),
+        },
+      ]}
+    >
+      <div className="s-swipe-row">
+        <span className="s-swipe-title">{message.subject}</span>
+        <span className="s-swipe-preview">{message.preview}</span>
+      </div>
+    </SwipeActionsRow>
+  ))}
+</SwipeActions>`;
+
+const reactionsCode = `<Reactions
+  options={options}
+  value={value}
+  onValueChange={setValue}
+/>`;
 
 const splitActions = [
   { label: "压缩合并", onSelect: () => {} },
@@ -268,6 +313,85 @@ function IconMorphDemo() {
         </button>
       ))}
     </div>
+  );
+}
+
+const inboxMessages = [
+  {
+    id: "review",
+    subject: "设计评审改到下周二",
+    preview: "两处间距需要再对齐，其余部分可以直接进入实现。",
+  },
+  {
+    id: "registry",
+    subject: "registry 校验通过",
+    preview: "typecheck、lint 与安装冒烟全部通过。",
+  },
+  {
+    id: "motion",
+    subject: "动效 token 已合入",
+    preview: "duration 与 ease 现在覆盖全部按钮族组件。",
+  },
+];
+
+function SwipeActionsDemo() {
+  const [messages, setMessages] = React.useState(inboxMessages);
+
+  return (
+    <div style={{ width: "100%", maxWidth: 480 }}>
+      <SwipeActions label="收件箱">
+        {messages.map((message) => (
+          <SwipeActionsRow
+            key={message.id}
+            label={message.subject}
+            leading={[
+              {
+                label: "未读",
+                icon: <MailOpen size={18} strokeWidth={1.75} />,
+                tone: "accent",
+                keepRow: true,
+                onSelect: () => {},
+              },
+            ]}
+            trailing={[
+              {
+                label: "归档",
+                icon: <Archive size={18} strokeWidth={1.75} />,
+                tone: "danger",
+                onSelect: () =>
+                  setMessages((all) =>
+                    all.filter((item) => item.id !== message.id),
+                  ),
+              },
+            ]}
+          >
+            <div className="s-swipe-row">
+              <span className="s-swipe-title">{message.subject}</span>
+              <span className="s-swipe-preview">{message.preview}</span>
+            </div>
+          </SwipeActionsRow>
+        ))}
+      </SwipeActions>
+    </div>
+  );
+}
+
+const reactionOptions = [
+  { id: "helpful", label: "有帮助", icon: ThumbsUp },
+  { id: "love", label: "喜欢", icon: Heart },
+  { id: "celebrate", label: "庆祝", icon: PartyPopper },
+];
+
+const initialReactions = [
+  { id: "helpful", count: 4, reacted: false },
+  { id: "love", count: 2, reacted: true },
+];
+
+function ReactionsDemo() {
+  const [value, setValue] = React.useState(initialReactions);
+
+  return (
+    <Reactions options={reactionOptions} value={value} onValueChange={setValue} />
   );
 }
 
@@ -442,6 +566,22 @@ const EXAMPLES: Record<string, Example[]> = {
       title: "八个双状态图标",
       code: iconMorphCode,
       node: <IconMorphDemo />,
+    },
+  ],
+
+  "swipe-actions": [
+    {
+      title: "滑动露出操作",
+      code: swipeActionsCode,
+      node: <SwipeActionsDemo />,
+    },
+  ],
+
+  reactions: [
+    {
+      title: "带计数的回应",
+      code: reactionsCode,
+      node: <ReactionsDemo />,
     },
   ],
 

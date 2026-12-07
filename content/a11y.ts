@@ -55,6 +55,16 @@ export const a11y: Record<string, string[]> = {
     "不要用形变作为唯一的状态提示，必须同时更新可访问名称或状态。",
     "reduced motion 下取消位移与旋转，只保留必要的淡入淡出。",
   ],
+  "swipe-actions": [
+    "列表是带 aria-label 的 ul，行是 li；每行都有同名的更多操作菜单，手势不是唯一入口。",
+    "露出的操作按钮对读屏器隐藏且不在 Tab 顺序里；执行移除后焦点交给相邻行。",
+    "Escape 收起打开的行；菜单内用方向键移动，Enter 或 Space 执行。",
+  ],
+  reactions: [
+    "回应条是 role=\"group\"，每个胶囊是带 aria-pressed 的按钮，名称包含计数与“包含你”。",
+    "计数变化由 role=\"status\" 播报；胶囊消失时焦点交接给相邻胶囊或加号。",
+    "面板是 role=\"toolbar\"，方向键与 Home/End 移动，Escape 关闭并回到加号。",
+  ],
   input: [
     "始终配一个可见的 label，并用 htmlFor 关联到输入框。",
     "错误状态设置 invalid，让组件输出 aria-invalid；错误文案需要与输入框关联。",

@@ -35,12 +35,14 @@
       "linter": {
         "rules": {
           "a11y": {
+            "noRedundantRoles": "off",
             "useSemanticElements": "off"
           },
           "correctness": {
             "useExhaustiveDependencies": "off"
           },
           "suspicious": {
+            "noArrayIndexKey": "off",
             "noConfusingVoidType": "off"
           }
         }

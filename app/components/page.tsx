@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   description: "uiora 提供的组件，按用途分组。",
 };
 
-const CATEGORIES = ["基础", "按钮", "表单", "数据展示", "浮层"] as const;
+const CATEGORIES = ["基础", "按钮", "手势", "表单", "数据展示", "浮层"] as const;
 
 export default function ComponentsPage() {
   return (
