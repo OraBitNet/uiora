@@ -50,7 +50,7 @@ const SPACING = [
 
 const METRICS = [
   { label: "圆角 · 控件", value: "--radius-control 18px" },
-  { label: "圆角 · 面板", value: "--radius-panel 26px" },
+  { label: "圆角 · 面板", value: "--radius-panel 20px" },
   { label: "圆角 · 卡片", value: "--radius-surface 34px" },
   { label: "控件高度 · sm", value: "--control-height-sm 36px" },
   { label: "控件高度 · md", value: "--control-height-md 44px" },

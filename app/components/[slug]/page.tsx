@@ -49,8 +49,9 @@ export default async function ComponentPage({
   const rows = props[slug] ?? [];
   const notes = a11y[slug] ?? [];
   const entry = item.files.find((file) => file.type === "registry:ui");
+  const importName = item.title.replace(/\s+/g, "");
   const importSnippet = entry
-    ? `import { ${item.title} } from "@/${entry.target.replace(/\.tsx$/, "")}";`
+    ? `import { ${importName} } from "@/${entry.target.replace(/\.tsx$/, "")}";`
     : null;
 
   return (

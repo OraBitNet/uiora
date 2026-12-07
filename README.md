@@ -59,9 +59,11 @@ export function Actions() {
 | Expanding Button Group | 按钮 | 紧凑图标组，悬停或聚焦时展开标签 |
 | Copy Button | 按钮 | 复制文本并在原位确认 |
 | Confirm Morph | 按钮 | 破坏性操作在原位确认、执行并提供 Undo |
-| Hold to Confirm | 按钮 | 按住才提交，提前松开回退 |
+| Hold to Confirm | 手势 | 按住才提交，提前松开回退 |
 | Action Swap | 按钮 | 在多个长期状态之间循环 |
 | Icon Morph | 按钮 | 八个双状态图标，用形变代替切换 |
+| Swipe Actions | 手势 | 列表行横向滑动露出操作，并保留同名的更多操作菜单 |
+| Reactions | 手势 | 带计数的回应条，点按切换，加号打开回应面板 |
 | Input | 表单 | 单行文本输入，可带前置图标与后缀插槽 |
 | Switch | 表单 | 立即生效的开关，带可点击标签与说明 |
 | Badge | 数据展示 | 状态与强调标记，颜色只在有含义时出现 |
