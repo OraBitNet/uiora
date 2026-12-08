@@ -160,7 +160,7 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 | `title` | 展示名，如 `Button` |
 | `description` | 一句中文，说明它做什么 |
 | `type` | `registry:ui` / `registry:file` / `registry:lib` |
-| `category` | 只能是 `基础`、`选择`、`选择器`、`滑块`、`开关`、`文本输入`、`按钮`、`手势`、`菜单` |
+| `category` | 只能是 `基础`、`选择`、`选择器`、`滑块`、`开关`、`文本输入`、`编辑`、`按钮`、`手势`、`菜单` |
 | `dependencies` | 源码实际 import 的 npm 包，如 `@radix-ui/react-slot`、`lucide-react` |
 | `registryDependencies` | 其他 registry 项，组件通常包含 `@uiora/cx`；`foundation` 不在这里声明，由用户主动安装一次 |
 | `files` | `path` 是仓库内路径，`target` 是用户项目中的落点 |
@@ -226,7 +226,7 @@ target: `components/uiora/${name}/${name}.tsx`
 - 库源码的注释用英文，解释“为什么”而不是“做了什么”；registry 元数据用中文。
 - 不新增依赖。确需新增时先确认它会被打进用户安装物，并同步该 item 的 `dependencies` 与本仓库的 `devDependencies`（后者仅供 typecheck）。
 - 不提交 `public/r`、`tsconfig.tsbuildinfo` 等生成物。
-- Biome 对 `registry/uiora/**` 的动效组件放宽了四类规则：hook 依赖、`void` 联合类型、语义角色（含 `ul` 上的 `role="list"`）与位置索引 key 检查。这些豁免只服务测量、列表语义与动画实现，不要扩大到其他目录或新写代码。
+- Biome 对 `registry/uiora/**` 的动效组件放宽了五类规则：hook 依赖、`void` 联合类型、语义角色（含 `ul` 上的 `role="list"`）、位置索引 key 检查，以及让画布类组件自行管理 Tab 停点（`noNoninteractiveTabindex`）。这些豁免只服务测量、列表语义、可聚焦画布与动画实现，不要扩大到其他目录或新写代码。
 
 ## 常见陷阱
 

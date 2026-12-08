@@ -33,7 +33,8 @@
             "noRedundantRoles": "off",
             "noStaticElementInteractions": "off",
             "useFocusableInteractive": "off",
-            "useSemanticElements": "off"
+            "useSemanticElements": "off",
+            "noNoninteractiveTabindex": "off"
           },
           "correctness": {
             "useExhaustiveDependencies": "off"

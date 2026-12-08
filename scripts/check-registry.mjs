@@ -54,6 +54,7 @@ const CATEGORIES = new Set([
   "菜单",
   "文本输入",
   "滑块",
+  "编辑",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([
