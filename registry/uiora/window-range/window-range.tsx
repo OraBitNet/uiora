@@ -130,6 +130,19 @@ export function WindowRange({ data, value, defaultValue, onValueChange, onValueC
   // A press focuses the pressed part so keys continue there, but a pointer focus draws no ring.
   const [pointerFocus, setPointerFocus] = useState(false);
 
+  // A press answers on the part under the finger: its grip stretches, and a grip on either side stretches a little
+  // when the window itself is grabbed. Both run on their own spring, so a drag and a press never share a frame.
+  const pressStart = useMotionValue(0), pressEnd = useMotionValue(0), pressPan = useMotionValue(0);
+  useLayoutEffect(() => {
+    const options = reduced ? { duration: 0 } : spring.snappy;
+    animate(pressStart, mode === "start" ? 1 : 0, options);
+    animate(pressEnd, mode === "end" ? 1 : 0, options);
+    animate(pressPan, mode === "pan" ? 1 : 0, options);
+  }, [mode, reduced, pressStart, pressEnd, pressPan]);
+  const gripStart = useTransform([pressStart, pressPan], (latest: number[]) => 1 + .4 * (latest[0] ?? 0) + .12 * (latest[1] ?? 0));
+  const gripEnd = useTransform([pressEnd, pressPan], (latest: number[]) => 1 + .4 * (latest[0] ?? 0) + .12 * (latest[1] ?? 0));
+  const tintOpacity = useTransform(pressPan, (latest: number) => .06 * latest);
+
   // Values that arrive outside a drag glide the frame to their place.
   useLayoutEffect(() => {
     if (drag.current) return;
@@ -320,11 +333,11 @@ export function WindowRange({ data, value, defaultValue, onValueChange, onValueC
       {live && chart.last ? <motion.span className={styles.dot} style={{ x: dotX, y: dotY }} aria-hidden="true"><span className={styles.pulse} /></motion.span> : null}
       <motion.div className={styles.band} style={{ x: bandX, scaleX: bandScale }} aria-hidden="true" />
       <motion.div className={styles.edge} data-side="start" data-part="start" role="slider" tabIndex={disabled ? -1 : 0} aria-orientation="horizontal" aria-label={`${label}, start`} aria-valuemin={min} aria-valuemax={values1 - minSpan} aria-valuenow={values0} aria-valuetext={startText} aria-disabled={disabled || undefined} style={{ x: startX }} onKeyDown={event => onKeyDown("start", event)}>
-        <span className={styles.grip} />
+        <motion.span className={styles.grip} style={{ scaleY: gripStart }} />
       </motion.div>
-      <motion.div className={styles.body} data-part="pan" role="slider" tabIndex={disabled ? -1 : 0} aria-orientation="horizontal" aria-label={`${label}, window`} aria-valuemin={min} aria-valuemax={max - (values1 - values0)} aria-valuenow={values0} aria-valuetext={`${startText} to ${endText}`} aria-disabled={disabled || undefined} style={{ x: startX, scaleX: bandScale }} onKeyDown={event => onKeyDown("pan", event)}><span className={styles.tint} /></motion.div>
+      <motion.div className={styles.body} data-part="pan" role="slider" tabIndex={disabled ? -1 : 0} aria-orientation="horizontal" aria-label={`${label}, window`} aria-valuemin={min} aria-valuemax={max - (values1 - values0)} aria-valuenow={values0} aria-valuetext={`${startText} to ${endText}`} aria-disabled={disabled || undefined} style={{ x: startX, scaleX: bandScale }} onKeyDown={event => onKeyDown("pan", event)}><motion.span className={styles.tint} style={{ opacity: tintOpacity }} /></motion.div>
       <motion.div className={styles.edge} data-side="end" data-part="end" role="slider" tabIndex={disabled ? -1 : 0} aria-orientation="horizontal" aria-label={`${label}, end`} aria-valuemin={values0 + minSpan} aria-valuemax={max} aria-valuenow={values1} aria-valuetext={endText} aria-disabled={disabled || undefined} style={{ x: endX }} onKeyDown={event => onKeyDown("end", event)}>
-        <span className={styles.grip} />
+        <motion.span className={styles.grip} style={{ scaleY: gripEnd }} />
       </motion.div>
     </div>
     {ticks && ticks.length > 0 ? <div className={styles.axis} aria-hidden="true">

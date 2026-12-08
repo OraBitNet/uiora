@@ -19,8 +19,8 @@
 /* The band is a 100px block scaled to the window, so its hairline borders keep their weight as the window moves. */
 .band, .body { position: absolute; top: 0; left: 0; width: 100px; height: 100%; transform-origin: 0 50%; will-change: transform; }
 .band { box-sizing: border-box; border-block: 2.5px solid var(--wr-accent); pointer-events: none; }
-.tint { position: absolute; inset: 0; background: var(--wr-accent); opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
-.root[data-mode="pan"] .tint { opacity: .06; }
+/* The press answers on the window interior: the tint fades in on a spring and both grips stretch a little. */
+.tint { position: absolute; inset: 0; background: var(--wr-accent); opacity: 0; }
 .body { cursor: grab; }
 .edge { position: absolute; top: 0; left: 0; z-index: 2; display: grid; width: var(--wr-handle); height: 100%; min-height: 2.75rem; place-items: center; background: var(--wr-accent); cursor: ew-resize; }
 .edge[data-side="start"] { border-radius: 9px 0 0 9px; }
@@ -42,4 +42,4 @@
 .root[data-pointer] .edge:focus-visible, .root[data-pointer] .body:focus-visible { outline: none; }
 .root[data-disabled] { opacity: .5; }
 .root[data-disabled] .body, .root[data-disabled] .edge, .root[data-disabled] .plot { cursor: not-allowed; }
-@media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } .tint { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } }
