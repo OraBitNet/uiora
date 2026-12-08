@@ -21,7 +21,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   type: "registry:ui" | "registry:file" | "registry:lib";
-  category: "基础" | "按钮" | "手势" | "菜单" | "文本输入";
+  category: "基础" | "选择" | "按钮" | "手势" | "菜单" | "文本输入";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -495,6 +495,71 @@ export const registry: RegistryItem[] = [
     files: ui("shortcut-recorder"),
     whenToUse:
       "设置页重映射快捷键，或用 ShortcutList 做速查表、ShortcutKbd 在菜单与提示里展示按键。只展示固定组合时直接用 ShortcutKbd；纯触屏产品不要用它。",
+  },
+  {
+    name: "select",
+    title: "Select",
+    description:
+      "紧凑的下拉选择：当前值随列表方向滚动，菜单贴合触发器宽度。",
+    type: "registry:ui",
+    category: "选择",
+    dependencies: ["@radix-ui/react-select", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("select"),
+    whenToUse:
+      "地区、排序、状态等固定短列表的单选，且需要随表单原生提交。列表很长或需要输入筛选时用 combobox；可以多选时用 multi-select。",
+  },
+  {
+    name: "combobox",
+    title: "Combobox",
+    description:
+      "可以在输入框里直接搜索并选择的单选字段，结果高度随之平滑变化。",
+    type: "registry:ui",
+    category: "选择",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("combobox"),
+    whenToUse:
+      "时区、城市、成员等长列表的单选，用户更愿意输入关键字。只有十来个固定选项且无需输入时用 select；自由文本用 input。",
+  },
+  {
+    name: "multi-select",
+    title: "Multi Select",
+    description:
+      "从固定列表里多选，选中项以 chip 呈现，超出部分收进 +N 计数。",
+    type: "registry:ui",
+    category: "选择",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("multi-select"),
+    whenToUse:
+      "标签、负责人、可见范围等从固定选项中多选的紧凑字段。选项很少且应常驻可见时用 chip-group；值由用户自由输入时用 tag-input。",
+  },
+  {
+    name: "morph-select",
+    title: "Morph Select",
+    description:
+      "触发器展开成选项面板的选择器，带滑行高亮、分组、type-ahead 与可选搜索。",
+    type: "registry:ui",
+    category: "选择",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("morph-select"),
+    whenToUse:
+      "属性面板、设置项里几十到几百个选项的分组选择，希望展开动作本身有明确的空间关系。选项少用 select；主要靠打字检索时用 combobox。",
+  },
+  {
+    name: "chip-group",
+    title: "Chip Group",
+    description:
+      "可随时开关的筛选 chip：选中时勾选形变，长列表折叠为 +N more。",
+    type: "registry:ui",
+    category: "选择",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("chip-group"),
+    whenToUse:
+      "主题、状态、标签等常驻可见的多面筛选。空间紧张、选项需要收进弹层时用 multi-select；表单里需要提交的多个勾选用 checkbox。",
   },
 ];
 
