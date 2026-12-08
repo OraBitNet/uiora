@@ -31,7 +31,8 @@ export interface RegistryItem {
     | "菜单"
     | "文本输入"
     | "滑块"
-    | "编辑";
+    | "编辑"
+    | "导航";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -921,6 +922,69 @@ export const registry: RegistryItem[] = [
     files: ui("avatar-upload"),
     whenToUse:
       "个人资料、团队头像、组织标识这类只需要一张方形图片的场景。多文件或文档上传用 file-dropzone；只展示头像用 avatar；需要自由裁切比例用专用裁剪工具。",
+  },
+  {
+    name: "tabs",
+    title: "Tabs",
+    description:
+      "同一对象下的对等视图切换，共享滑动选中块，面板带方向滑动与高度形变。",
+    type: "registry:ui",
+    category: "导航",
+    dependencies: ["@radix-ui/react-tabs", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("tabs"),
+    whenToUse:
+      "同一对象的对等视图（概览、动态、设置），以及面板高度不一、需要弹性过渡的场景。紧凑的取值切换用 segmented-control；顺序阅读的分段内容用 accordion。",
+  },
+  {
+    name: "breadcrumb",
+    title: "Breadcrumb",
+    description: "层级路径导航，最后一项为当前页，新增层级从左侧滑入。",
+    type: "registry:ui",
+    category: "导航",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("breadcrumb"),
+    whenToUse:
+      "展示页面在层级中的位置，或文件浏览这类需要在原地下钻的客户端路径。浏览整棵层级用 tree-view；切换同级视图用 tabs。",
+  },
+  {
+    name: "pagination",
+    title: "Pagination",
+    description: "五格页码窗口与前后翻页，当前页标记随选择移动。",
+    type: "registry:ui",
+    category: "导航",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("pagination"),
+    whenToUse:
+      "分页的服务端结果与长表格。浏览幻灯片用 carousel；连续滚动的时间线不翻页。",
+  },
+  {
+    name: "mega-menu-morph",
+    title: "Mega Menu Morph",
+    description:
+      "共享一块浮层面板的站点页头，切换分区时面板形变、内容按方向滑入，窄屏折叠为手风琴面板。",
+    type: "registry:ui",
+    category: "导航",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("mega-menu-morph"),
+    whenToUse:
+      "营销站或产品站的顶部导航，3 到 6 个分区、每个分区有值得说明的多个目的地。单个动作列表用 dropdown-menu；应用内视图切换用侧边栏。",
+  },
+  {
+    name: "toc-progress",
+    title: "Toc Progress",
+    description:
+      "随阅读推进的目录：折线穿过嵌套标题、按滚动填充描边，并显示剩余阅读时间。",
+    type: "registry:ui",
+    category: "导航",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("toc-progress"),
+    whenToUse:
+      "文档、指南、变更日志这类长文的目录。同级替代视图用 tabs；不足四个标题时用普通锚点列表。",
   },
 ];
 
