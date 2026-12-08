@@ -30,7 +30,8 @@ export interface RegistryItem {
     | "手势"
     | "菜单"
     | "文本输入"
-    | "滑块";
+    | "滑块"
+    | "编辑";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -868,6 +869,58 @@ export const registry: RegistryItem[] = [
     ],
     whenToUse:
       "消息输入框、评论框、状态或页面图标等需要完整表情集与搜索的场景。少量固定回应用 reactions；短固定列表用 select。",
+  },
+  {
+    name: "rich-text-editor",
+    title: "Rich Text Editor",
+    description:
+      "轻量富文本编辑器：Markdown 快捷键、跟随选区的格式浮层、斜杠插入菜单，输出干净的 HTML 与 Markdown。",
+    type: "registry:ui",
+    category: "编辑",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("rich-text-editor"),
+    whenToUse:
+      "评论、笔记、文章这类需要标题、列表、引用与链接的正文。纯文本用 textarea；唯一的结构是 @ 提及时用 mention-input；展示代码用 code-block。",
+  },
+  {
+    name: "signature-pad",
+    title: "Signature Pad",
+    description:
+      "手写签名板：笔迹随速度变粗细，支持撤销、清除、回放与 PNG / SVG 导出。",
+    type: "registry:ui",
+    category: "编辑",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("signature-pad"),
+    whenToUse:
+      "合同、签收、授权这类需要手写笔迹的场景。只是确认姓名用 input；已有扫描件时用 file-dropzone；单纯防误触的确认用 hold-to-confirm。",
+  },
+  {
+    name: "file-dropzone",
+    title: "File Dropzone",
+    description:
+      "拖放、选择或粘贴文件的上传区，带逐文件进度、重试与折叠列表。",
+    type: "registry:ui",
+    category: "编辑",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("file-dropzone"),
+    whenToUse:
+      "附件、凭证、批量素材等需要上传进度的场景。只弹一次系统选择框时用原生 input type=file；空页面上唯一的行动入口用 empty-state。",
+  },
+  {
+    name: "avatar-upload",
+    title: "Avatar Upload",
+    description:
+      "点击或拖入照片后原地放大成圆形裁剪台，拖动与缩放后经进度环上传，失败可重试。",
+    type: "registry:ui",
+    category: "编辑",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("avatar-upload"),
+    whenToUse:
+      "个人资料、团队头像、组织标识这类只需要一张方形图片的场景。多文件或文档上传用 file-dropzone；只展示头像用 avatar；需要自由裁切比例用专用裁剪工具。",
   },
 ];
 
