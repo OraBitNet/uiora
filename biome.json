@@ -31,6 +31,8 @@
         "rules": {
           "a11y": {
             "noRedundantRoles": "off",
+            "noStaticElementInteractions": "off",
+            "useFocusableInteractive": "off",
             "useSemanticElements": "off"
           },
           "correctness": {

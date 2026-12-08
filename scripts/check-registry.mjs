@@ -47,6 +47,7 @@ const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
 const CATEGORIES = new Set([
   "基础",
   "选择",
+  "选择器",
   "开关",
   "按钮",
   "手势",
