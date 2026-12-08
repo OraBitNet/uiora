@@ -44,7 +44,16 @@ const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const PACKAGE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 const ITEM_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
 const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
-const CATEGORIES = new Set(["基础", "选择", "开关", "按钮", "手势", "菜单", "文本输入"]);
+const CATEGORIES = new Set([
+  "基础",
+  "选择",
+  "开关",
+  "按钮",
+  "手势",
+  "菜单",
+  "文本输入",
+  "滑块",
+]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([
   "registry/uiora/button/button.module.css",

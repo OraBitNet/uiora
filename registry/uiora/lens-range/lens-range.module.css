@@ -1,0 +1,43 @@
+/* Set --lr-accent, --lr-fill or --lr-inset on the root to retune the lens. */
+.root { --lr-accent: var(--control-on); --lr-fill: var(--control-fill); --lr-tick: var(--border-strong); --lr-bubble: var(--foreground); --lr-bubble-text: var(--background); --lr-inset: 14px; position: relative; display: grid; width: 100%; min-width: 0; gap: var(--space-2); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); user-select: none; -webkit-user-select: none; }
+.label { padding-inline: calc(var(--lr-inset) - 10px); font-weight: 500; }
+/* A capsule is two round caps with a body stretched between them, so two values fuse by walking into each other
+   instead of one readout fading out while another fades in. Every part is placed by a motion value. */
+.bubbles { position: relative; height: 36px; pointer-events: none; }
+.cap, .body, .bridge, .pointer, .text { position: absolute; top: 0; left: 0; will-change: transform; }
+.cap { width: 28px; height: 28px; border-radius: 50%; background: var(--lr-bubble); }
+.body, .bridge { width: 100px; height: 28px; background: var(--lr-bubble); transform-origin: 0 50%; }
+.bridge { opacity: 0; }
+.pointer { top: 27px; width: 10px; height: 6px; translate: -50% 0; background: var(--lr-bubble); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+.text { height: 28px; translate: -50% 0; color: var(--lr-bubble-text); font-size: var(--text-sm); font-weight: 500; line-height: 28px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.measure { position: absolute; visibility: hidden; white-space: nowrap; font-size: var(--text-sm); font-weight: 500; font-variant-numeric: tabular-nums; }
+.scale { position: relative; height: 68px; margin-top: -2px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* Ticks float above the track with the reference gap, so the line reads as its own rail under the scale. */
+.ticks { position: absolute; top: 0; right: var(--lr-inset); left: var(--lr-inset); height: 40px; pointer-events: none; }
+.tick { position: absolute; bottom: 0; left: 0; width: 2px; height: 10px; margin-left: -1px; border-radius: 1px; background: var(--lr-tick); transform-origin: 50% 100%; will-change: transform; }
+.tickOn { position: absolute; inset: 0; border-radius: inherit; background: var(--lr-accent); }
+.track { position: absolute; top: 53px; right: var(--lr-inset); left: var(--lr-inset); height: 2px; border-radius: var(--radius-pill); background: var(--control-track); pointer-events: none; }
+.fill { position: absolute; inset: 0; border-radius: inherit; background: var(--lr-fill); transform-origin: 0 50%; }
+.stop { position: absolute; top: 50%; width: 4px; height: 4px; margin: -2px 0 0 -2px; border-radius: 50%; background: var(--text-muted); }
+.knobs { position: absolute; inset: 0 var(--lr-inset); pointer-events: none; }
+.knob { position: absolute; top: 43px; left: 0; width: 22px; height: 22px; margin-left: -11px; border-radius: 50%; pointer-events: auto; cursor: grab; will-change: transform; }
+/* The thumb reaches the 44px hit size through the pseudo element, without drawing a bigger circle. */
+.knob::after { content: ""; position: absolute; inset: -11px; border-radius: inherit; }
+.knobFace { position: absolute; inset: 0; border-radius: inherit; background: var(--control-thumb); box-shadow: var(--control-thumb-shadow); }
+/* Pointer focus keeps the same thumb for keys without drawing a ring; a key press brings the ring back. */
+.root[data-pointer] .knob:focus-visible { outline: none; }
+/* Each label is centred on its value; the dot marks the exact value even when a label is nudged aside. */
+.presets { position: relative; height: 22px; margin-inline: var(--lr-inset); }
+.preset { position: absolute; top: 0; display: inline-flex; height: 22px; align-items: center; padding: 0 4px; translate: -50% 0; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted); font: inherit; font-size: var(--text-xs); white-space: nowrap; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), translate var(--duration-base) var(--ease-standard); }
+.presetText { display: inline-block; }
+/* Catching a preset answers once with a small pulse. */
+.presetText[data-pulse] { animation: presetPulse 420ms var(--ease-standard); }
+@keyframes presetPulse { 0% { transform: scale(1); } 45% { transform: scale(1.12); } 100% { transform: scale(1); } }
+.presetDot { position: absolute; top: 4px; width: 4px; height: 4px; translate: -50% 0; border-radius: 50%; background: var(--lr-accent); opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+.preset[data-held] { color: var(--foreground); }
+.preset[data-held] .presetDot { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .preset:hover { color: var(--foreground); } }
+.root[data-dragging], .root[data-dragging] .knob, .root[data-dragging] .scale { cursor: grabbing; }
+.root[data-disabled] { opacity: .5; }
+.root[data-disabled] .knob, .root[data-disabled] .preset, .root[data-disabled] .scale { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .preset, .presetDot, .presetText { transition: none; animation: none; } }

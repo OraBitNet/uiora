@@ -21,7 +21,15 @@ export interface RegistryItem {
   title: string;
   description: string;
   type: "registry:ui" | "registry:file" | "registry:lib";
-  category: "基础" | "选择" | "开关" | "按钮" | "手势" | "菜单" | "文本输入";
+  category:
+    | "基础"
+    | "选择"
+    | "开关"
+    | "按钮"
+    | "手势"
+    | "菜单"
+    | "文本输入"
+    | "滑块";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -656,6 +664,84 @@ export const registry: RegistryItem[] = [
     files: ui("billing-toggle"),
     whenToUse:
       "定价页的计费周期切换，并与价格同步滚动。与价格无关的二元设置用 switch；多于两个周期用 segmented-control。",
+  },
+  {
+    name: "slider",
+    title: "Slider",
+    description:
+      "在轨道上拖动取值或取区间，滑钮跟手、越界回弹，拖动时浮出滚动数字气泡。",
+    type: "registry:ui",
+    category: "滑块",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("slider"),
+    whenToUse:
+      "音量、亮度、筛选阈值等需要一个或一对数值的场景，取值过程本身需要可感知。精确数值由用户输入时用 number-field；离散的少量选项用 segmented-control。",
+  },
+  {
+    name: "elastic-slider",
+    title: "Elastic Slider",
+    description:
+      "越界时轨道像橡胶一样被拉长、松手回弹的单值滑块，带卡点与摆动的数值标签。",
+    type: "registry:ui",
+    category: "滑块",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("elastic-slider"),
+    whenToUse:
+      "设置面板里希望手感成为主角的单值调节。需要区间、刻度标签或表单密度更高时用 slider；以刻度尺为主的精细取值用 ruler-slider。",
+  },
+  {
+    name: "range-histogram-slider",
+    title: "Range Histogram Slider",
+    description:
+      "叠在数据直方图上的价格区间滑块，区间内的柱子高亮，松手落在柱体边缘。",
+    type: "registry:ui",
+    category: "滑块",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("range-histogram-slider"),
+    whenToUse:
+      "价格、面积等有真实分布数据的区间筛选，用户需要看到数据集中在哪。没有分布数据时用 slider；时间窗口用 window-range。",
+  },
+  {
+    name: "ruler-slider",
+    title: "Ruler Slider",
+    description:
+      "刻度尺在固定指针下滑动的单值滑块，带惯性、吸附与大号滚动读数。",
+    type: "registry:ui",
+    category: "滑块",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("ruler-slider"),
+    whenToUse:
+      "身高、时长、额度等需要精细到单个刻度的取值，读数本身就是重要信息。粗略调节用 slider；区间用 lens-range。",
+  },
+  {
+    name: "window-range",
+    title: "Window Range",
+    description:
+      "面积图上的时间窗口：拖动两端缩放、拖动中间平移、甩动后惯性滑行，日期读数滚动更新。",
+    type: "registry:ui",
+    category: "滑块",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("window-range"),
+    whenToUse:
+      "分析报表里选择时间窗口，同时需要看到数据形状的场景。按日历挑选精确日期用日期选择器；没有数据曲线可展示时用 slider。",
+  },
+  {
+    name: "lens-range",
+    title: "Lens Range",
+    description:
+      "细密刻度组成的双滑钮区间，滑钮附近的刻度像 dock 一样放大，预设值形成磁吸卡点，气泡在相遇时合并。",
+    type: "registry:ui",
+    category: "滑块",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("lens-range"),
+    whenToUse:
+      "薪资、预算等区间需要与几个参考值对齐时。普通单值或表单密度高的区间用 slider；沿刻度尺精确取单值用 ruler-slider。",
   },
 ];
 
