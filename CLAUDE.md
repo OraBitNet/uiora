@@ -160,7 +160,7 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 | `title` | 展示名，如 `Button` |
 | `description` | 一句中文，说明它做什么 |
 | `type` | `registry:ui` / `registry:file` / `registry:lib` |
-| `category` | 只能是 `基础`、`选择`、`滑块`、`开关`、`文本输入`、`按钮`、`手势`、`菜单` |
+| `category` | 只能是 `基础`、`选择`、`选择器`、`滑块`、`开关`、`文本输入`、`按钮`、`手势`、`菜单` |
 | `dependencies` | 源码实际 import 的 npm 包，如 `@radix-ui/react-slot`、`lucide-react` |
 | `registryDependencies` | 其他 registry 项，组件通常包含 `@uiora/cx`；`foundation` 不在这里声明，由用户主动安装一次 |
 | `files` | `path` 是仓库内路径，`target` 是用户项目中的落点 |

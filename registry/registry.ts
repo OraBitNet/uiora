@@ -24,6 +24,7 @@ export interface RegistryItem {
   category:
     | "基础"
     | "选择"
+    | "选择器"
     | "开关"
     | "按钮"
     | "手势"
@@ -742,6 +743,131 @@ export const registry: RegistryItem[] = [
     files: ui("lens-range"),
     whenToUse:
       "薪资、预算等区间需要与几个参考值对齐时。普通单值或表单密度高的区间用 slider；沿刻度尺精确取单值用 ruler-slider。",
+  },
+  {
+    name: "calendar",
+    title: "Calendar",
+    description:
+      "内联月历：箭头切换月份、滑动的选中标记，可按范围与规则禁用日期。",
+    type: "registry:ui",
+    category: "选择器",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: [
+      {
+        path: "registry/uiora/calendar/calendar.tsx",
+        target: "components/uiora/calendar/calendar.tsx",
+        type: "registry:ui",
+      },
+      {
+        path: "registry/uiora/calendar/calendar.module.css",
+        target: "components/uiora/calendar/calendar.module.css",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/lib/use-today.ts",
+        target: "components/uiora/lib/use-today.ts",
+        type: "registry:lib",
+      },
+    ],
+    whenToUse:
+      "预订、排期等需要始终看到整月的场景。只在弹层里挑一个日期用 date-picker；要选起止区间用 date-range-picker。",
+  },
+  {
+    name: "date-picker",
+    title: "Date Picker",
+    description: "字段样式的日期选择：展开月历，日期读数逐段滚动。",
+    type: "registry:ui",
+    category: "选择器",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/calendar"],
+    files: ui("date-picker"),
+    whenToUse:
+      "表单里的开始日期、截止日期，需要本地化格式与可选范围限制。需要常驻整月用 calendar；起止区间用 date-range-picker。",
+  },
+  {
+    name: "date-range-picker",
+    title: "Date Range Picker",
+    description:
+      "从触发器展开成双月面板的区间选择器，带预设快捷项与拉伸的区间高亮。",
+    type: "registry:ui",
+    category: "选择器",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: [
+      {
+        path: "registry/uiora/date-range-picker/date-range-picker.tsx",
+        target: "components/uiora/date-range-picker/date-range-picker.tsx",
+        type: "registry:ui",
+      },
+      {
+        path: "registry/uiora/date-range-picker/date-range-picker.module.css",
+        target: "components/uiora/date-range-picker/date-range-picker.module.css",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/lib/use-today.ts",
+        target: "components/uiora/lib/use-today.ts",
+        type: "registry:lib",
+      },
+    ],
+    whenToUse:
+      "报表、筛选、预订里的起止日期。只选单日用 date-picker；需要内联常驻月历时用 calendar。",
+  },
+  {
+    name: "time-picker",
+    title: "Time Picker",
+    description:
+      "按固定分钟步长的时刻列表，触发器上的时间像时钟一样滚动。",
+    type: "registry:ui",
+    category: "选择器",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("time-picker"),
+    whenToUse:
+      "会议、提醒等一天内的具体时刻，值以 24 小时 HH:mm 保存。需要日期用 date-picker；允许任意时间输入时用 input。",
+  },
+  {
+    name: "color-picker",
+    title: "Color Picker",
+    description:
+      "色块展开成取色器：饱和区、色相与透明度滑道、格式切换、对比度读数与收藏色。",
+    type: "registry:ui",
+    category: "选择器",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("color-picker"),
+    whenToUse:
+      "主题色、标签色等需要精确取值的场景。只在一组预设色中选择时用 chip-group；需要 alpha 与格式转换时仍用它。",
+  },
+  {
+    name: "emoji-picker",
+    title: "Emoji Picker",
+    description:
+      "完整表情选择器：即时搜索、随滚动同步的分类、肤色、最近使用与虚拟化网格。",
+    type: "registry:ui",
+    category: "选择器",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: [
+      {
+        path: "registry/uiora/emoji-picker/emoji-picker.tsx",
+        target: "components/uiora/emoji-picker/emoji-picker.tsx",
+        type: "registry:ui",
+      },
+      {
+        path: "registry/uiora/emoji-picker/emoji-picker.module.css",
+        target: "components/uiora/emoji-picker/emoji-picker.module.css",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/emoji-picker/emoji-data.ts",
+        target: "components/uiora/emoji-picker/emoji-data.ts",
+        type: "registry:file",
+      },
+    ],
+    whenToUse:
+      "消息输入框、评论框、状态或页面图标等需要完整表情集与搜索的场景。少量固定回应用 reactions；短固定列表用 select。",
   },
 ];
 
