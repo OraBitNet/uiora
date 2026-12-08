@@ -56,6 +56,7 @@ export function Actions() {
 | 手势 | `hold-to-confirm`、`swipe-actions`、`reactions` |
 | 菜单 | `dropdown-menu`、`context-menu`、`user-menu` |
 | 文本输入 | `input`、`textarea`、`password-field`、`password-strength`、`search-field`、`expanding-search`、`inline-edit`、`number-field`、`money-input`、`phone-input`、`scrub-input`、`tag-input`、`mention-input`、`shortcut-recorder` |
+| 选择 | `select`、`combobox`、`multi-select`、`morph-select`、`chip-group` |
 
 每项的标题、说明、依赖与安装落点都在 `registry/registry.ts` 中声明，文档站的组件页由它派生。
 
