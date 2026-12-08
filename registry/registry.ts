@@ -21,7 +21,7 @@ export interface RegistryItem {
   title: string;
   description: string;
   type: "registry:ui" | "registry:file" | "registry:lib";
-  category: "基础" | "选择" | "按钮" | "手势" | "菜单" | "文本输入";
+  category: "基础" | "选择" | "开关" | "按钮" | "手势" | "菜单" | "文本输入";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -560,6 +560,102 @@ export const registry: RegistryItem[] = [
     files: ui("chip-group"),
     whenToUse:
       "主题、状态、标签等常驻可见的多面筛选。空间紧张、选项需要收进弹层时用 multi-select；表单里需要提交的多个勾选用 checkbox。",
+  },
+  {
+    name: "switch",
+    title: "Switch",
+    description: "立即生效的开关，滑块按下时拉伸，松手后弹簧落位。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["@radix-ui/react-switch", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("switch"),
+    whenToUse:
+      "设置项里立即生效的开与关，例如通知与公开范围。表单中随提交一起生效的多选用 checkbox；少量互斥选项用 radio-group。",
+  },
+  {
+    name: "checkbox",
+    title: "Checkbox",
+    description: "二元选择，勾选标记在半选时形变为横线。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["@radix-ui/react-checkbox", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("checkbox"),
+    whenToUse:
+      "表单里可独立勾选的多项，或「全选」这类半选状态。立即生效的设置用 switch；少量互斥选项用 radio-group。",
+  },
+  {
+    name: "radio-group",
+    title: "Radio Group",
+    description: "一组始终可见的单选，高亮条在选项之间滑行。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("radio-group"),
+    whenToUse:
+      "2 到 5 个互斥且需要说明的可见选项。选项很多或需要输入筛选时用 select 与 combobox；需要价格或图标时用 radio-cards。",
+  },
+  {
+    name: "radio-cards",
+    title: "Radio Cards",
+    description: "可选择的选项卡片，选中环在卡片之间滑行，带价格与说明槽位。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("radio-cards"),
+    whenToUse:
+      "套餐、配送方式等需要价格、图标或多行说明的单选。只有一行文字时用 radio-group；可多选时用 chip-group。",
+  },
+  {
+    name: "segmented-control",
+    title: "Segmented Control",
+    description: "2 到 5 个视图之间切换的分段控件，选中块随选择滑行。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("segmented-control"),
+    whenToUse:
+      "同一份数据的少量视图切换，例如列表与网格。整块内容需要替换时用 tabs；独立的可按下动作用 toggle-group。",
+  },
+  {
+    name: "toggle-group",
+    title: "Toggle Group",
+    description: "单行图标或文字开关，按压填充在选项之间滑行或各自淡入。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("toggle-group"),
+    whenToUse:
+      "编辑器工具条里的加粗、对齐等可保持按下的动作。互斥的视图切换用 segmented-control；一次性命令用 button。",
+  },
+  {
+    name: "rating",
+    title: "Rating",
+    description: "星级评分，支持半星、清除与随数值滚动的文案。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("rating"),
+    whenToUse:
+      "收集一到五分的评价。需要精确数值时用 number-field；只展示结果时用静态图标加文字。",
+  },
+  {
+    name: "billing-toggle",
+    title: "Billing Toggle",
+    description: "按月与按年的周期切换，价格数字滚动到新金额。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("billing-toggle"),
+    whenToUse:
+      "定价页的计费周期切换，并与价格同步滚动。与价格无关的二元设置用 switch；多于两个周期用 segmented-control。",
   },
 ];
 
