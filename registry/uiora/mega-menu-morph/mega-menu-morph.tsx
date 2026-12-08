@@ -133,8 +133,13 @@ const sampleActions: MegaMenuAction[] = [
 const hasMenu = (item: MegaMenuItem) => Boolean(item.groups?.length || item.feature);
 
 /** Springs restated as stiffness and damping keep their velocity when retargeted mid flight. */
-function springTo(value: MotionValue<number>, to: number, grow: boolean) {
-  animate(value, to, { type: "spring", stiffness: grow ? 380 : 430, damping: grow ? 32 : 46 });
+function springTo(value: MotionValue<number>, to: number) {
+  animate(value, to, { type: "spring", stiffness: 430, damping: 46 });
+}
+
+/** The surface morphs slower and softer than the highlight: a large size change reads best when its last pixels settle quietly. */
+function morphTo(value: MotionValue<number>, to: number) {
+  animate(value, to, { type: "spring", stiffness: 240, damping: 32 });
 }
 
 /** Sign test for the hover triangle that keeps a diagonal move toward the open menu from switching sections. */
@@ -150,24 +155,38 @@ function inTriangle(px: number, py: number, ax: number, ay: number, bx: number, 
 }
 
 const faceMotion: Variants = {
-  enter: (direction: number) => ({ opacity: 0, x: direction * 24, filter: `blur(${motionTokens.blur.subtle}px)` }),
+  enter: (direction: number) => ({
+    opacity: 0,
+    x: direction * 36,
+    filter: `blur(${motionTokens.blur.subtle}px)`,
+  }),
   center: {
     opacity: 1,
     x: 0,
     filter: "blur(0px)",
     transition: {
       x: motionTokens.spring.morph,
-      // The outgoing face is replaced in the same frame, so the fade exists only to soften the swap. A
-      // longer one would let the previous section linger as a ghost.
-      opacity: { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.enter] },
-      filter: { duration: motionTokens.duration.instant },
+      opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
+      filter: { duration: motionTokens.duration.fast },
     },
   },
+  // The outgoing face leaves quickly while the surface is still morphing. A short fade plus a small slide
+  // and blur reads as a crossfade; anything longer would leave the previous section visible as a ghost.
+  exit: (direction: number) => ({
+    opacity: 0,
+    x: direction * -22,
+    filter: `blur(${motionTokens.blur.subtle}px)`,
+    transition: {
+      duration: motionTokens.duration.exit,
+      ease: [...motionTokens.ease.exit],
+    },
+  }),
 };
 
 const faceFade: Variants = {
   enter: { opacity: 0, x: 0 },
   center: { opacity: 1, x: 0, transition: { duration: motionTokens.duration.instant } },
+  exit: { opacity: 0, x: 0, transition: { duration: motionTokens.duration.exit } },
 };
 
 export function MegaMenuMorph({
@@ -208,7 +227,6 @@ export function MegaMenuMorph({
   const trackRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
-  const footerRef = useRef<HTMLDivElement>(null);
   const pointer = useRef<{ x: number; y: number } | null>(null);
   const openTimer = useRef<number | undefined>(undefined);
   const closeTimer = useRef<number | undefined>(undefined);
@@ -298,35 +316,27 @@ export function MegaMenuMorph({
       const centre = triggerRect ? triggerRect.left - rootRect.left + triggerRect.width / 2 : rootRect.width / 2;
       const nextX = Math.min(Math.max(inset, centre - width / 2), maxX);
       const nextCaret = Math.min(Math.max(6, centre - nextX - 0), Math.max(6, width - 18));
-      // A clip trailing behind the menu on its way in cuts that menu away, and a fast move from a narrow
-      // section to a wide one leaves the right card outside the viewport. Growth therefore lands on the
-      // first frame; only shrinking eases, because the larger face is already fading out.
-      const growsWidth = width > panelWidth.get();
+      // The surface springs to the new size and anchor instead of snapping, and the face inside it
+      // crossfades. A wider face is clipped while the surface catches up, which is what makes the section
+      // change read as one continuous morph rather than a jump to a new panel.
       if (instant || reduced) {
         panelX.jump(nextX);
         caretX.jump(nextCaret);
         panelWidth.jump(width);
         panelHeight.jump(height);
       } else {
-        if (growsWidth) {
-          // Width and anchor move together, or the wider panel would poke past the container edge.
-          panelX.jump(nextX);
-          caretX.jump(nextCaret);
-          panelWidth.jump(width);
-        } else {
-          springTo(panelX, nextX, false);
-          springTo(caretX, nextCaret, false);
-          springTo(panelWidth, width, false);
-        }
-        if (height >= panelHeight.get()) panelHeight.jump(height);
-        else springTo(panelHeight, height, false);
+        morphTo(panelX, nextX);
+        morphTo(caretX, nextCaret);
+        morphTo(panelWidth, width);
+        morphTo(panelHeight, height);
       }
       const panelRect = panelRef.current?.getBoundingClientRect();
       if (panelRect) setSafeBox({ left: panelRect.left, top: panelRect.top, right: panelRect.right });
-      const footer = footerRef.current;
+      // Read the footer of the face that is open now; a face that is still fading out keeps its own footer.
+      const footer = face.querySelector<HTMLElement>("[data-mm-footer]");
       const band = footer ? footer.offsetHeight : 0;
-      if (instant || reduced || band >= bandHeight.get()) bandHeight.jump(band);
-      else springTo(bandHeight, band, false);
+      if (instant || reduced) bandHeight.jump(band);
+      else morphTo(bandHeight, band);
     };
 
     place(!ready);
@@ -413,8 +423,8 @@ export function MegaMenuMorph({
       highlightX.jump(x);
       highlightWidth.jump(rect.width);
     } else {
-      springTo(highlightX, x, false);
-      springTo(highlightWidth, rect.width, rect.width >= highlightWidth.get());
+      springTo(highlightX, x);
+      springTo(highlightWidth, rect.width);
     }
     highlightOpacity.set(1);
   };
@@ -710,15 +720,17 @@ export function MegaMenuMorph({
             <motion.div className={styles.band} style={{ height: bandHeight }} aria-hidden="true" />
             <motion.span className={styles.caret} style={{ x: caretX }} aria-hidden="true" />
             <div className={styles.clip} onPointerEnter={panelEnter}>
-              <motion.div
-                key={openMenu.value}
-                data-mm-face={openMenu.value}
-                className={styles.face}
-                custom={direction}
-                variants={reduced ? faceFade : faceMotion}
-                initial="enter"
-                animate="center"
-              >
+              <AnimatePresence initial={false} custom={direction}>
+                <motion.div
+                  key={openMenu.value}
+                  data-mm-face={openMenu.value}
+                  className={styles.face}
+                  custom={direction}
+                  variants={reduced ? faceFade : faceMotion}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                >
                   <div className={styles.faceBody}>
                     {openMenu.groups?.map((group) => (
                       <div key={group.title ?? group.links[0]?.label} className={styles.group}>
@@ -791,11 +803,12 @@ export function MegaMenuMorph({
                     ) : null}
                   </div>
                   {openMenu.footer ? (
-                    <div ref={footerRef} className={styles.faceFooter}>
+                    <div data-mm-footer="" className={styles.faceFooter}>
                       {openMenu.footer}
                     </div>
                   ) : null}
                 </motion.div>
+              </AnimatePresence>
             </div>
             {showSafeArea && safeBox && safePrevious ? (
               <svg className={styles.safeArea} aria-hidden="true">
