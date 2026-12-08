@@ -408,6 +408,94 @@ export const registry: RegistryItem[] = [
     whenToUse:
       "读多写少的单个标题或描述，例如项目名称。多个字段需要一起提交时用普通表单与 input / textarea；字段应始终看起来可编辑时也用 input。",
   },
+  {
+    name: "number-field",
+    title: "Number Field",
+    description:
+      "有上下界的数字输入，带步进按钮、滚动数字与拖动标签微调。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("number-field"),
+    whenToUse:
+      "座位数、数量等有上下界、需要精确取值的数字。只要大致位置时用滑块；电话、邮编这类数字串用 input。",
+  },
+  {
+    name: "money-input",
+    title: "Money Input",
+    description:
+      "金额输入：实时千分位、稳定宽度、滚动数字，输出最小货币单位。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("money-input"),
+    whenToUse:
+      "支付、转账、预算等由用户手输的金额，尤其需要切换币种或快捷加数。非货币数字用 number-field；从区间挑选价格用滑块。",
+  },
+  {
+    name: "phone-input",
+    title: "Phone Input",
+    description: "电话输入：国家选择器、随输入格式化，输出 E.164。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("phone-input"),
+    whenToUse:
+      "注册、结算、双因素设置中需要国际号码并落库为 E.164 的表单。只存自由文本、从不拨号时用 input 的 tel 类型；验证码用独立控件。",
+  },
+  {
+    name: "scrub-input",
+    title: "Scrub Input",
+    description: "设计工具式数字输入：拖动标签微调，可输入算式与单位。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("scrub-input"),
+    whenToUse:
+      "属性面板里的位置、尺寸、旋转、透明度等既要拖动微调又要精确输入的值。普通表单的加减按钮数字用 number-field；关注范围用滑块。",
+  },
+  {
+    name: "tag-input",
+    title: "Tag Input",
+    description: "把短文本变成可删除的标签，支持键盘挑选与去重提示。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("tag-input"),
+    whenToUse:
+      "标签、关键词、邮箱等由用户自由添加的短值列表。取值来自固定选项时用多选或 chip-group；只有一个值时用 input。",
+  },
+  {
+    name: "mention-input",
+    title: "Mention Input",
+    description:
+      "支持 @ 人与 # 频道的多行输入，提及作为整体 token 并可序列化。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("mention-input"),
+    whenToUse:
+      "评论、回复、任务描述里需要 @ 人、# 频道并保留引用 id 的输入。纯文本备注用 textarea；独立的一串标签用 tag-input。",
+  },
+  {
+    name: "shortcut-recorder",
+    title: "Shortcut Recorder",
+    description:
+      "把按键组合录制为键帽，带冲突提示、按键展示与可搜索速查表。",
+    type: "registry:ui",
+    category: "文本输入",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("shortcut-recorder"),
+    whenToUse:
+      "设置页重映射快捷键，或用 ShortcutList 做速查表、ShortcutKbd 在菜单与提示里展示按键。只展示固定组合时直接用 ShortcutKbd；纯触屏产品不要用它。",
+  },
 ];
 
 export function getRegistryItem(name: string): RegistryItem | undefined {
