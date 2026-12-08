@@ -55,6 +55,7 @@ const CATEGORIES = new Set([
   "文本输入",
   "滑块",
   "编辑",
+  "导航",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([
