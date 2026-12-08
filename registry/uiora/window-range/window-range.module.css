@@ -1,0 +1,45 @@
+/* Set --wr-height on the root to resize. The chart is inset by one edge width, so a frame at either limit stays inside. */
+.root { --wr-accent: var(--control-on); --wr-glyph: var(--control-glyph); --wr-line: var(--series-1); --wr-handle: 12px; --wr-height: 112px; display: grid; width: 100%; min-width: 0; gap: var(--space-2); color: var(--foreground); font-family: var(--font-body); font-size: var(--text-sm); line-height: var(--leading-body); letter-spacing: var(--tracking-body); user-select: none; -webkit-user-select: none; }
+/* Three columns keep the length centered whatever the dates are, and each readout rolls in place. */
+.readouts { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: var(--space-3); }
+.start { justify-self: start; font-weight: 500; }
+.span { justify-self: center; color: var(--text-muted); }
+.end { justify-self: end; font-weight: 500; }
+.roll { display: inline-flex; min-width: 0; font-variant-numeric: tabular-nums; white-space: pre; mask-image: linear-gradient(transparent, black 20%, black 80%, transparent); }
+.slot { position: relative; display: inline-block; }
+.char { display: inline-block; }
+.plot { position: relative; height: var(--wr-height); overflow: hidden; border-radius: 12px; cursor: pointer; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+/* The chart and its coloured copy share one box; the copy is cut on that box, so it never drifts from the faded chart. */
+.base, .clip { position: absolute; top: 0; bottom: 0; left: var(--wr-handle); width: calc(100% - var(--wr-handle) * 2); pointer-events: none; }
+.chart { position: absolute; top: 10px; left: 0; width: 100%; height: calc(100% - 12px); overflow: visible; }
+.area { fill: var(--wr-line); fill-opacity: .14; }
+.line { fill: none; stroke: var(--wr-line); stroke-width: 1.75px; stroke-linecap: round; stroke-linejoin: round; }
+.chart[data-muted] { opacity: .32; }
+.chart[data-muted] .area { fill-opacity: .1; }
+/* The band is a 100px block scaled to the window, so its hairline borders keep their weight as the window moves. */
+.band, .body { position: absolute; top: 0; left: 0; width: 100px; height: 100%; transform-origin: 0 50%; will-change: transform; }
+.band { box-sizing: border-box; border-block: 2.5px solid var(--wr-accent); pointer-events: none; }
+.tint { position: absolute; inset: 0; background: var(--wr-accent); opacity: 0; transition: opacity var(--duration-fast) var(--ease-standard); }
+.root[data-mode="pan"] .tint { opacity: .06; }
+.body { cursor: grab; }
+.edge { position: absolute; top: 0; left: 0; z-index: 2; display: grid; width: var(--wr-handle); height: 100%; min-height: 2.75rem; place-items: center; background: var(--wr-accent); cursor: ew-resize; }
+.edge[data-side="start"] { border-radius: 9px 0 0 9px; }
+.edge[data-side="end"] { border-radius: 0 9px 9px 0; }
+/* The edge keeps a wide hit area without drawing a wider bar. */
+.edge::after { content: ""; position: absolute; inset: 0 -2px 0 -14px; }
+.edge[data-side="end"]::after { inset: 0 -14px 0 -2px; }
+.grip { width: 2.5px; height: 16px; border-radius: var(--radius-pill); background: var(--wr-glyph); opacity: .85; }
+.edge:hover .grip { opacity: 1; }
+.dot { position: absolute; top: 0; left: 0; z-index: 3; width: 8px; height: 8px; margin: -4px 0 0 -4px; border-radius: 50%; background: var(--wr-line); pointer-events: none; }
+/* The live marker breathes without ever reading as a second handle. */
+.pulse { position: absolute; inset: 0; border-radius: inherit; background: var(--wr-line); animation: wrPulse 2.4s var(--ease-standard) infinite; }
+@keyframes wrPulse { 0% { transform: scale(1); opacity: .28; } 70%, 100% { transform: scale(2.1); opacity: 0; } }
+.axis { position: relative; height: 16px; color: var(--text-muted); font-size: var(--text-xs); line-height: 16px; font-variant-numeric: tabular-nums; }
+.tick { position: absolute; top: 0; translate: -50% 0; white-space: nowrap; }
+.root[data-mode="pan"], .root[data-mode="pan"] .body, .root[data-mode="pan"] .plot { cursor: grabbing; }
+.root[data-mode="start"], .root[data-mode="start"] .plot, .root[data-mode="end"], .root[data-mode="end"] .plot { cursor: ew-resize; }
+/* Pointer focus keeps the same target for keys without drawing a ring; a key press brings the ring back. */
+.root[data-pointer] .edge:focus-visible, .root[data-pointer] .body:focus-visible { outline: none; }
+.root[data-disabled] { opacity: .5; }
+.root[data-disabled] .body, .root[data-disabled] .edge, .root[data-disabled] .plot { cursor: not-allowed; }
+@media (prefers-reduced-motion: reduce) { .pulse { animation: none; opacity: 0; } .tint { transition: none; } }
