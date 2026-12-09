@@ -155,7 +155,8 @@
   transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard);
 }
 .roleTrigger:active { background: var(--surface-muted); color: var(--foreground); }
-.roleLabel { display: inline-grid; overflow: hidden; white-space: nowrap; }
+.roleLabel { position: relative; display: inline-block; overflow: hidden; white-space: nowrap; }
+.roleText { display: block; }
 .chevron { flex: none; color: var(--text-muted); transition: rotate var(--duration-standard) var(--ease-standard); }
 .roleTrigger[data-state="open"] { background: var(--surface-muted); color: var(--foreground); }
 .roleTrigger[data-state="open"] .chevron { rotate: 180deg; }
@@ -257,29 +258,12 @@
 .generalIcon > span { display: grid; place-items: center; }
 .generalText { display: grid; gap: 2px; min-width: 0; flex: 1; justify-items: start; }
 .generalHint { display: block; width: 100%; color: var(--text-muted); font-size: var(--text-xs); }
+.accessLabel { position: relative; display: inline-block; overflow: hidden; white-space: nowrap; }
+.accessText { display: block; }
+.hintText { display: block; }
 .accessTrigger { margin: -4px 0 0 -10px; color: var(--foreground); font-weight: 500; }
 
-.linkRow {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  overflow: hidden;
-  padding: 2px 0 2px 42px;
-}
-.linkIcon { display: grid; flex: none; place-items: center; color: var(--text-muted); }
-.linkText {
-  min-width: 90px;
-  flex: 1;
-  overflow: hidden;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  text-decoration: none;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.linkRole { flex: none; }
-.linkRole :global(button) { height: 28px; }
+.generalRole { flex: none; align-self: flex-start; margin-top: -4px; }
 
 .footer {
   display: flex;
@@ -335,8 +319,8 @@
 /* Menus portal out of the panel, so they carry their own surface. */
 .menu {
   z-index: 130;
-  min-width: 172px;
-  padding: 4px;
+  min-width: 224px;
+  padding: 6px;
   border: 1px solid var(--border);
   border-radius: var(--radius-panel);
   background: var(--surface-raised);
@@ -348,20 +332,21 @@
 .menuItem {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 7px 8px;
+  gap: 10px;
+  padding: 8px 10px;
   border-radius: var(--radius-sm);
-  font-size: var(--text-xs);
   outline: none;
   cursor: pointer;
   user-select: none;
 }
 .menuItem[data-highlighted] { background: var(--surface-muted); }
-.menuCheck { display: inline-grid; width: 14px; flex: none; place-items: center; color: var(--accent-strong); }
-.menuSeparator { height: 1px; margin: 4px 0; background: var(--border-subtle); }
+.menuText { display: grid; gap: 2px; min-width: 0; }
+.menuTitle { font-size: var(--text-sm); line-height: 1.35; }
+.menuHint { font-size: var(--text-xs); line-height: 1.35; color: var(--text-muted); }
+.menuCheck { display: inline-grid; margin-left: auto; width: 16px; flex: none; place-items: center; color: var(--accent-strong); }
+.menuSeparator { height: 1px; margin: 6px 2px; background: var(--border-subtle); }
 .menuDanger { color: var(--danger); }
 .menuDanger[data-highlighted] { background: color-mix(in oklab, var(--danger) 10%, transparent); }
-.menuDanger .menuCheck { color: var(--danger); }
 
 .srOnly {
   position: absolute;
@@ -384,7 +369,6 @@
 @media (max-width: 480px) {
   .panel { gap: var(--space-3); padding: var(--space-4); }
   .member { gap: 8px; }
-  .linkRow { padding-left: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

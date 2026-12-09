@@ -9,12 +9,10 @@ import {
   ChevronDown,
   CircleAlert,
   Globe,
-  Link,
   Link2,
   LoaderCircle,
   Lock,
   Undo2,
-  UserMinus,
   X,
 } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
@@ -41,7 +39,7 @@ export interface ShareAccessContact {
   src?: string;
 }
 
-const INVITE_ROLES: ShareRole[] = ["editor", "commenter", "viewer"];
+const INVITE_ROLES: ShareRole[] = ["viewer", "commenter", "editor"];
 const LINK_ROLES: ShareRole[] = ["viewer", "commenter", "editor"];
 
 const ROLE_LABEL: Record<ShareRole, string> = {
@@ -49,6 +47,20 @@ const ROLE_LABEL: Record<ShareRole, string> = {
   editor: "Can edit",
   commenter: "Can comment",
   viewer: "Can view",
+};
+
+const ROLE_HINT: Record<ShareRole, string> = {
+  owner: "",
+  editor: "Make any change",
+  commenter: "Suggest and discuss",
+  viewer: "Read only",
+};
+
+const ROLE_VERB: Record<ShareRole, string> = {
+  owner: "own",
+  editor: "edit",
+  commenter: "comment",
+  viewer: "view",
 };
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -100,18 +112,28 @@ function RoleMenu({
   disabled?: boolean;
   onRemove?: () => void;
 }) {
+  // Radix returns focus to the trigger when the menu closes. After a pointer-driven pick
+  // Chromium still marks that focus as :focus-visible, so the global focus outline flashed
+  // as a ring "shadow" around the pill. Track pointer use inside the menu and, only for
+  // pointer, skip the auto-focus so mouse/tap selections stay ring-free; keyboard keeps it.
+  const reduced = !!useReducedMotion();
+  const pointerRef = useRef(false);
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger asChild disabled={disabled}>
         <button type="button" className={styles.roleTrigger} aria-label={`${label}: ${ROLE_LABEL[value]}`}>
           <span className={styles.roleLabel}>
-            <AnimatePresence mode="wait" initial={false}>
+            {/* The pill sizes to the current label (Arc auto-fits), so the chevron always sits
+                close to the text. popLayout detaches the exiting label from the flow, keeping
+                the width on the incoming label while the two roll vertically. */}
+            <AnimatePresence initial={false} mode="popLayout">
               <motion.span
                 key={value}
-                initial={{ opacity: 0, y: 3 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -3 }}
-                transition={{ duration: motionTokens.duration.instant }}
+                className={styles.roleText}
+                initial={reduced ? { opacity: 0 } : { opacity: 0, y: "100%" }}
+                animate={{ opacity: 1, y: "0%" }}
+                exit={reduced ? { opacity: 0 } : { opacity: 0, y: "-100%" }}
+                transition={reduced ? { duration: motionTokens.duration.instant } : motionTokens.spring.snappy}
               >
                 {ROLE_LABEL[value]}
               </motion.span>
@@ -121,16 +143,32 @@ function RoleMenu({
         </button>
       </DropdownMenu.Trigger>
       <DropdownMenu.Portal>
-        <DropdownMenu.Content className={styles.menu} sideOffset={6} align="end" collisionPadding={12}>
+        <DropdownMenu.Content
+          className={styles.menu}
+          sideOffset={6}
+          align="end"
+          collisionPadding={12}
+          onPointerDown={() => {
+            pointerRef.current = true;
+          }}
+          onCloseAutoFocus={(event) => {
+            if (!pointerRef.current) return;
+            pointerRef.current = false;
+            event.preventDefault();
+          }}
+        >
           <DropdownMenu.RadioGroup value={value} onValueChange={(next) => onChange(next as ShareRole)}>
             {roles.map((role) => (
               <DropdownMenu.RadioItem key={role} value={role} className={styles.menuItem}>
+                <span className={styles.menuText}>
+                  <span className={styles.menuTitle}>{ROLE_LABEL[role]}</span>
+                  {ROLE_HINT[role] ? <span className={styles.menuHint}>{ROLE_HINT[role]}</span> : null}
+                </span>
                 <span className={styles.menuCheck} aria-hidden="true">
                   <DropdownMenu.ItemIndicator>
-                    <Check size={14} strokeWidth={1.9} />
+                    <Check size={16} strokeWidth={2} />
                   </DropdownMenu.ItemIndicator>
                 </span>
-                {ROLE_LABEL[role]}
               </DropdownMenu.RadioItem>
             ))}
           </DropdownMenu.RadioGroup>
@@ -138,10 +176,9 @@ function RoleMenu({
             <>
               <DropdownMenu.Separator className={styles.menuSeparator} />
               <DropdownMenu.Item className={`${styles.menuItem} ${styles.menuDanger}`} onSelect={onRemove}>
-                <span className={styles.menuCheck} aria-hidden="true">
-                  <UserMinus size={14} strokeWidth={1.9} />
+                <span className={styles.menuText}>
+                  <span className={styles.menuTitle}>Remove access</span>
                 </span>
-                Remove access
               </DropdownMenu.Item>
             </>
           ) : null}
@@ -229,6 +266,10 @@ export function ShareAccess({
   const fieldRef = useRef<HTMLInputElement>(null);
   const copyTimer = useRef<number | null>(null);
   const undoTimer = useRef<number | null>(null);
+  // Same pointer-aware close as the per-member role menu: after a mouse pick, Chromium still
+  // marks the returned focus as :focus-visible, which drew the focus outline as a big box on
+  // the General access trigger. Pointer picks skip the auto-focus; keyboard keeps it.
+  const accessPointerRef = useRef(false);
 
   useEffect(() => () => {
     if (copyTimer.current) window.clearTimeout(copyTimer.current);
@@ -622,7 +663,6 @@ export function ShareAccess({
                 <motion.li
                   key={member.id}
                   className={styles.member}
-                  layout={!reduced}
                   initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
                   animate={reduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
                   exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
@@ -704,61 +744,91 @@ export function ShareAccess({
                   className={`${styles.roleTrigger} ${styles.accessTrigger}`}
                   aria-label={`General access: ${access === "link" ? "Anyone with the link" : "Restricted"}`}
                 >
-                  {access === "link" ? "Anyone with the link" : "Restricted"}
+                  <span className={styles.accessLabel}>
+                    <AnimatePresence initial={false} mode="popLayout">
+                      <motion.span
+                        key={access}
+                        className={styles.accessText}
+                        initial={reduced ? { opacity: 0 } : { opacity: 0, y: "100%" }}
+                        animate={{ opacity: 1, y: "0%" }}
+                        exit={reduced ? { opacity: 0 } : { opacity: 0, y: "-100%" }}
+                        transition={reduced ? { duration: motionTokens.duration.instant } : motionTokens.spring.snappy}
+                      >
+                        {access === "link" ? "Anyone with the link" : "Restricted"}
+                      </motion.span>
+                    </AnimatePresence>
+                  </span>
                   <ChevronDown className={styles.chevron} size={14} strokeWidth={1.75} aria-hidden="true" />
                 </button>
               </DropdownMenu.Trigger>
               <DropdownMenu.Portal>
-                <DropdownMenu.Content className={styles.menu} sideOffset={6} align="start" collisionPadding={12}>
+                <DropdownMenu.Content
+                  className={styles.menu}
+                  sideOffset={6}
+                  align="start"
+                  collisionPadding={12}
+                  onPointerDown={() => {
+                    accessPointerRef.current = true;
+                  }}
+                  onCloseAutoFocus={(event) => {
+                    if (!accessPointerRef.current) return;
+                    accessPointerRef.current = false;
+                    event.preventDefault();
+                  }}
+                >
                   <DropdownMenu.RadioGroup value={access} onValueChange={(next) => changeAccess(next as ShareGeneralAccess)}>
                     <DropdownMenu.RadioItem value="restricted" className={styles.menuItem}>
-                      <span className={styles.menuCheck} aria-hidden="true">
-                        <DropdownMenu.ItemIndicator><Check size={14} strokeWidth={1.9} /></DropdownMenu.ItemIndicator>
+                      <span className={styles.menuText}>
+                        <span className={styles.menuTitle}>Restricted</span>
+                        <span className={styles.menuHint}>Only people with access can open</span>
                       </span>
-                      Restricted
+                      <span className={styles.menuCheck} aria-hidden="true">
+                        <DropdownMenu.ItemIndicator><Check size={16} strokeWidth={2} /></DropdownMenu.ItemIndicator>
+                      </span>
                     </DropdownMenu.RadioItem>
                     <DropdownMenu.RadioItem value="link" className={styles.menuItem}>
-                      <span className={styles.menuCheck} aria-hidden="true">
-                        <DropdownMenu.ItemIndicator><Check size={14} strokeWidth={1.9} /></DropdownMenu.ItemIndicator>
+                      <span className={styles.menuText}>
+                        <span className={styles.menuTitle}>Anyone with the link</span>
+                        <span className={styles.menuHint}>No sign in needed</span>
                       </span>
-                      Anyone with the link
+                      <span className={styles.menuCheck} aria-hidden="true">
+                        <DropdownMenu.ItemIndicator><Check size={16} strokeWidth={2} /></DropdownMenu.ItemIndicator>
+                      </span>
                     </DropdownMenu.RadioItem>
                   </DropdownMenu.RadioGroup>
                 </DropdownMenu.Content>
               </DropdownMenu.Portal>
             </DropdownMenu.Root>
             <span className={styles.generalHint}>
-              {access === "link" ? "Anyone with the link can open." : "Only people with access can open"}
+              <AnimatePresence initial={false} mode="popLayout">
+                <motion.span
+                  key={`${access}-${linkRole}`}
+                  className={styles.hintText}
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: motionTokens.duration.fast }}
+                >
+                  {access === "link" ? `Anyone who has the link can ${ROLE_VERB[linkRole]}` : "Only people with access can open"}
+                </motion.span>
+              </AnimatePresence>
             </span>
           </span>
-        </div>
-
-        <AnimatePresence initial={false}>
-          {access === "link" ? (
-            <motion.div
-              key="linkRow"
-              className={styles.linkRow}
-              initial={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              animate={reduced ? { opacity: 1 } : { opacity: 1, height: "auto" }}
-              exit={reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
-              transition={{ duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] }}
-            >
-              <span className={styles.linkIcon} aria-hidden="true">
-                <Link size={15} strokeWidth={1.8} />
-              </span>
-              {link ? (
-                <a className={styles.linkText} href={link} target="_blank" rel="noreferrer">
-                  {link}
-                </a>
-              ) : (
-                <span className={styles.linkText}>Anyone with the link</span>
-              )}
-              <div className={styles.linkRole}>
+          <AnimatePresence initial={false}>
+            {access === "link" ? (
+              <motion.div
+                key="linkRole"
+                className={styles.generalRole}
+                initial={{ opacity: 0, x: reduced ? 0 : 6 }}
+                animate={{ opacity: 1, x: 0 }}
+                exit={{ opacity: 0, x: reduced ? 0 : 6 }}
+                transition={{ duration: motionTokens.duration.fast }}
+              >
                 <RoleMenu value={linkRole} onChange={changeLinkRole} roles={LINK_ROLES} label="Link role" />
-              </div>
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+              </motion.div>
+            ) : null}
+          </AnimatePresence>
+        </div>
       </div>
 
       <div className={styles.footer}>
