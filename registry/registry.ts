@@ -33,7 +33,8 @@ export interface RegistryItem {
     | "滑块"
     | "编辑"
     | "导航"
-    | "展开";
+    | "展开"
+    | "浮层";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -168,20 +169,8 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "按钮",
     dependencies: ["motion", "@radix-ui/react-tooltip"],
-    registryDependencies: ["@uiora/motion-tokens"],
-    files: [
-      ...ui("floating-button-group"),
-      {
-        path: "registry/uiora/tooltip/tooltip.tsx",
-        target: "components/uiora/tooltip/tooltip.tsx",
-        type: "registry:ui",
-      },
-      {
-        path: "registry/uiora/tooltip/tooltip.module.css",
-        target: "components/uiora/tooltip/tooltip.module.css",
-        type: "registry:file",
-      },
-    ],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/tooltip"],
+    files: ui("floating-button-group"),
     whenToUse:
       "编辑器、画布或选区工具条。选项需要保持选中时用 toggle-group；动作过多时改用下拉菜单。",
   },
@@ -1051,6 +1040,110 @@ export const registry: RegistryItem[] = [
     files: ui("scroll-area"),
     whenToUse:
       "列表、侧栏、代码或长表单等需要限高滚动、又要保持滚动条轻量的区域。内容能一次放下时不必包裹；整页滚动交给浏览器即可。",
+  },
+  {
+    name: "dialog",
+    title: "Dialog",
+    description:
+      "聚焦的模态对话框，遮罩与面板柔入，标题与说明在切换时原地交叉淡入，适合必须打断的决策与短表单。",
+    type: "registry:ui",
+    category: "浮层",
+    dependencies: ["@radix-ui/react-dialog", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("dialog"),
+    whenToUse:
+      "确认、重命名、邀请等需要打断当前流程的短决策与短表单。长篇表单或需要保留页面上下文时改用 drawer；移动优先的次要任务用 bottom-sheet；轻量非模态内容用 popover。",
+  },
+  {
+    name: "drawer",
+    title: "Drawer",
+    description:
+      "从任一边缘滑出的侧面板，标题栏兼作拖拽把手，越过三分之一或快速甩动即关闭，遮罩随位置淡变。",
+    type: "registry:ui",
+    category: "浮层",
+    dependencies: ["@radix-ui/react-dialog", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("drawer"),
+    whenToUse:
+      "筛选、设置、记录详情等需要保留页面上下文的长表单或侧面板。短决策用 dialog；移动优先且需要停靠点的面板用 bottom-sheet；无需遮罩的小面板用 popover。",
+  },
+  {
+    name: "bottom-sheet",
+    title: "Bottom Sheet",
+    description:
+      "移动优先的底部面板，在多个停靠高度之间跟随手指移动，松手后按速度落位或关闭，抓取条支持键盘操作。",
+    type: "registry:ui",
+    category: "浮层",
+    dependencies: ["@radix-ui/react-dialog", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("bottom-sheet"),
+    whenToUse:
+      "手机上的详情、筛选、分享等次要任务，先露出 peek 高度再展开到接近全屏。任何尺寸都需要打断的决策用 dialog；宽屏侧面板用 drawer；不应压暗页面的小内容用 popover。",
+  },
+  {
+    name: "popover",
+    title: "Popover",
+    description:
+      "锚定在触发元素旁的小型浮层，点击打开、非模态，面板从触发边轻推入场，空间不足时自动换边。",
+    type: "registry:ui",
+    category: "浮层",
+    dependencies: ["@radix-ui/react-popover"],
+    registryDependencies: [],
+    files: ui("popover"),
+    whenToUse:
+      "分享设置、轻量筛选表单等包含交互内容的非模态面板。短悬停标签用 tooltip；只读预览用 hover-card；必须阻断页面的选择用 dialog，命令列表用 dropdown-menu。",
+  },
+  {
+    name: "hover-card",
+    title: "Hover Card",
+    description:
+      "悬停或键盘聚焦后出现的只读预览卡，指针可移入卡片继续阅读，人物、链接与引用都可在不离开页面的情况下预览。",
+    type: "registry:ui",
+    category: "浮层",
+    dependencies: ["@radix-ui/react-popover", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("hover-card"),
+    whenToUse:
+      "提及、头像、作者名或链接的预览，点击仍需保留用于导航。纯文本标签用 tooltip；内容含按钮或输入时用 popover；自己的账号入口用 user-menu。",
+  },
+  {
+    name: "tooltip",
+    title: "Tooltip",
+    description:
+      "图标按钮与截断文本的一行提示，首次延迟出现，之后在提示之间即时切换，文本变化时气泡弹性调整尺寸。",
+    type: "registry:ui",
+    category: "浮层",
+    dependencies: ["@radix-ui/react-tooltip", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("tooltip"),
+    whenToUse:
+      "工具栏图标按钮的短标签，或悬停/聚焦时展开完整文本。含链接与控件的内容用 popover；丰富预览用 hover-card；触摸设备上看不到的信息不应只放在这里。",
+  },
+  {
+    name: "share-access",
+    title: "Share Access",
+    description:
+      "分享与权限面板：邮箱芯片与建议、就地切换角色、移除可撤销、链接访问与复制链接，所有变化都在原位落定。",
+    type: "registry:ui",
+    category: "浮层",
+    dependencies: ["@radix-ui/react-dropdown-menu", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("share-access"),
+    whenToUse:
+      "文档、看板或项目的分享按钮，用于邀请成员并管理谁可以查看或编辑。只有一条公开链接时用 copy-button；需要席位与套餐的整工作区邀请用独立页面。",
+  },
+  {
+    name: "confirm-popover",
+    title: "Confirm Popover",
+    description:
+      "破坏性按钮就地长成确认卡片，展示后果、可选的输入确认词、确认进度与成功或失败反馈，随后折回按钮。",
+    type: "registry:ui",
+    category: "浮层",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("confirm-popover"),
+    whenToUse:
+      "危险区里的删除、转移所有权、撤销成员等需要一句后果说明又不能丢掉行上下文的操作。可撤销的移除用撤销提示；工具栏的一词确认用 confirm-morph；多步决策用 dialog。",
   },
 ];
 

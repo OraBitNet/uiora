@@ -57,11 +57,15 @@ const CATEGORIES = new Set([
   "编辑",
   "导航",
   "展开",
+  "浮层",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([
   "registry/uiora/button/button.module.css",
   "registry/uiora/expanding-button-group/expanding-button-group.module.css",
+  "registry/uiora/dialog/dialog.module.css",
+  "registry/uiora/drawer/drawer.module.css",
+  "registry/uiora/bottom-sheet/bottom-sheet.module.css",
 ]);
 const HEX_ALLOWLIST = new Set(["registry/uiora/foundation.css"]);
 const RESOLVE_SUFFIXES = [

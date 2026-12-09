@@ -1,0 +1,212 @@
+/* One surface: at rest the root is the trigger; when open the card floats over it, keeping the pressed edge still. */
+.root {
+  position: relative;
+  display: inline-flex;
+  min-width: 0;
+  max-width: 100%;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-body);
+  line-height: 20px;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* The trigger is a quiet outlined button tinted by the action it starts. It stays in place, invisible, while the card covers it. */
+.trigger {
+  display: inline-flex;
+  height: var(--control-height-md);
+  align-items: center;
+  padding: 0 var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 500;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+.root[data-tone="danger"] .trigger { color: var(--danger); border-color: color-mix(in oklab, var(--danger) 22%, var(--border)); background: color-mix(in oklab, var(--danger) 6%, var(--surface-raised)); }
+.root[data-open] .trigger { visibility: hidden; }
+.trigger:disabled { color: var(--text-muted); border-color: var(--border-subtle); background: var(--surface); cursor: not-allowed; }
+.trigger:active:not(:disabled) { transform: scale(0.97); }
+
+.face { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
+.label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.icon { display: grid; width: 16px; height: 16px; place-items: center; }
+.icon > svg { width: 16px; height: 16px; }
+
+/* The success state lives in the folded surface: the panel fades, the capsule stays. */
+.faceSuccess {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: var(--success);
+  font-weight: 500;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.card[data-phase="success"] .faceSuccess { opacity: 1; }
+
+/* The card floats over the page; it is not in the flow, so nothing around it reflows. */
+.card {
+  position: absolute;
+  z-index: 100;
+  display: grid;
+  width: 16rem;
+  gap: var(--space-3);
+  box-sizing: border-box;
+  padding: var(--space-4);
+  overflow: clip;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow-floating);
+  transform-origin: var(--card-origin, top left);
+  visibility: hidden;
+  transition: background-color var(--duration-standard) var(--ease-standard), border-color var(--duration-standard) var(--ease-standard), border-radius var(--duration-standard) var(--ease-standard), color var(--duration-standard) var(--ease-standard), box-shadow var(--duration-standard) var(--ease-standard);
+}
+.card > * { transition: opacity var(--duration-fast) var(--ease-standard); }
+/* Folded result: the panel recedes and the surface turns into a success capsule over the trigger. */
+.card[data-phase="success"] {
+  border-color: color-mix(in oklab, var(--success) 26%, var(--border));
+  border-radius: var(--radius-control);
+  background: color-mix(in oklab, var(--success) 7%, var(--surface-raised));
+  color: var(--success);
+  pointer-events: none;
+}
+.card[data-phase="success"] > :not(.faceSuccess) {
+  opacity: 0;
+  visibility: hidden;
+  /* The panel fades under the folding surface; hiding waits until the fade ends so focus can't land on it. */
+  transition: opacity var(--duration-fast) var(--ease-standard), visibility 0s linear var(--duration-fast);
+}
+.card[data-side="bottom"] { top: 0; }
+.card[data-side="top"] { bottom: 0; }
+.card[data-side="bottom"][data-align="start"] { --card-origin: top left; }
+.card[data-side="bottom"][data-align="center"] { --card-origin: top center; }
+.card[data-side="bottom"][data-align="end"] { --card-origin: top right; }
+.card[data-side="top"][data-align="start"] { --card-origin: bottom left; }
+.card[data-side="top"][data-align="center"] { --card-origin: bottom center; }
+.card[data-side="top"][data-align="end"] { --card-origin: bottom right; }
+.card[data-ready] { visibility: visible; }
+
+.head { display: grid; gap: var(--space-1); }
+.title {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+}
+.description { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); }
+
+.field { display: grid; gap: var(--space-2); }
+.fieldLabel { color: var(--text-secondary); font-size: var(--text-xs); }
+.phrase { color: var(--foreground); font-family: var(--font-mono); font-size: 0.95em; font-weight: 500; }
+.input {
+  height: var(--control-height-md);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard);
+}
+.input[aria-invalid="true"] { border-color: var(--danger); }
+.input:disabled { color: var(--text-muted); background: var(--surface-muted); cursor: not-allowed; }
+.invalidText { margin: 0; color: var(--danger); font-size: var(--text-xs); line-height: var(--leading-body); }
+
+.errorBlock { display: grid; gap: var(--space-1); padding: var(--space-3); border-radius: var(--radius-sm); background: var(--danger-subtle); }
+.errorHead { display: flex; align-items: center; gap: 8px; color: var(--danger); font-size: var(--text-sm); font-weight: 500; }
+.errorIcon { flex: none; }
+.errorMessage { margin: 0; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); }
+
+.actions { display: flex; align-items: center; justify-content: flex-end; gap: var(--space-2); }
+.cancel,
+.confirm,
+.retry {
+  position: relative;
+  display: inline-flex;
+  flex: 1;
+  width: 100%;
+  height: var(--control-height-md);
+  align-items: center;
+  justify-content: center;
+  padding: 0 var(--space-4);
+  border: 0;
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  overflow: hidden;
+  transition: background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+.cancel { background: var(--surface-muted); color: var(--foreground); }
+.cancel:hover { background: color-mix(in oklab, var(--foreground) 8%, var(--surface)); }
+.cancel:active { transform: scale(0.98); }
+.confirm {
+  background: color-mix(in oklab, var(--danger) 12%, var(--surface-raised));
+  color: var(--danger);
+}
+.root[data-tone="neutral"] .confirm { background: color-mix(in oklab, var(--accent-strong) 12%, var(--surface-raised)); color: var(--accent-strong); }
+.confirm[aria-disabled="true"] { cursor: not-allowed; }
+.confirm[data-working] { cursor: progress; }
+.card[data-phase="working"] .confirm { width: 100%; }
+.confirmBase { position: relative; display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.percent { font-variant-numeric: tabular-nums; opacity: 0.8; }
+.confirmFill {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--danger);
+  color: var(--background);
+  pointer-events: none;
+}
+.root[data-tone="neutral"] .confirmFill { background: var(--accent-strong); color: var(--accent-foreground); }
+.confirmFillLabel { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.retry { width: 100%; background: var(--danger); color: var(--background); }
+.root[data-tone="neutral"] .retry { background: var(--accent-strong); color: var(--accent-foreground); }
+.retry:active { transform: scale(0.98); }
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .trigger:hover:not(:disabled):not(:active) { background: var(--surface-muted); }
+  .root[data-tone="danger"] .trigger:hover:not(:disabled):not(:active) { background: color-mix(in oklab, var(--danger) 12%, var(--surface-raised)); }
+  .cancel:hover:not(:active) { background: color-mix(in oklab, var(--foreground) 10%, var(--surface)); color: var(--foreground); }
+  .confirm:hover:not([aria-disabled="true"]):not([data-locked]):not([data-working]):not(:active) .confirmFill { background: color-mix(in oklab, var(--danger) 88%, var(--foreground)); }
+  .root[data-tone="neutral"] .confirm:hover:not([aria-disabled="true"]):not([data-locked]):not([data-working]):not(:active) .confirmFill { background: color-mix(in oklab, var(--accent-strong) 88%, var(--foreground)); }
+  .retry:hover:not(:active) { background: color-mix(in oklab, var(--danger) 88%, var(--foreground)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trigger, .cancel, .confirm, .retry, .input, .card, .faceSuccess, .card > * { transition-duration: 0ms; }
+  .trigger:active:not(:disabled) { transform: none; }
+  .card { transform: none; }
+}
