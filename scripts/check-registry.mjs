@@ -56,6 +56,7 @@ const CATEGORIES = new Set([
   "滑块",
   "编辑",
   "导航",
+  "展开",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([
