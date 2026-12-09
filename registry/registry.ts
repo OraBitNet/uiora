@@ -34,7 +34,8 @@ export interface RegistryItem {
     | "编辑"
     | "导航"
     | "展开"
-    | "浮层";
+    | "浮层"
+    | "消息";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -1144,6 +1145,84 @@ export const registry: RegistryItem[] = [
     files: ui("confirm-popover"),
     whenToUse:
       "危险区里的删除、转移所有权、撤销成员等需要一句后果说明又不能丢掉行上下文的操作。可撤销的移除用撤销提示；工具栏的一词确认用 confirm-morph；多步决策用 dialog。",
+  },
+  {
+    name: "alert",
+    title: "Alert",
+    description:
+      "页面或表单里的持久提示：状态图标、标题与说明，切换语气时图标形变、文案更替且高度弹性适配，关闭时折叠收起。",
+    type: "registry:ui",
+    category: "消息",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("alert"),
+    whenToUse:
+      "需要一直留在内容流里的提示，例如即将到期的卡片、表单级错误或可关闭的站点通知。只汇报一次动作结果时用 toast；没有内容可展示时用空状态；必须先作答才能继续时用 dialog。",
+  },
+  {
+    name: "toast",
+    title: "Toast",
+    description:
+      "单条可滑走的确认提示：入场时绘制勾选、内容变化时原地形变，支持自动消失与横向甩出关闭。",
+    type: "registry:ui",
+    category: "消息",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("toast"),
+    whenToUse:
+      "由本地状态控制的单条成功确认，例如保存、复制或同步完成。应用级的通知队列用 toast-stack；需要长期停留的页内提示用 alert；放置位置由调用方决定。",
+  },
+  {
+    name: "toast-stack",
+    title: "Toast Stack",
+    description:
+      "应用级通知队列：通知从底边升起、旧通知收拢成阶梯、悬停或聚焦时展开，支持类型、操作、原地更新与滑走关闭。",
+    type: "registry:ui",
+    category: "消息",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("toast-stack"),
+    whenToUse:
+      "异步结果、错误与撤销等应用级通知，或 loading 提示完成后原地变成成功/失败。单条本地确认用 toast；需要长期停留的页内提示用 alert；需要可回看历史时用通知中心。",
+  },
+  {
+    name: "announcement-bar",
+    title: "Announcement Bar",
+    description:
+      "站点顶部的细条公告：多条消息轮播、暂停环、行动链接与实时倒计时，关闭时折叠并可在本地记住。",
+    type: "registry:ui",
+    category: "消息",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("announcement-bar"),
+    whenToUse:
+      "站点级促销、发布或维护通知，置于页头之上。只与某个区块或表单相关的提示用 alert；汇报刚刚完成的动作用 toast；需要征求同意时用 cookie-consent。",
+  },
+  {
+    name: "cookie-consent",
+    title: "Cookie Consent",
+    description:
+      "同意条可以长成偏好面板，再折叠成小型重开按钮：按类别开关、记住选择、支持受控与版本失效重问。",
+    type: "registry:ui",
+    category: "消息",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/button", "@uiora/switch"],
+    files: ui("cookie-consent"),
+    whenToUse:
+      "营销站或应用首次征求 cookie 与追踪同意，且需要按类别选择、日后可重新打开。无需选择的全站通告用 announcement-bar；一次性自动消失的提示用 toast；必须阻断页面直至决定时用 dialog。",
+  },
+  {
+    name: "undo-toast",
+    title: "Undo Toast",
+    description:
+      "可撤销的归档与删除：行在原位收起让下方补位，倒计时提示合并连续操作，Undo 或快捷键把每一行放回原处。",
+    type: "registry:ui",
+    category: "消息",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("undo-toast"),
+    whenToUse:
+      "收件箱、通知、任务或文件列表里可逆的归档与删除，以及需要一次摘要多行操作的批量整理。不可逆的破坏性操作先用 confirm-popover 说明后果；与删除无关的通用通知用 toast-stack。",
   },
 ];
 
