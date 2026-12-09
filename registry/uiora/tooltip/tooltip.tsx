@@ -79,3 +79,4 @@ export function Tooltip({ content, children, side = "top" }: TooltipProps) {
   </TooltipPrimitive.Provider>;
 }
 
+export default Tooltip;
