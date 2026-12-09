@@ -32,7 +32,8 @@ export interface RegistryItem {
     | "文本输入"
     | "滑块"
     | "编辑"
-    | "导航";
+    | "导航"
+    | "展开";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -985,6 +986,71 @@ export const registry: RegistryItem[] = [
     files: ui("toc-progress"),
     whenToUse:
       "文档、指南、变更日志这类长文的目录。同级替代视图用 tabs；不足四个标题时用普通锚点列表。",
+  },
+  {
+    name: "accordion",
+    title: "Accordion",
+    description:
+      "一列可折叠的分区，同一时间只展开一项，标题箭头随展开状态旋转，带平滑高度过渡。",
+    type: "registry:ui",
+    category: "展开",
+    dependencies: ["@radix-ui/react-accordion", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("accordion"),
+    whenToUse:
+      "常见问题、设置分组等一列可折叠内容，同一时间只展开一项。需要同时展开多项时用可展开卡片；内容很短无需折叠时直接排版。",
+  },
+  {
+    name: "expandable-card",
+    title: "Expandable Card",
+    description:
+      "一张卡片，点击标题区就地展开补充详情，卡片随之变宽变高，收起时恢复紧凑外形。",
+    type: "registry:ui",
+    category: "展开",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("expandable-card"),
+    whenToUse:
+      "列表里需要就地展开更多信息而不跳转的条目，例如成员、账单或任务。详情需要独立页面时改为跳转；纯文本折叠用可展开文本。",
+  },
+  {
+    name: "expandable-text",
+    title: "Expandable Text",
+    description:
+      "长文本按行数截断，末行柔化淡出，提供展开与收起，按钮文案随状态切换且只在真正溢出时出现。",
+    type: "registry:ui",
+    category: "展开",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("expandable-text"),
+    whenToUse:
+      "评论、简介、条款这类可能很长的段落，只占几行、按需展开。整段都要展示时直接排版；多段结构化内容用可展开卡片。",
+  },
+  {
+    name: "resizable-panels",
+    title: "Resizable Panels",
+    description:
+      "可拖拽分隔的多栏布局，栏宽可调、可折叠，分隔条支持键盘调整并带实时尺寸提示。",
+    type: "registry:ui",
+    category: "展开",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("resizable-panels"),
+    whenToUse:
+      "邮件客户端、编辑器、检查器这类需要用户自定栏宽的工作台。固定栏宽用普通网格；栏数很多、需要整体重排时用标签或折叠面板。",
+  },
+  {
+    name: "scroll-area",
+    title: "Scroll Area",
+    description:
+      "原生滚动容器，叠加会淡出的细滚动条，每条边按剩余内容渐隐提示，键盘与滚动吸附照常工作。",
+    type: "registry:ui",
+    category: "展开",
+    dependencies: [],
+    registryDependencies: [],
+    files: ui("scroll-area"),
+    whenToUse:
+      "列表、侧栏、代码或长表单等需要限高滚动、又要保持滚动条轻量的区域。内容能一次放下时不必包裹；整页滚动交给浏览器即可。",
   },
 ];
 
