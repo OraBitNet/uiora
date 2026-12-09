@@ -35,7 +35,8 @@ export interface RegistryItem {
     | "导航"
     | "展开"
     | "浮层"
-    | "消息";
+    | "消息"
+    | "进度";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -1223,6 +1224,84 @@ export const registry: RegistryItem[] = [
     files: ui("undo-toast"),
     whenToUse:
       "收件箱、通知、任务或文件列表里可逆的归档与删除，以及需要一次摘要多行操作的批量整理。不可逆的破坏性操作先用 confirm-popover 说明后果；与删除无关的通用通知用 toast-stack。",
+  },
+  {
+    name: "progress",
+    title: "Progress",
+    description:
+      "带标签与计数的线性进度条：填充在弹簧上推进，完成时变绿并画出勾，计数宽度预留以免跳动。",
+    type: "registry:ui",
+    category: "进度",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("progress"),
+    whenToUse:
+      "上传、导入、安装这类有明确总量、需要展示已用百分比的任务进度。未知总时长的等待用 skeleton；分步流程用 stepper；配额占用用 usage-meter。",
+  },
+  {
+    name: "skeleton",
+    title: "Skeleton",
+    description:
+      "内容加载前的占位骨架：头像与多行文本逐拍脉冲，进入真实内容时交叉淡出。",
+    type: "registry:ui",
+    category: "进度",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("skeleton"),
+    whenToUse:
+      "已知内容形状、正在拉取列表或详情时的占位。有明确百分比的加载用 progress；操作结果的短暂反馈用 toast；已经确定无需提示的空态用空状态说明。",
+  },
+  {
+    name: "stepper",
+    title: "Stepper",
+    description:
+      "多步流程指示器：当前步放大、完成步打勾、连接线随进度填充，支持横向与纵向以及回跳。",
+    type: "registry:ui",
+    category: "进度",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("stepper"),
+    whenToUse:
+      "顺序明确的注册、结账或向导，且允许查看与回跳已完成步骤。只需展示整体百分比的用 progress；可展开阅读的分段内容用 accordion；对等视图切换用 tabs。",
+  },
+  {
+    name: "countdown",
+    title: "Countdown",
+    description:
+      "目标时刻倒计时：数字按位滚动、到点触发回调，可按单位裁剪并支持紧凑行内形态。",
+    type: "registry:ui",
+    category: "进度",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("countdown"),
+    whenToUse:
+      "发布、开售或活动开始前的固定时刻倒计时。只需要剩余阅读时间等粗略估计时用 toc-progress；展示已完成度用 progress；加载等待用 skeleton。",
+  },
+  {
+    name: "usage-meter",
+    title: "Usage Meter",
+    description:
+      "配额使用条：分段按类别堆叠、超出限额以斜纹提示，悬停或聚焦预览单类用量，达阈值切换警示状态。",
+    type: "registry:ui",
+    category: "进度",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("usage-meter"),
+    whenToUse:
+      "存储、席位或额度这类由多类消费合计、需要对照上限的用量展示。单一任务进度用 progress；无上限的分项占比用普通图表；纯数值用描述文本即可。",
+  },
+  {
+    name: "onboarding-checklist",
+    title: "Onboarding Checklist",
+    description:
+      "新手引导清单：圆环与计数随每项勾选更新，完成项划掉后折入可再次展开的已完成行，并自动推进到下一步。",
+    type: "registry:ui",
+    category: "进度",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("onboarding-checklist"),
+    whenToUse:
+      "新账号或新工作区三到八步的一次性设置，步骤之间顺序宽松。顺序严格的表单流程用 stepper；带百分比的整体任务用 progress；单条引导提示用 toast 或 alert。",
   },
 ];
 
