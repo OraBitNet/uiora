@@ -155,37 +155,26 @@ function inTriangle(px: number, py: number, ax: number, ay: number, bx: number, 
 }
 
 const faceMotion: Variants = {
-  enter: (direction: number) => ({
-    opacity: 0,
-    x: direction * 36,
-    filter: `blur(${motionTokens.blur.subtle}px)`,
-  }),
+  // The next menu slides in 36px from the side of the trigger the pointer moved to. Opacity climbs on an
+  // ease-out curve so the face is readable within a couple of frames: the slide carries the change, and the
+  // surface never flashes empty between one menu and the next.
+  enter: (direction: number) => ({ opacity: 0, x: direction * 36 }),
   center: {
     opacity: 1,
     x: 0,
-    filter: "blur(0px)",
     transition: {
       x: motionTokens.spring.morph,
       opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] },
-      filter: { duration: motionTokens.duration.fast },
     },
   },
-  // The outgoing face leaves quickly while the surface is still morphing. A short fade plus a small slide
-  // and blur reads as a crossfade; anything longer would leave the previous section visible as a ghost.
-  exit: (direction: number) => ({
-    opacity: 0,
-    x: direction * -22,
-    filter: `blur(${motionTokens.blur.subtle}px)`,
-    transition: {
-      duration: motionTokens.duration.exit,
-      ease: [...motionTokens.ease.exit],
-    },
-  }),
+  // The previous face leaves on the same frame. Two faces at readable opacity is what a crossfade looks
+  // like when both carry text, and it reads as a double image; the incoming slide alone carries the change.
+  exit: { opacity: 0, transition: { duration: 0 } },
 };
 
 const faceFade: Variants = {
   enter: { opacity: 0, x: 0 },
-  center: { opacity: 1, x: 0, transition: { duration: motionTokens.duration.instant } },
+  center: { opacity: 1, x: 0, transition: { duration: motionTokens.duration.exit } },
   exit: { opacity: 0, x: 0, transition: { duration: motionTokens.duration.exit } },
 };
 
