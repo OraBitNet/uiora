@@ -114,6 +114,7 @@ const CATEGORY_ORDER = [
   ["浮层", "Overlays"],
   ["消息", "Feedback"],
   ["进度", "Progress"],
+  ["图表", "Charts"],
   ["头像", "Identity"],
 ];
 
