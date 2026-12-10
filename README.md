@@ -1,9 +1,5 @@
 <p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner-light.svg">
-    <img alt="uiora：基于语义 token 的 React 组件库，通过 shadcn 安装" src="./.github/assets/banner-light.svg" width="100%">
-  </picture>
+  <img alt="uiora：Build interfaces that feel finished" src="./.github/assets/banner.png" width="100%">
 </p>
 
 <p align="center">
