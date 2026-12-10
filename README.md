@@ -303,5 +303,3 @@ npm run check:install
 ## 许可证
 
 [MIT](./LICENSE) © 2026 uiora contributors
-
-README 展示图取自 [uiarc](https://github.com/kuratlielia/uiarc)（MIT），用于呈现同类组件的视觉效果。
