@@ -624,9 +624,10 @@ export function MetricTicker({
     const now = performance.now();
     const dx = event.clientX - drag.lastX;
     const dt = Math.max((now - drag.lastTime) / 1000, 0.001);
+    // 速度记在“offset 每秒减少多少”这一侧，向右甩是负值，松手后继续向右。
     drag.velocity = Math.max(
       -1600,
-      Math.min(1600, 0.6 * drag.velocity + 0.4 * (dx / dt)),
+      Math.min(1600, 0.6 * drag.velocity + 0.4 * (-dx / dt)),
     );
     drag.lastX = event.clientX;
     drag.lastTime = now;
