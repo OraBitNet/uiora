@@ -1,5 +1,5 @@
 .root {
-  /* 描边负责把头像从背景里「挖」出来；放在卡片上时覆盖此变量。 */
+  /* The stroke "cuts" avatars out of the background; override this variable when placed on a card. */
   --presence-ring: var(--background);
   --dot: 10px;
   position: relative;
@@ -17,7 +17,7 @@
   --dot: 12px;
 }
 
-/* 按钮只承载几何：宽度由内联 --size 与槽位计算，头像绝对定位相互重叠。 */
+/* The button carries geometry only: width comes from inline --size plus slots, while avatars overlap via absolute positioning. */
 .trigger {
   position: relative;
   display: block;
@@ -64,7 +64,7 @@
   box-shadow: 0 0 0 2px var(--presence-ring);
 }
 
-/* 空闲不是降饱和，而是一层与描边同色的薄纱。 */
+/* Idle is not desaturation but a thin veil in the same color as the stroke. */
 .face::after {
   content: "";
   position: absolute;
@@ -147,7 +147,7 @@
   background: var(--border-strong);
 }
 
-/* 正在输入时状态点伸展成一只三点脉冲药丸。 */
+/* While typing, the status dot stretches into a three-dot pulsing pill. */
 .typingMark {
   display: grid;
   place-items: center;
@@ -201,7 +201,7 @@
   }
 }
 
-/* 姓名标签是一条脱离布局的轨道：x 在头像之间滑行，宽度随内容收放。 */
+/* The name label is an out-of-flow track: x slides between avatars and width follows the content. */
 .labelTrack {
   position: absolute;
   top: calc(var(--size) + 8px);
@@ -237,7 +237,7 @@
   translate: none;
 }
 
-/* 量宽副本里的内容必须参与布局，否则量到的是纯内边距。 */
+/* Content in the measuring copy must participate in layout, or only the padding is measured. */
 .label.measure .labelInner {
   position: static;
   padding-inline: 0;

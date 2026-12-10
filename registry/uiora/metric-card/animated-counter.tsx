@@ -11,9 +11,9 @@ export interface AnimatedCounterProps {
   prefix?: string;
   suffix?: string;
   decimals?: number;
-  /** 首次滚入视口时让每位数字从 0 滚上来。 */
+  /** Rolls each digit up from 0 the first time it enters the viewport. */
   animateOnView?: boolean;
-  /** 格式化 locale。默认固定，保证服务端与客户端渲染出同样的数字。 */
+  /** Formatting locale. Fixed by default so the server and client render the same digits. */
   locale?: string;
 }
 
@@ -24,7 +24,7 @@ const rise: Variants = { hidden: { opacity: 0, y: "0.3em", filter: `blur(${motio
 const fade: Variants = { hidden: { opacity: 0, y: 0, filter: "blur(0px)" }, shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } }, gone: { opacity: 0, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } } };
 const reveal = { ...motionTokens.spring.smooth, visualDuration: motionTokens.duration.considered };
 
-/** 把格式化后的数字拆成按位编号的数字列，999 → 1,000 时个位仍然是原来的个位。 */
+/** Splits the formatted number into position-indexed digit columns, so the ones digit stays the same ones digit going 999 → 1,000. */
 function partsFor(value: number, decimals: number, locale: string): Part[] {
   const parts = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals, numberingSystem: "latn" }).formatToParts(value);
   let place = parts.reduce((count, part) => count + (part.type === "integer" ? part.value.length : 0), 0);
@@ -37,7 +37,7 @@ function partsFor(value: number, decimals: number, locale: string): Part[] {
   });
 }
 
-/** 数字轮上的一个字形。它与轮子当前位置的偏移决定停在哪里、有多可见。 */
+/** One glyph on a digit wheel. Its offset from the wheel's current position decides where it rests and how visible it is. */
 function Glyph({ position, digit }: { position: MotionValue<number>; digit: number }) {
   const offset = useTransform(position, current => ((((digit - current) % 10) + 15) % 10) - 5);
   const y = useTransform(offset, current => `${current}em`);
@@ -49,7 +49,7 @@ function Glyph({ position, digit }: { position: MotionValue<number>; digit: numb
 
 const presence = { initial: { width: 0, opacity: 0 }, animate: { width: "auto", opacity: 1 }, exit: { width: 0, opacity: 0 } };
 
-/** 数字列。它始终朝整个数字变化的方向转动，并按里程表的方式从 9 环绕到 0。 */
+/** Digit column. It always turns toward the direction the whole number changed, wrapping 9 to 0 like an odometer. */
 function Column({ digit, direction, armed, delay, reduceMotion }: { digit: number; direction: number; armed: boolean; delay: number; reduceMotion: boolean }) {
   const position = useMotionValue(armed ? 0 : digit);
   const wheel = useRef({ digit: armed ? 0 : digit, target: armed ? 0 : digit, revealed: !armed });

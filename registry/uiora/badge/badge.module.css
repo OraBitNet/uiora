@@ -1,10 +1,10 @@
 /*
- * 一个公式为所有 tone 与 color 着色，取值都来自共享 --tone-* 家族，因此在两套主题下看起来是一套：
- *   background  tone 混入 surface（浅色 10%，深色是几乎不可见的 12%）
- *   text        tone 向 foreground 加深（浅色下在着色底上达到 AA），深色下就是明亮的柔和色本身
- *   mark        图标或圆点，更接近纯 tone
- *   ring        默认透明；`outline` 绘制一条 tone 的发丝线
- * 所有混合都在 oklab 中进行：oklch 着色在生产构建后会偏粉。
+ * One formula colors every tone and color from the shared --tone-* family, so they read as a set in both themes:
+ *   background  tone mixed into surface (10% in light, an almost invisible 12% in dark)
+ *   text        tone darkened toward foreground (AA on the tint in light; in dark it is the bright soft color itself)
+ *   mark        icon or dot, closer to pure tone
+ *   ring        transparent by default; `outline` draws a hairline in tone
+ * All mixing happens in oklab: oklch tints drift pink after a production build.
  */
 .badge {
   --badge-tone: var(--text-secondary);
@@ -47,7 +47,7 @@
   letter-spacing: -0.005em;
   line-height: 1;
   white-space: nowrap;
-  /* 裁切保证徽标围绕切换文字变形时四角干净。 */
+  /* Clipping keeps the corners clean while the badge morphs around swapping text. */
   overflow: clip;
   transition:
     border-color var(--duration-standard) var(--ease-standard),
@@ -68,7 +68,7 @@
   --badge-border: color-mix(in oklab, var(--badge-tone) 22%, var(--border));
 }
 
-/* 尺寸落在四点网格上。与前导标记相邻时收紧起始内边距，让视觉内边距与尾部一致。 */
+/* Sizes sit on the four-point grid. Tighten the start padding next to a leading mark so the visual padding matches the end. */
 .sm {
   --badge-height: 20px;
   --badge-radius: 5px;
@@ -98,7 +98,7 @@
   font-size: var(--text-sm);
 }
 
-/* 完全圆角，声明在尺寸之后，因此优先于它们的圆角值。 */
+/* Fully rounded, declared after the sizes so it wins over their radii. */
 .pill {
   --badge-radius: var(--radius-pill);
 }
@@ -111,7 +111,7 @@
   padding-inline-start: calc(var(--badge-pad) - 1px);
 }
 
-/* 一路 flex：这里的 inline 盒会落在文字基线上，把标签推离中心。 */
+/* One flex line: an inline box here would sit on the text baseline and push the label off center. */
 .body {
   display: flex;
   align-items: center;
@@ -132,7 +132,7 @@
   align-items: center;
 }
 
-/* 将行盒裁到 cap height 与基线，flex 居中才能在每个尺寸下把文字放在视觉中心。 */
+/* Clip the line box to cap height and baseline so flex centering puts the text at the optical center at every size. */
 .text {
   display: block;
   text-box: trim-both cap alphabetic;
@@ -183,7 +183,7 @@
   --badge-tone: var(--danger);
 }
 
-/* 分类颜色（方法标签、标签）覆盖 tone。 */
+/* Category colors (method tags, labels) override tone. */
 .teal {
   --badge-tone: var(--tone-teal);
 }
@@ -208,7 +208,7 @@
   --badge-tone: var(--tone-amber);
 }
 
-/* amber 是最浅的色相，浅色模式下的文字再加深一点。 */
+/* amber is the lightest hue, so its text is darkened a little further in light mode. */
 .warning,
 .amber {
   --badge-ink: 76%;

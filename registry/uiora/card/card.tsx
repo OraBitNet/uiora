@@ -11,21 +11,21 @@ import { motionTokens } from "../lib/motion-tokens";
 import styles from "./card.module.css";
 
 export interface CardProps extends HTMLAttributes<HTMLElement> {
-  /** 卡片标题，同时是快速查看的触发按钮文案。 */
+  /** Card title, which is also the trigger label for the quick view. */
   title: string;
-  /** 标题下方的一句话说明。 */
+  /** One-line description under the title. */
   description?: string;
-  /** 顶部视觉，例如图片或图形；指针悬停时轻微放大。 */
+  /** Top visual, such as an image or graphic; it scales up slightly on hover. */
   media?: ReactNode;
-  /** 页脚末尾的控件，例如按钮。 */
+  /** Control at the end of the footer, such as a button. */
   action?: ReactNode;
-  /** 页脚前导的小视觉，例如归属人的头像。 */
+  /** Small visual leading the footer, such as the owner's avatar. */
   avatar?: ReactNode;
-  /** 卡片归属，例如归属人姓名。 */
+  /** Card attribution, such as the owner's name. */
   meta?: ReactNode;
-  /** 归属行下方的短状态，例如「2 小时前更新」；变化时逐词上浮并被礼貌播报。 */
+  /** Short status below the attribution row, such as "Updated 2 hours ago"; changes rise word by word and are announced politely. */
   status?: string;
-  /** 快速查看内容。设置后整张卡片可展开成更大的视图，Escape 或关闭控件会将它收回原位。 */
+  /** Quick view content. Once set, the whole card can expand into a larger view; Escape or the close control puts it back. */
   details?: ReactNode;
   open?: boolean;
   defaultOpen?: boolean;
@@ -37,21 +37,21 @@ type Geometry = { card?: number; panel?: number; measure?: number };
 type Landing = { top: number; left: number; width: number; height: number };
 
 const { blur, duration, ease, spring, stagger } = motionTokens;
-/** 一条临界阻尼弹簧同时承担展开与收起，因此不会过冲，还能在半途反向；收起略快一点。 */
+/** One critically damped spring drives both expand and collapse, so it never overshoots and can reverse mid-flight; collapse is a touch faster. */
 const grow: Transition = spring.morph;
 const settle: Transition = { ...spring.morph, visualDuration: duration.standard };
-/** 收起弹簧完全落位后卡片再接手（0.2s 视觉上已结束，0.36s 内只剩不到一个像素），交接不露痕迹。 */
+/** The card takes over only after the collapse spring has fully settled (visually done at 0.2s, under a pixel left by 0.36s), so the handoff is invisible. */
 const RETURN_MS = duration.considered * 1000;
 const fade: Transition = { duration: duration.instant };
-/** 环境动效：悬停漂移刻意慢于界面动效。指向卡片时慢慢推进，离开时略快地退回。 */
+/** Ambient motion: the hover drift is deliberately slower than UI motion. It eases in while pointing at the card and eases back a little faster on leave. */
 const ZOOM = 1.04;
 const zoomIn: Transition = { duration: duration.considered * 2, ease: [...ease.standard] };
 const zoomOut: Transition = { duration: duration.considered, ease: [...ease.standard] };
-/** 快速查看的附加内容在面板基本长大之后才出现，不跟着拉伸。 */
+/** Extra quick view content appears only after the panel has mostly grown, so it never stretches with it. */
 const reveal: Transition = { delay: duration.instant, duration: duration.standard, ease: [...ease.enter] };
 const closeIn: Transition = { delay: duration.instant, duration: duration.fast, ease: [...ease.enter] };
 
-/** 新状态替换整行：旧文案迅速抬起离开，新文案逐词升入。 */
+/** A new status replaces the whole row: the old text lifts away quickly and the new one rises word by word. */
 const lineMotion: Variants = {
   enter: {},
   center: {},
@@ -73,7 +73,7 @@ function Status({ text, reduced }: { text: string; reduced: boolean }) {
   </span>;
 }
 
-/** 弹簧只对像素圆角做缩放校正，因此变形前先把 token 圆角换算成像素。 */
+/** The spring only scales pixel radii, so token radii are converted to pixels first. */
 function px(node: Element, value: string) {
   const amount = parseFloat(value);
   if (!Number.isFinite(amount)) return undefined;
@@ -88,7 +88,7 @@ export function Card({ title, description, media, action, avatar, meta, status, 
   const [uncontrolled, setUncontrolled] = useState(defaultOpen);
   const [hovered, setHovered] = useState(false);
   const [geometry, setGeometry] = useState<Geometry>({});
-  /** 快速查看收起时落点：卡片在屏幕上的盒子。面板先飞到那里，再把视觉交回卡片。 */
+  /** Landing point for a collapsing quick view: the card's box on screen. The panel flies there first, then hands the visual back to the card. */
   const [landing, setLanding] = useState<Landing | null>(null);
   const open = details ? openProp ?? uncontrolled : false;
   const morph = Boolean(details) && !reduced;
@@ -96,7 +96,7 @@ export function Card({ title, description, media, action, avatar, meta, status, 
   const hasDescription = Boolean(description);
   const setOpen = useCallback((next: boolean) => { if (openProp === undefined) setUncontrolled(next); onOpenChange?.(next); }, [openProp, onOpenChange]);
 
-  // 快速查看保持卡片的行宽，说明文字在移动过程中不会重新折行。
+  // Quick view keeps the card's row width so the description does not re-wrap mid-flight.
   useEffect(() => {
     const node = cardRef.current, text = descriptionRef.current;
     if (!morph || !node || typeof ResizeObserver === "undefined") return;
@@ -110,28 +110,28 @@ export function Card({ title, description, media, action, avatar, meta, status, 
     return () => observer.disconnect();
   }, [morph, hasDescription]);
 
-  // 收起时保留快速查看挂载，并把它送回卡片的盒子，视觉不会先掉到页面背后或被裁掉。
+  // On collapse, keep quick view mounted and send it back to the card's box, so the visual never drops behind the page or gets clipped first.
   const wasOpen = useRef(open);
   useLayoutEffect(() => {
     const closed = wasOpen.current && !open;
     wasOpen.current = open;
     const node = cardRef.current;
-    if (open) setLanding(null); // 收起途中重新打开时取消落位。
+    if (open) setLanding(null); // Cancel landing when reopened mid-collapse.
     else if (closed && morph && node) {
       const box = node.getBoundingClientRect();
       setLanding({ top: box.top, left: box.left, width: box.width, height: box.height });
     }
   }, [open, morph]);
-  // 面板视觉落位后由卡片接手；最后不到一个像素的位移由卡片自己继续，交接无缝隙。
+  // The card takes over once the panel has visually landed; the card carries the final sub-pixel, so the handoff is seamless.
   useEffect(() => {
     if (!returning) return;
     const timer = window.setTimeout(() => setLanding(null), RETURN_MS);
     return () => window.clearTimeout(timer);
   }, [returning]);
 
-  /** 卡片与快速查看里存在同一批部件；共享 id 让每个部件在两处之间移动。
-      关闭交叉淡入：到达的部件直接以完全不透明接管，另一侧的隐藏，这样移动的是一块实心表面，而不是两份半透明副本。
-      收起时每个部件都跟随表面自己的弹簧，照片和文案与它一起落位，不会拖到交接之后。 */
+  /** The card and the quick view share the same set of parts; the shared id moves each part between the two.
+      No cross-fade on close: an arriving part takes over fully opaque while the other side hides, so what moves is a solid surface rather than two half-transparent copies.
+      On collapse every part follows the surface's own spring, so the photo and copy land with it instead of trailing behind the handoff. */
   const shared = (id: string, side: Side, layout: true | "position" = true): MotionProps => morph ? { layoutId: id, layout, layoutCrossfade: false, layoutDependency: side === "card" ? open : returning ? "return" : "panel", transition: { layout: side === "card" || returning ? settle : grow } } : {};
 
   const footer = (side: Side) => avatar || meta || status || action ? <div className={styles.footer}>
@@ -165,7 +165,7 @@ export function Card({ title, description, media, action, avatar, meta, status, 
 
   if (!details) return card;
 
-  // 快速查看从卡片里长出来：表面、照片与文案跟随同一条弹簧，详情内容随后在下方落定。
+  // Quick view grows out of the card: surface, photo, and copy follow the same spring, then the details settle in below.
   return <Dialog.Root open={open} onOpenChange={setOpen}>
     <LayoutGroup id={group}>
       {card}

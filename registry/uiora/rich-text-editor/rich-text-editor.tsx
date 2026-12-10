@@ -103,15 +103,15 @@ const MAX_HISTORY = 300;
 const MERGE_WINDOW = 800;
 
 const BLOCK_ITEMS: { id: BlockId; label: string; hint: string; icon: typeof Pilcrow }[] = [
-  { id: "paragraph", label: "正文", hint: "P", icon: Pilcrow },
-  { id: "h1", label: "标题 1", hint: "#", icon: Heading1 },
-  { id: "h2", label: "标题 2", hint: "##", icon: Heading2 },
-  { id: "h3", label: "标题 3", hint: "###", icon: Heading3 },
-  { id: "ul", label: "无序列表", hint: "-", icon: List },
-  { id: "ol", label: "有序列表", hint: "1.", icon: ListOrdered },
-  { id: "quote", label: "引用", hint: ">", icon: Quote },
-  { id: "code", label: "代码块", hint: "```", icon: Code },
-  { id: "rule", label: "分割线", hint: "---", icon: Minus },
+  { id: "paragraph", label: "Paragraph", hint: "P", icon: Pilcrow },
+  { id: "h1", label: "Heading 1", hint: "#", icon: Heading1 },
+  { id: "h2", label: "Heading 2", hint: "##", icon: Heading2 },
+  { id: "h3", label: "Heading 3", hint: "###", icon: Heading3 },
+  { id: "ul", label: "Bulleted list", hint: "-", icon: List },
+  { id: "ol", label: "Numbered list", hint: "1.", icon: ListOrdered },
+  { id: "quote", label: "Quote", hint: ">", icon: Quote },
+  { id: "code", label: "Code block", hint: "```", icon: Code },
+  { id: "rule", label: "Divider", hint: "---", icon: Minus },
 ];
 
 const SHORTCUTS: { pattern: RegExp; id: BlockId }[] = [
@@ -391,11 +391,11 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       defaultMarkdown,
       onChange,
       onHistoryChange,
-      placeholder = "开始输入",
-      blockHint = "输入 / 唤起插入菜单",
+      placeholder = "Start typing",
+      blockHint = "Type / to open the insert menu",
       readOnly = false,
       autoFocus = false,
-      "aria-label": ariaLabel = "编辑器",
+      "aria-label": ariaLabel = "Editor",
       className,
       style,
     },
@@ -657,14 +657,14 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       if (cursor.current <= 0) return;
       cursor.current -= 1;
       restore(history.current[cursor.current] ?? "");
-      announce("已撤销");
+      announce("Undone");
     }, [restore, announce]);
 
     const redo = useCallback(() => {
       if (cursor.current >= history.current.length - 1) return;
       cursor.current += 1;
       restore(history.current[cursor.current] ?? "");
-      announce("已重做");
+      announce("Redone");
     }, [restore, announce]);
 
     const replaceContent = useCallback((html: string) => {
@@ -831,7 +831,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       applyBlock(id);
       commit();
       refreshOverlay();
-      announce(`已插入${BLOCK_ITEMS.find((item) => item.id === id)?.label ?? "区块"}`);
+      announce(`Inserted ${BLOCK_ITEMS.find((item) => item.id === id)?.label ?? "block"}`);
     }
 
     function syncSlash() {
@@ -875,7 +875,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       const existing = ancestorOf(range.commonAncestorContainer, "CODE");
       if (existing) {
         unwrap(existing);
-        announce("已取消代码");
+        announce("Code removed");
       } else if (!range.collapsed) {
         const code = document.createElement("code");
         try {
@@ -888,7 +888,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
         next.selectNodeContents(code);
         selection.removeAllRanges();
         selection.addRange(next);
-        announce("已设为代码");
+        announce("Set as code");
       }
       surface.focus({ preventScroll: true });
       commit();
@@ -921,13 +921,13 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       const anchor = ancestorOf(window.getSelection()?.anchorNode ?? null, "A");
       if (!normalized) {
         if (anchor) unwrap(anchor);
-        announce("已移除链接");
+        announce("Link removed");
       } else if (anchor) {
         anchor.setAttribute("href", normalized);
-        announce("已更新链接");
+        announce("Link updated");
       } else {
         document.execCommand("createLink", false, normalized);
-        announce("已插入链接");
+        announce("Link inserted");
       }
       setToolbar(null);
       commit();
@@ -937,7 +937,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
     function toggleMark(kind: "bold" | "italic" | "strike") {
       const command = kind === "strike" ? "strikeThrough" : kind;
       run(command);
-      announce(kind === "bold" ? "已切换粗体" : kind === "italic" ? "已切换斜体" : "已切换删除线");
+      announce(kind === "bold" ? "Bold toggled" : kind === "italic" ? "Italic toggled" : "Strikethrough toggled");
     }
 
     /* ------------------------------------------------------------------ */
@@ -1031,7 +1031,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
       document.execCommand("insertHTML", false, clean || escapeHtml(text));
       commit();
       refreshOverlay();
-      announce("已粘贴内容");
+      announce("Content pasted");
     });
 
     const onSelectionChange = useEffectEvent(() => {
@@ -1263,7 +1263,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                 ref={toolbarRef}
                 className={styles.surface}
                 role="toolbar"
-                aria-label="文本格式"
+                aria-label="Text formatting"
                 initial={false}
                 animate={{ width: faceSize.width, height: faceSize.height }}
                 transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
@@ -1272,17 +1272,17 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                 <div ref={marksFace} className={styles.face} inert={!markFace} aria-hidden={!markFace}>
                   <div className={styles.row}>
                     <div className={styles.blockTools}>
-                      <button type="button" className={styles.tool} aria-label="标题 1" aria-pressed={marks.block === "h1"} title="标题 1" onPointerDown={keepSelection} onClick={() => applyBlock("h1", { toggle: true })}><Heading1 size={16} strokeWidth={1.9} aria-hidden="true" /></button>
-                      <button type="button" className={styles.tool} aria-label="标题 2" aria-pressed={marks.block === "h2"} title="标题 2" onPointerDown={keepSelection} onClick={() => applyBlock("h2", { toggle: true })}><Heading2 size={16} strokeWidth={1.9} aria-hidden="true" /></button>
-                      <button type="button" className={styles.tool} aria-label="引用" aria-pressed={marks.block === "blockquote"} title="引用" onPointerDown={keepSelection} onClick={() => applyBlock("quote", { toggle: true })}><Quote size={16} strokeWidth={1.9} aria-hidden="true" /></button>
+                      <button type="button" className={styles.tool} aria-label="Heading 1" aria-pressed={marks.block === "h1"} title="Heading 1" onPointerDown={keepSelection} onClick={() => applyBlock("h1", { toggle: true })}><Heading1 size={16} strokeWidth={1.9} aria-hidden="true" /></button>
+                      <button type="button" className={styles.tool} aria-label="Heading 2" aria-pressed={marks.block === "h2"} title="Heading 2" onPointerDown={keepSelection} onClick={() => applyBlock("h2", { toggle: true })}><Heading2 size={16} strokeWidth={1.9} aria-hidden="true" /></button>
+                      <button type="button" className={styles.tool} aria-label="Quote" aria-pressed={marks.block === "blockquote"} title="Quote" onPointerDown={keepSelection} onClick={() => applyBlock("quote", { toggle: true })}><Quote size={16} strokeWidth={1.9} aria-hidden="true" /></button>
                     </div>
                     <span className={styles.divider} aria-hidden="true" />
-                    <button type="button" className={styles.tool} aria-label="粗体" aria-pressed={marks.bold} title="粗体 (Ctrl+B)" onPointerDown={keepSelection} onClick={() => toggleMark("bold")}><Bold size={15} strokeWidth={2} aria-hidden="true" /></button>
-                    <button type="button" className={styles.tool} aria-label="斜体" aria-pressed={marks.italic} title="斜体 (Ctrl+I)" onPointerDown={keepSelection} onClick={() => toggleMark("italic")}><Italic size={15} strokeWidth={2} aria-hidden="true" /></button>
-                    <button type="button" className={styles.tool} aria-label="删除线" aria-pressed={marks.strike} title="删除线 (Ctrl+Shift+X)" onPointerDown={keepSelection} onClick={() => toggleMark("strike")}><Strikethrough size={15} strokeWidth={2} aria-hidden="true" /></button>
-                    <button type="button" className={styles.tool} aria-label="行内代码" aria-pressed={marks.code} title="行内代码 (Ctrl+E)" onPointerDown={keepSelection} onClick={toggleCode}><Code size={15} strokeWidth={2} aria-hidden="true" /></button>
+                    <button type="button" className={styles.tool} aria-label="Bold" aria-pressed={marks.bold} title="Bold (Ctrl+B)" onPointerDown={keepSelection} onClick={() => toggleMark("bold")}><Bold size={15} strokeWidth={2} aria-hidden="true" /></button>
+                    <button type="button" className={styles.tool} aria-label="Italic" aria-pressed={marks.italic} title="Italic (Ctrl+I)" onPointerDown={keepSelection} onClick={() => toggleMark("italic")}><Italic size={15} strokeWidth={2} aria-hidden="true" /></button>
+                    <button type="button" className={styles.tool} aria-label="Strikethrough" aria-pressed={marks.strike} title="Strikethrough (Ctrl+Shift+X)" onPointerDown={keepSelection} onClick={() => toggleMark("strike")}><Strikethrough size={15} strokeWidth={2} aria-hidden="true" /></button>
+                    <button type="button" className={styles.tool} aria-label="Inline code" aria-pressed={marks.code} title="Inline code (Ctrl+E)" onPointerDown={keepSelection} onClick={toggleCode}><Code size={15} strokeWidth={2} aria-hidden="true" /></button>
                     <span className={styles.divider} aria-hidden="true" />
-                    <button type="button" className={styles.tool} aria-label="链接" aria-pressed={Boolean(marks.link)} title="链接 (Ctrl+K)" onPointerDown={keepSelection} onClick={openLink}><Link2 size={15} strokeWidth={2} aria-hidden="true" /></button>
+                    <button type="button" className={styles.tool} aria-label="Link" aria-pressed={Boolean(marks.link)} title="Link (Ctrl+K)" onPointerDown={keepSelection} onClick={openLink}><Link2 size={15} strokeWidth={2} aria-hidden="true" /></button>
                   </div>
                 </div>
                 <div ref={linkFace} className={styles.face} inert={markFace} aria-hidden={markFace}>
@@ -1291,8 +1291,8 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                       ref={linkInputRef}
                       className={styles.linkInput}
                       value={linkValue}
-                      placeholder="粘贴或输入链接"
-                      aria-label="链接地址"
+                      placeholder="Paste or enter a link"
+                      aria-label="Link URL"
                       onChange={(event) => setLinkValue(event.target.value)}
                       onKeyDown={(event) => {
                         if (event.key === "Enter") {
@@ -1306,7 +1306,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                         }
                       }}
                     />
-                    <button type="button" className={styles.apply} data-ready={linkValue.trim() ? "" : undefined} aria-label="应用链接" onPointerDown={keepSelection} onClick={() => applyLink(linkValue)}><Check size={16} strokeWidth={2} aria-hidden="true" /></button>
+                    <button type="button" className={styles.apply} data-ready={linkValue.trim() ? "" : undefined} aria-label="Apply link" onPointerDown={keepSelection} onClick={() => applyLink(linkValue)}><Check size={16} strokeWidth={2} aria-hidden="true" /></button>
                   </div>
                 </div>
               </motion.div>
@@ -1327,7 +1327,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
               transition={reduced ? { duration: motionTokens.duration.fast } : spring}
             >
               <div className={styles.slashBody}>
-                <div className={styles.slashList} role="listbox" id={listId} aria-label="插入区块">
+                <div className={styles.slashList} role="listbox" id={listId} aria-label="Insert block">
                   {filteredSlash.length ? (
                     <>
                       <motion.span
@@ -1359,7 +1359,7 @@ export const RichTextEditor = forwardRef<RichTextEditorHandle, RichTextEditorPro
                       })}
                     </>
                   ) : (
-                    <div className={styles.slashOption}>没有匹配的区块</div>
+                    <div className={styles.slashOption}>No matching blocks</div>
                   )}
                 </div>
               </div>

@@ -22,19 +22,19 @@ export type BadgeSize = "sm" | "md" | "lg";
 export type BadgeColor = "teal" | "sky" | "orchid" | "violet" | "rose" | "amber";
 
 export interface BadgeProps extends HTMLAttributes<HTMLSpanElement> {
-  /** 状态角色。每种色调都是语义 token 的柔和着色，文字使用同色。 */
+  /** Status role. Each tone is a soft tint of a semantic token, with text in the same hue. */
   tone?: BadgeTone;
-  /** 高度 20 / 24 / 28px，文字 11 / 12 / 14px。 */
+  /** Height 20 / 24 / 28px, text 11 / 12 / 14px. */
   size?: BadgeSize;
-  /** 前置图标，按尺寸缩放到 12 / 14 / 16px，并绘制为色调颜色。图标组件变化时交叉淡入。 */
+  /** Leading icon, scaled to 12 / 14 / 16px by size and painted in the tone color. Cross-fades when the icon component changes. */
   icon?: ReactNode;
-  /** 前置状态圆点，使用色调颜色。设置 icon 时忽略。 */
+  /** Leading status dot in the tone color. Ignored when icon is set. */
   dot?: boolean;
-  /** 来自共享 --tone-* 调色板的分类颜色，用于方法标签等。会覆盖 tone。 */
+  /** Category color from the shared --tone-* palette, for things like method tags. Overrides tone. */
   color?: BadgeColor;
-  /** 在色调颜色上绘制发丝边框。默认关闭。 */
+  /** Draws a hairline border in the tone color. Off by default. */
   outline?: boolean;
-  /** 完全圆角两端，替代默认的 5 / 6 / 7px 圆角。 */
+  /** Fully rounds both ends instead of the default 5 / 6 / 7px radius. */
   pill?: boolean;
 }
 
@@ -69,13 +69,13 @@ const fadeOnly: TargetAndTransition = {
   transition: { duration: motionTokens.duration.instant },
 };
 
-/** 淡出的旧副本对辅助技术隐藏，确保只朗读当前文本。 */
+/** The fading old copy is hidden from assistive tech so only the current text is read. */
 function Swap(props: HTMLMotionProps<"span">) {
   const present = useIsPresent();
   return <motion.span {...props} aria-hidden={present ? props["aria-hidden"] : true} />;
 }
 
-/** 新的图标组件交叉淡入；同一图标重新渲染时保持静止。 */
+/** The new icon component cross-fades in; re-rendering the same icon stays still. */
 function iconKey(icon: ReactNode) {
   if (!isValidElement(icon)) return "icon";
   const type = icon.type as string | { displayName?: string; name?: string };
@@ -102,7 +102,7 @@ export function Badge({
   const glyphKey = icon ? iconKey(icon) : "";
   const body = useRef<HTMLSpanElement>(null);
   const content = useRef<HTMLSpanElement>(null);
-  // 静止时宽度保持 auto。只有新的文字或图标会把宽度从旧尺寸弹到新尺寸；被动重排（字体切换、父级隐藏）直接跟随。
+  // Width stays auto at rest. Only new text or icons spring the width from the old size to the new one; passive reflows (font swap, parent hidden) follow directly.
   const width = useMotionValue<number | "auto">("auto");
   const changedAt = useRef(0);
 
@@ -134,7 +134,7 @@ export function Badge({
       ) {
         return settle();
       }
-      // 在绘制这一帧之前锁定旧宽度，再弹到新宽度。
+      // Lock the old width before this frame paints, then spring to the new one.
       if (body.current) body.current.style.width = `${from}px`;
       controls = animate(width, [from, next], {
         ...motionTokens.spring.morph,
@@ -168,7 +168,7 @@ export function Badge({
     .filter(Boolean)
     .join(" ");
 
-  // 徽标跟随内容：文字与图标原地切换，宽度同时弹到新尺寸。
+  // The badge follows its content: text and icon swap in place while the width springs to the new size.
   return (
     <span {...props} className={classes}>
       <motion.span ref={body} className={styles.body} style={{ width }}>

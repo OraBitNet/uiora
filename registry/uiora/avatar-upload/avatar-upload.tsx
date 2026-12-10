@@ -99,7 +99,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
     maxSize = 5 * 1024 * 1024,
     size = 88,
     outputSize = 512,
-    label = "头像",
+    label = "Avatar",
     hint,
     disabled = false,
     className,
@@ -181,11 +181,11 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
     setError(null);
     setMessage("");
     if (accept.length && !accept.includes(picked.type)) {
-      fail("type", `请选择 ${accept.map((type) => MIME_LABEL[type] ?? type).join("、")} 格式的图片`);
+      fail("type", `Choose an image in ${accept.map((type) => MIME_LABEL[type] ?? type).join(", ")} format`);
       return;
     }
     if (picked.size > maxSize) {
-      fail("size", `图片不能超过 ${formatSize(maxSize)}`);
+      fail("size", `Image must be under ${formatSize(maxSize)}`);
       return;
     }
     const url = URL.createObjectURL(picked);
@@ -201,11 +201,11 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
       setCrop({ zoom: 1, x: 0, y: 0 });
       setSettling(false);
       setPhase("crop");
-      setMessage("拖动调整位置，滚轮或双指缩放");
+      setMessage("Drag to reposition, scroll or pinch to zoom");
       requestAnimationFrame(() => cropperRef.current?.focus({ preventScroll: true }));
     } catch {
       URL.revokeObjectURL(url);
-      fail("decode", "这张图片无法读取，换一张试试");
+      fail("decode", "This image could not be read, try another");
     }
   }
 
@@ -351,7 +351,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
     canvas.height = outputSize;
     const context = canvas.getContext("2d");
     if (!context) {
-      fail("decode", "无法生成图片");
+      fail("decode", "Could not create the image");
       return;
     }
     const scale = base.current * crop.zoom;
@@ -360,7 +360,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
     const sy = natural.current.height / 2 - sourceSize / 2 - crop.y / scale;
     const image = imageEl.current;
     if (!image) {
-      fail("decode", "无法生成图片");
+      fail("decode", "Could not create the image");
       return;
     }
     context.drawImage(image, sx, sy, sourceSize, sourceSize, 0, 0, outputSize, outputSize);
@@ -368,7 +368,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
       canvas.toBlob(resolve, picked.type === "image/png" ? "image/png" : "image/jpeg", picked.type === "image/png" ? undefined : 0.92);
     });
     if (!result) {
-      fail("decode", "无法生成图片");
+      fail("decode", "Could not create the image");
       return;
     }
     blob.current = result;
@@ -382,7 +382,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
     setPhase("saving");
     setProgress(null);
     setError(null);
-    setMessage("正在上传照片");
+    setMessage("Uploading photo");
     const nextController = new AbortController();
     controller.current = nextController;
     try {
@@ -407,7 +407,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
       // The ring closes, then a second full ring widens and fades while the photo springs back to full size under a lifting scrim.
       setPhoto(nextPhoto);
       setProgress(100);
-      setMessage("照片已更新");
+      setMessage("Photo updated");
       setSettle(true);
       later(() => {
         setPhase("rest");
@@ -427,7 +427,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
       if (nextController.signal.aborted) return;
       setPhase("failed");
       setProgress(null);
-      fail("upload", uploadError instanceof Error ? uploadError.message : "上传失败，请重试");
+      fail("upload", uploadError instanceof Error ? uploadError.message : "Upload failed, please try again");
     } finally {
       controller.current = null;
     }
@@ -468,7 +468,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
       ownUrl.current = null;
     }
     setPhoto(undefined);
-    setMessage("照片已移除");
+    setMessage("Photo removed");
   }
 
   useImperativeHandle(ref, () => ({
@@ -476,8 +476,8 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
     selectFile: (picked: File) => { void selectFile(picked); },
   }));
 
-  const acceptance = accept.map((type) => MIME_LABEL[type] ?? type).join("、");
-  const hintText = hint ?? `${acceptance}，最大 ${formatSize(maxSize)}`;
+  const acceptance = accept.map((type) => MIME_LABEL[type] ?? type).join(", ");
+  const hintText = hint ?? `${acceptance}, up to ${formatSize(maxSize)}`;
   const cropping = phase === "crop";
   const busy = phase === "saving" || phase === "failed";
   const zoomPercent = Math.round(crop.zoom * 100);
@@ -506,7 +506,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
               animate={{ width: cropping ? CROP : size, height: cropping ? CROP : size }}
               transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}
               role={cropping ? "group" : undefined}
-              aria-label={cropping ? `裁剪头像，缩放 ${zoomPercent}%` : undefined}
+              aria-label={cropping ? `Crop avatar, ${zoomPercent}% zoom` : undefined}
               aria-describedby={cropping ? cropHintId : undefined}
               tabIndex={cropping ? 0 : -1}
               data-settling={settling || undefined}
@@ -549,7 +549,7 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
               <button
                 type="button"
                 className={styles.avatarButton}
-                aria-label={photo ? "更换头像" : "上传头像"}
+                aria-label={photo ? "Change avatar" : "Upload avatar"}
                 disabled={disabled}
                 onClick={open}
               >
@@ -575,12 +575,12 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
         <div className={styles.body}>
           <div>
             <div className={styles.title}>{label}</div>
-            <div className={styles.hint}>{cropping ? "拖动调整位置，方向键微调，滚轮缩放" : hintText}</div>
+            <div className={styles.hint}>{cropping ? "Drag to reposition, arrow keys to nudge, scroll to zoom" : hintText}</div>
           </div>
 
           {cropping ? (
             <div className={styles.cropControls}>
-              <button type="button" className={styles.zoomButton} aria-label="缩小" onClick={() => zoomAt(1 / 1.15)}><Minus size={14} strokeWidth={2} aria-hidden="true" /></button>
+              <button type="button" className={styles.zoomButton} aria-label="Zoom out" onClick={() => zoomAt(1 / 1.15)}><Minus size={14} strokeWidth={2} aria-hidden="true" /></button>
               <input
                 className={styles.slider}
                 type="range"
@@ -588,54 +588,54 @@ export const AvatarUpload = forwardRef<AvatarUploadHandle, AvatarUploadProps>(fu
                 max={MAX_ZOOM * 100}
                 step={1}
                 value={zoomPercent}
-                aria-label="缩放"
+                aria-label="Zoom"
                 aria-valuetext={`${zoomPercent}%`}
                 onChange={(event) => {
                   const next = Number(event.target.value) / 100;
                   setCrop((current) => ({ zoom: next, ...clampOffset(current.x, current.y, next) }));
                 }}
               />
-              <button type="button" className={styles.zoomButton} aria-label="放大" onClick={() => zoomAt(1.15)}><Plus size={14} strokeWidth={2} aria-hidden="true" /></button>
-              <button type="button" className={styles.primary} onClick={() => void saveCrop()}>保存照片</button>
-              <button type="button" className={styles.secondary} onClick={cancelCrop}>取消</button>
+              <button type="button" className={styles.zoomButton} aria-label="Zoom in" onClick={() => zoomAt(1.15)}><Plus size={14} strokeWidth={2} aria-hidden="true" /></button>
+              <button type="button" className={styles.primary} onClick={() => void saveCrop()}>Save photo</button>
+              <button type="button" className={styles.secondary} onClick={cancelCrop}>Cancel</button>
             </div>
           ) : busy ? (
             <div className={styles.actions}>
               {phase === "failed" ? (
                 <>
-                  <button type="button" className={styles.primary} onClick={retry}>重试</button>
-                  <button type="button" className={styles.secondary} onClick={discardFailed}>放弃</button>
+                  <button type="button" className={styles.primary} onClick={retry}>Retry</button>
+                  <button type="button" className={styles.secondary} onClick={discardFailed}>Discard</button>
                 </>
               ) : (
-                <button type="button" className={styles.secondary} disabled>上传中</button>
+                <button type="button" className={styles.secondary} disabled>Uploading</button>
               )}
             </div>
           ) : (
             <div className={styles.actions}>
               <button ref={uploadRef} type="button" className={styles.secondary} disabled={disabled} onClick={open}>
-                {photo ? "更换照片" : "上传照片"}
+                {photo ? "Change photo" : "Upload photo"}
               </button>
               {photo && onRemove ? (
-                <button type="button" className={styles.ghost} disabled={disabled} onClick={remove}>移除</button>
+                <button type="button" className={styles.ghost} disabled={disabled} onClick={remove}>Remove</button>
               ) : null}
             </div>
           )}
 
-          <div className={styles.message} role="status">{busy && progress !== null && !settle ? `正在上传 ${progress}%` : message}</div>
+          <div className={styles.message} role="status">{busy && progress !== null && !settle ? `Uploading ${progress}%` : message}</div>
 
           {error ? (
             <p className={styles.error} role="alert">
               <CircleAlert className={styles.errorIcon} size={14} strokeWidth={2} aria-hidden="true" />
               <span>
                 {error.message}
-                {error.code === "upload" ? <button type="button" className={styles.retry} onClick={retry}>重试</button> : null}
+                {error.code === "upload" ? <button type="button" className={styles.retry} onClick={retry}>Retry</button> : null}
               </span>
             </p>
           ) : null}
         </div>
       </div>
 
-      <span id={cropHintId} className={styles.srOnly}>方向键移动照片，加号与减号缩放，0 复位，Enter 保存，Escape 取消。</span>
+      <span id={cropHintId} className={styles.srOnly}>Arrow keys move the photo, plus and minus zoom, 0 resets, Enter saves, Escape cancels.</span>
       <input
         ref={inputRef}
         className={styles.input}

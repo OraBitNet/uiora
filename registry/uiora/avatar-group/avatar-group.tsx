@@ -18,16 +18,16 @@ export interface AvatarGroupMember {
 }
 
 export interface AvatarGroupProps {
-  /** 展示顺序中的人。name 同时作为 key，请保持唯一。 */
+  /** People in display order. name is also the key, so keep it unique. */
   members: AvatarGroupMember[];
-  /** 折叠进溢出计数之前展示的头像数量。 */
+  /** Number of avatars shown before folding into the overflow count. */
   max?: number;
   size?: "sm" | "md" | "lg";
-  /** 整组的可访问名称，也用于溢出计数的描述。 */
+  /** Accessible name for the group, also used to describe the overflow count. */
   label?: string;
 }
 
-/** 溢出计数按变化方向滚动：人数增加时从下方升入，减少时从上方落入。 */
+/** The overflow count rolls with the direction of change: rising from below as people join, falling from above as they leave. */
 const rise: Variants = {
   hidden: (direction: number) => ({
     opacity: 0,
@@ -53,7 +53,7 @@ const rise: Variants = {
     },
   }),
 };
-// 与 rise 使用同一组 key，保证任何分支在服务端渲染时落点一致。
+// The same key set as rise, so every branch lands identically during server rendering.
 const fade: Variants = {
   hidden: { opacity: 0, y: 0, filter: "blur(0px)" },
   shown: {
@@ -69,7 +69,7 @@ const fade: Variants = {
     transition: { duration: motionTokens.duration.instant },
   },
 };
-// 加入或离开的人会展开或收起自己的槽位，其余头像顺势滑动而不是跳变。
+// Joining or leaving people expand or collapse their own slot, and the rest slide into place instead of jumping.
 const slot = {
   initial: { width: 0, opacity: 0, scale: 0.9 },
   animate: { width: "auto", opacity: 1, scale: 1 },
@@ -80,7 +80,7 @@ export function AvatarGroup({
   members,
   max = 4,
   size = "md",
-  label = "团队成员",
+  label = "Team members",
 }: AvatarGroupProps) {
   const reduceMotion = !!useReducedMotion();
   const visible = members.slice(0, Math.max(0, max));
@@ -129,7 +129,7 @@ export function AvatarGroup({
             <span
               className={[styles.lift, styles.overflow, styles[size]].join(" ")}
               role="img"
-              aria-label={`还有 ${overflow} 位${label}`}
+              aria-label={`${overflow} more ${label}`}
             >
               <AnimatePresence
                 mode="popLayout"

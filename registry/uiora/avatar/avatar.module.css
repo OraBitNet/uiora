@@ -25,7 +25,7 @@
     filter var(--duration-standard) var(--ease-enter);
 }
 
-/* 只在挂载后照片仍在下载时设置，缓存命中的照片不会淡入。 */
+/* Set only while the photo is still downloading after mount, so cached photos never fade in. */
 .image[data-loading] {
   opacity: 0;
   filter: blur(4px);

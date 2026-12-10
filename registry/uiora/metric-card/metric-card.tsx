@@ -14,19 +14,19 @@ import { AnimatedCounter } from "./animated-counter";
 import styles from "./metric-card.module.css";
 
 export interface MetricCardProps {
-  /** 指标名称。 */
+  /** Metric label. */
   label: string;
-  /** 当前数值。 */
+  /** Current value. */
   value: number;
-  /** 数值后缀，例如 % 或 k。 */
+  /** Value suffix, such as % or k. */
   suffix?: string;
-  /** 一句话解释这个数值在说什么。 */
+  /** One-line explanation of what the value means. */
   context: string;
-  /** 带符号的变化量，例如 +12.4% 或 -0.8%。 */
+  /** Signed change, such as +12.4% or -0.8%. */
   change?: string;
 }
 
-/** 带数字的文案从它移动的方向进入：数值变大时从下方升起，变小时从上方落下。 */
+/** Text with digits enters from the direction it moved: rises from below when the value grows, falls from above when it shrinks. */
 const rise: Variants = {
   hidden: (direction: number) => ({
     opacity: 0,
@@ -70,7 +70,7 @@ const fade: Variants = {
 const amountIn = (text: string) =>
   Number(text.replace(/,/g, "").match(/-?\d+(?:\.\d+)?/)?.[0] ?? NaN);
 
-/** 新文案升起、旧文案离开；`morph` 让外层宽度弹到新文案的宽度，而不是直接跳变。 */
+/** New text rises and old text leaves; `morph` springs the outer width to the new text instead of jumping. */
 function Swap({
   text,
   morph = false,
@@ -94,7 +94,7 @@ function Swap({
     const node = sizer.current;
     if (!node || typeof ResizeObserver === "undefined") return;
     let measured: string | null = null;
-    // 用布局尺寸而不是变换后的矩形，父级缩放时文案也不会被裁切；只有文案变化才弹动，字体加载直接跳。
+    // Use layout size rather than the transformed rect, so the copy is not clipped when a parent is scaled; spring only on text changes, jump on font load.
     const observer = new ResizeObserver(([entry]) => {
       if (!entry) return;
       const next = entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth;
