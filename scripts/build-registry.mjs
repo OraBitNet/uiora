@@ -97,26 +97,43 @@ await writeFile(
 // registry.orabit.net/llms.txt；组件条目仍在 /r/*.json。
 // 只列名称与相对链接，描述留在 registry.json，控制在数百个组件也能一次读完。
 // 全文使用英文：这个文件给 AI 与浏览器直接读取，避免中文在非 UTF-8 环境下乱码。
-const CATEGORY_ORDER = [
-  ["基础", "Foundation"],
-  ["按钮", "Buttons"],
-  ["手势", "Gestures"],
-  ["选择", "Selection"],
-  ["选择器", "Pickers"],
-  ["滑块", "Sliders"],
-  ["开关", "Toggles"],
-  ["菜单", "Menus"],
-  ["文本输入", "Text input"],
-  ["编辑", "Editing"],
-  ["导航", "Navigation"],
-  ["展开", "Disclosure"],
-  ["卡片", "Cards"],
-  ["浮层", "Overlays"],
-  ["消息", "Feedback"],
-  ["进度", "Progress"],
-  ["图表", "Charts"],
-  ["头像", "Identity"],
-];
+// 中文分类 → 英文标题。registry.ts 只存中文 category，英文标题无法从数据推导，
+// 只能在这里维护；但分组的内容与顺序改为从 registry 实际存在的分类推导，新增分类
+// 会自动出现。任何分类出现在 registry 却缺少英文标签时直接报错——不再静默漏掉。
+const CATEGORY_LABELS = {
+  基础: "Foundation",
+  按钮: "Buttons",
+  手势: "Gestures",
+  选择: "Selection",
+  选择器: "Pickers",
+  滑块: "Sliders",
+  开关: "Toggles",
+  菜单: "Menus",
+  文本输入: "Text input",
+  编辑: "Editing",
+  导航: "Navigation",
+  展开: "Disclosure",
+  卡片: "Cards",
+  浮层: "Overlays",
+  消息: "Feedback",
+  进度: "Progress",
+  图表: "Charts",
+  头像: "Identity",
+};
+
+const presentCategories = [...new Set(registry.map((item) => item.category))];
+const missingLabels = presentCategories.filter(
+  (category) => !(category in CATEGORY_LABELS),
+);
+if (missingLabels.length > 0) {
+  throw new Error(
+    `llms.txt: 分类「${missingLabels.join("、")}」在 registry 中出现，但 CATEGORY_LABELS 缺少英文标题，请补充后再构建。`,
+  );
+}
+// 按 CATEGORY_LABELS 声明顺序输出，只保留 registry 中真实存在的分类。
+const orderedCategories = Object.keys(CATEGORY_LABELS).filter((category) =>
+  presentCategories.includes(category),
+);
 
 const llms = [
   "# uiora registry",
@@ -129,10 +146,9 @@ const llms = [
   "- Documentation: https://ui.orabit.net",
   "",
 ];
-for (const [category, label] of CATEGORY_ORDER) {
+for (const category of orderedCategories) {
   const items = registry.filter((item) => item.category === category);
-  if (items.length === 0) continue;
-  llms.push(`## ${label}`, "");
+  llms.push(`## ${CATEGORY_LABELS[category]}`, "");
   for (const item of items) {
     llms.push(`- [${item.title}](/r/${item.name}.json)`);
   }
