@@ -60,6 +60,7 @@ const CATEGORIES = new Set([
   "浮层",
   "消息",
   "进度",
+  "头像",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([
