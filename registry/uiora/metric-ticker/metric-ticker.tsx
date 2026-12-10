@@ -93,12 +93,14 @@ function deltaFor(metric: TickerMetric, previous: number): Delta | null {
   const direction: 1 | -1 = difference > 0 ? 1 : -1;
   const percentMetric = metric.format?.style === "percent";
   if (metric.delta === "absolute") {
-    // 百分比指标写成百分点，比一个百分数的百分数更容易读懂。
+    // 百分比指标写成百分点，沿用该指标自身的小数位，避免 0.02 被压成 0。
     return percentMetric
       ? {
           amount: Math.abs(difference * 100),
           direction,
-          format: { maximumFractionDigits: 1 },
+          format: {
+            maximumFractionDigits: metric.format?.maximumFractionDigits ?? 1,
+          },
           suffix: " pts",
         }
       : {
@@ -341,8 +343,6 @@ export function MetricTicker({
   const [activeId, setActiveId] = useState(metrics[0]?.id);
   const [openId, setOpenId] = useState<string | null>(null);
   const [pinned, setPinned] = useState(false);
-  const [hovering, setHovering] = useState(false);
-  const [focusing, setFocusing] = useState(false);
   const [deltas, setDeltas] = useState<Record<string, Delta>>({});
   const [flashing, setFlashing] = useState<Record<string, boolean>>({});
   const [pulses, setPulses] = useState<Record<string, number>>({});
@@ -365,19 +365,30 @@ export function MetricTicker({
   const timers = useRef<Record<string, number>>({});
 
   const offset = useRef(0);
-  const drift = useRef(0);
-  const flick = useRef(0);
+  const speedNow = useRef(0);
+  const seek = useRef<number | null>(null);
   const contentWidth = useRef(0);
   const dragging = useRef(false);
+  const dragStart = useRef<{
+    id: number;
+    startX: number;
+    lastX: number;
+    lastTime: number;
+    velocity: number;
+    moved: boolean;
+  } | null>(null);
   const suppressClick = useRef(false);
   const paused = useRef(false);
   const visible = useRef(true);
+  const closeTimer = useRef<number | null>(null);
   const modeRef = useRef(mode);
   const openRef = useRef(openId);
+  const pinnedRef = useRef(pinned);
   const panelLeft = useMotionValue(0);
 
   modeRef.current = mode;
   openRef.current = openId;
+  pinnedRef.current = pinned;
 
   const active = metrics.some((metric) => metric.id === activeId)
     ? activeId
@@ -435,6 +446,9 @@ export function MetricTicker({
       for (const timer of Object.values(timers.current)) {
         window.clearTimeout(timer);
       }
+      if (closeTimer.current !== null) {
+        window.clearTimeout(closeTimer.current);
+      }
     },
     [],
   );
@@ -471,15 +485,11 @@ export function MetricTicker({
   useEffect(() => {
     if (mode !== "marquee") {
       offset.current = 0;
-      flick.current = 0;
-      drift.current = 0;
+      speedNow.current = 0;
+      seek.current = null;
       if (trackRef.current) trackRef.current.style.transform = "";
     }
   }, [mode]);
-
-  useEffect(() => {
-    paused.current = hovering || focusing || openId !== null;
-  }, [hovering, focusing, openId]);
 
   useEffect(() => {
     const node = rootRef.current;
@@ -528,26 +538,41 @@ export function MetricTicker({
       ? Math.max(1, Math.ceil(dims.width / dims.natural) + 1)
       : 1;
 
-  /* 跑马灯：一个 rAF 循环写一个 transform，离屏、切页或不需要时停下。 */
+  /* 跑马灯：一个 rAF 循环写一个 transform。速度向目标缓动，键盘聚焦时滑到目标位置。 */
   useEffect(() => {
     if (mode !== "marquee") return;
     const track = trackRef.current;
     if (!track) return;
     let frame = 0;
     let last = performance.now();
+    const wrap = () => {
+      const width = contentWidth.current || 1;
+      offset.current = (((offset.current % width) + width) % width + width) % width;
+      if (offset.current > 0) offset.current -= width;
+    };
     const tick = (now: number) => {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
       const resting = paused.current || document.hidden || !visible.current;
-      drift.current +=
-        ((resting ? 0 : speed) - drift.current) * Math.min(1, dt * 3.2);
-      if (!dragging.current) {
-        flick.current *= Math.exp(-dt / 0.45);
-        if (Math.abs(flick.current) < 1) flick.current = 0;
-        const width = contentWidth.current || 1;
-        offset.current -= (drift.current + flick.current) * dt;
-        offset.current = (((offset.current % width) + width) % width + width) % width;
-        if (offset.current > 0) offset.current -= width;
+      if (seek.current !== null) {
+        const difference = seek.current - offset.current;
+        if (Math.abs(difference) < 0.5) {
+          offset.current = seek.current;
+          seek.current = null;
+          wrap();
+        } else {
+          offset.current += difference * (1 - Math.exp(-dt * 12));
+        }
+        speedNow.current = 0;
+      } else {
+        const target = resting ? 0 : speed;
+        speedNow.current +=
+          (target - speedNow.current) *
+          (1 - Math.exp(-dt * (target ? 2.2 : 6)));
+        if (!dragging.current && Math.abs(speedNow.current) > 0.01) {
+          offset.current -= speedNow.current * dt;
+        }
+        if (!dragging.current) wrap();
       }
       track.style.transform = `translate3d(${offset.current}px, 0, 0)`;
       if (openRef.current) place(false);
@@ -573,38 +598,51 @@ export function MetricTicker({
     }
   };
 
-  /* 指针：横向拖动擦洗，松手把甩动速度交还给循环并衰减成稳定漂移。 */
-  const lastPointer = useRef({ x: 0, time: 0, moved: 0 });
+  /* 指针：超过 5px 才算拖动，松手把带阻尼的甩动速度交还循环，再缓回稳定漂移。 */
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (mode !== "marquee" || event.button !== 0) return;
-    dragging.current = true;
-    flick.current = 0;
-    lastPointer.current = {
-      x: event.clientX,
-      time: performance.now(),
-      moved: 0,
+    dragStart.current = {
+      id: event.pointerId,
+      startX: event.clientX,
+      lastX: event.clientX,
+      lastTime: performance.now(),
+      velocity: 0,
+      moved: false,
     };
-    event.currentTarget.setPointerCapture(event.pointerId);
   };
   const onPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
+    const drag = dragStart.current;
+    if (!drag || drag.id !== event.pointerId) return;
+    if (!drag.moved) {
+      if (Math.abs(event.clientX - drag.startX) < 5) return;
+      drag.moved = true;
+      dragging.current = true;
+      seek.current = null;
+      speedNow.current = 0;
+      event.currentTarget.setPointerCapture(event.pointerId);
+    }
     const now = performance.now();
-    const dx = event.clientX - lastPointer.current.x;
-    const dt = Math.max(now - lastPointer.current.time, 1);
-    lastPointer.current = {
-      x: event.clientX,
-      time: now,
-      moved: lastPointer.current.moved + Math.abs(dx),
-    };
+    const dx = event.clientX - drag.lastX;
+    const dt = Math.max((now - drag.lastTime) / 1000, 0.001);
+    drag.velocity = Math.max(
+      -1600,
+      Math.min(1600, 0.6 * drag.velocity + 0.4 * (dx / dt)),
+    );
+    drag.lastX = event.clientX;
+    drag.lastTime = now;
     offset.current += dx;
     applyOffset();
-    flick.current = (dx / dt) * 1000;
   };
   const endDrag = () => {
-    if (!dragging.current) return;
+    const drag = dragStart.current;
+    dragStart.current = null;
+    if (!drag?.moved) return;
     dragging.current = false;
-    flick.current = Math.max(-2400, Math.min(flick.current, 2400));
-    suppressClick.current = lastPointer.current.moved > 4;
+    speedNow.current = Math.max(-1600, Math.min(1600, drag.velocity));
+    suppressClick.current = true;
+    window.setTimeout(() => {
+      suppressClick.current = false;
+    }, 0);
   };
 
   const bringIntoView = (id: string) => {
@@ -612,20 +650,36 @@ export function MetricTicker({
     const viewport = viewportRef.current;
     const button = buttonRefs.current[id];
     if (!viewport || !button) return;
+    const width = contentWidth.current;
+    if (!width) return;
     const view = viewport.getBoundingClientRect();
     const rect = button.getBoundingClientRect();
-    let shift = 0;
-    if (rect.left < view.left + 8) shift = view.left + 8 - rect.left;
-    else if (rect.right > view.right - 8)
-      shift = view.right - 8 - rect.right;
-    if (!shift) return;
-    const width = contentWidth.current;
-    if (width && Math.abs(shift) > width / 2) shift += shift > 0 ? -width : width;
-    offset.current += shift;
-    applyOffset();
+    // 目标项滑到视口中间，再在等价位置里取最短的一条路。
+    const shift = view.width / 2 - (rect.left - view.left + rect.width / 2);
+    const delta =
+      ((shift + width / 2) % width + width) % width - width / 2;
+    seek.current = offset.current + delta;
   };
 
+  const cancelClose = useCallback(() => {
+    if (closeTimer.current !== null) {
+      window.clearTimeout(closeTimer.current);
+      closeTimer.current = null;
+    }
+  }, []);
+
+  const scheduleClose = useCallback(() => {
+    cancelClose();
+    closeTimer.current = window.setTimeout(() => {
+      closeTimer.current = null;
+      if (dragging.current || pinnedRef.current) return;
+      if (rootRef.current?.contains(document.activeElement)) return;
+      setOpenId(null);
+    }, 160);
+  }, [cancelClose]);
+
   const closePanel = () => {
+    cancelClose();
     setPinned(false);
     setOpenId(null);
   };
@@ -711,18 +765,22 @@ export function MetricTicker({
               aria-controls={panelId}
               onFocus={() => {
                 setActiveId(metric.id);
+                cancelClose();
                 setOpenId(metric.id);
               }}
               onPointerEnter={(event) => {
-                if (event.pointerType === "mouse" && !dragging.current) {
-                  setOpenId(metric.id);
+                if (event.pointerType !== "mouse") return;
+                cancelClose();
+                if (pinnedRef.current) return;
+                setOpenId(metric.id);
+              }}
+              onPointerLeave={(event) => {
+                if (event.pointerType === "mouse" && !pinnedRef.current) {
+                  scheduleClose();
                 }
               }}
               onClick={() => {
-                if (suppressClick.current) {
-                  suppressClick.current = false;
-                  return;
-                }
+                if (suppressClick.current) return;
                 if (pinned && isOpen) closePanel();
                 else {
                   setPinned(true);
@@ -851,16 +909,17 @@ export function MetricTicker({
       role="region"
       aria-label={label}
       onKeyDown={onKeyDown}
-      onPointerEnter={() => setHovering(true)}
-      onPointerLeave={() => {
-        setHovering(false);
-        if (!pinned) setOpenId(null);
+      onPointerEnter={cancelClose}
+      onPointerLeave={scheduleClose}
+      onFocus={(event) => {
+        if ((event.target as HTMLElement).matches(":focus-visible")) {
+          paused.current = true;
+        }
       }}
-      onFocus={() => setFocusing(true)}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget as Node)) {
-          setFocusing(false);
-          if (!pinned) setOpenId(null);
+          paused.current = false;
+          scheduleClose();
         }
       }}
     >
@@ -887,6 +946,8 @@ export function MetricTicker({
             ref={panelRef}
             className={styles.panel}
             style={{ left: panelLeft }}
+            onPointerEnter={cancelClose}
+            onPointerLeave={scheduleClose}
             initial={
               reduce
                 ? { opacity: 0 }
