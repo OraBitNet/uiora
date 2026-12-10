@@ -1,5 +1,9 @@
 <p align="center">
-  <img alt="uiora：Build interfaces that feel finished" src="./.github/assets/banner.png" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/banner-dark.png">
+    <source media="(prefers-color-scheme: light)" srcset="./.github/assets/banner.png">
+    <img alt="uiora：Build interfaces that feel finished" src="./.github/assets/banner.png" width="100%">
+  </picture>
 </p>
 
 <p align="center">
