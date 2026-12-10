@@ -95,25 +95,48 @@ await writeFile(
 
 // 分发域名把 public 映射到站点根，所以 llms.txt 放在 public 根：
 // registry.orabit.net/llms.txt；组件条目仍在 /r/*.json。
-await writeFile(
-  path.join(PUBLIC, "llms.txt"),
-  [
-    "# uiora registry",
-    "",
-    "> uiora 是以 shadcn registry 分发的 React 组件库。每个组件地址返回完整的 registry item JSON，",
-    "> 可直接用 `npx shadcn@latest add <url>` 安装。",
-    "",
-    "- 索引: https://registry.orabit.net/r/registry.json",
-    "- 文档: https://ui.orabit.net",
-    "",
-    "## Components",
-    "",
-    ...registry.map(
-      (item) =>
-        `- [${item.title}](https://registry.orabit.net/r/${item.name}.json): ${item.description}`,
-    ),
-    "",
-  ].join("\n"),
-);
+// 只列名称与相对链接，描述留在 registry.json，控制在数百个组件也能一次读完。
+// 全文使用英文：这个文件给 AI 与浏览器直接读取，避免中文在非 UTF-8 环境下乱码。
+const CATEGORY_ORDER = [
+  ["基础", "Foundation"],
+  ["按钮", "Buttons"],
+  ["手势", "Gestures"],
+  ["选择", "Selection"],
+  ["选择器", "Pickers"],
+  ["滑块", "Sliders"],
+  ["开关", "Toggles"],
+  ["菜单", "Menus"],
+  ["文本输入", "Text input"],
+  ["编辑", "Editing"],
+  ["导航", "Navigation"],
+  ["展开", "Disclosure"],
+  ["卡片", "Cards"],
+  ["浮层", "Overlays"],
+  ["消息", "Feedback"],
+  ["进度", "Progress"],
+  ["头像", "Identity"],
+];
+
+const llms = [
+  "# uiora registry",
+  "",
+  "> uiora is a React component library distributed as a shadcn registry.",
+  "> Each component endpoint returns a complete registry item JSON that can be",
+  "> installed with `npx shadcn@latest add <url>`.",
+  "",
+  "- Full index (descriptions, dependencies, files): https://registry.orabit.net/r/registry.json",
+  "- Documentation: https://ui.orabit.net",
+  "",
+];
+for (const [category, label] of CATEGORY_ORDER) {
+  const items = registry.filter((item) => item.category === category);
+  if (items.length === 0) continue;
+  llms.push(`## ${label}`, "");
+  for (const item of items) {
+    llms.push(`- [${item.title}](/r/${item.name}.json)`);
+  }
+  llms.push("");
+}
+await writeFile(path.join(PUBLIC, "llms.txt"), llms.join("\n"));
 
 console.log(`Registry built: ${registry.length} items → public/r`);
