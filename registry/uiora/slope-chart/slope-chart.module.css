@@ -1,0 +1,40 @@
+/* The plot owns its width; the row above names the two columns. */
+.root { display: grid; min-width: 0; gap: var(--space-2); color: var(--foreground); }
+.headers { display: flex; justify-content: space-between; gap: var(--space-4); padding: 0 var(--space-1); color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; letter-spacing: var(--tracking-body); line-height: var(--leading-body); }
+
+.plot { position: relative; width: 100%; border-radius: var(--radius-control); outline: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent; }
+.plot:focus-visible { outline: var(--focus-outline-width) solid var(--focus-outline); outline-offset: var(--focus-outline-offset); }
+
+.svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; }
+/* The leader ties a shifted label back to its true point, so crossings stay readable. */
+.leader { fill: none; stroke: var(--border-strong); stroke-width: 1; }
+.line { fill: none; stroke: var(--line); stroke-width: 2; stroke-linecap: round; transition: stroke-width var(--duration-fast) var(--ease-standard); }
+.line[data-active="true"] { stroke-width: 2.75; }
+.dot { fill: var(--line); }
+
+/* Labels sit over the SVG in the same pixel space, which lets the rank use the shared digit wheel. */
+.labels { position: absolute; inset: 0; pointer-events: none; }
+.labelRow { display: contents; }
+.name { position: absolute; display: block; padding-right: 6px; overflow: hidden; transform: translateY(-50%); color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.startValue { position: absolute; display: block; padding-right: 4px; overflow: hidden; transform: translateY(-50%); color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: var(--leading-body); text-align: right; text-overflow: ellipsis; white-space: nowrap; }
+.endValue { position: absolute; display: block; overflow: hidden; transform: translateY(-50%); color: var(--foreground); font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: var(--leading-body); text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.rank { position: absolute; display: inline-flex; align-items: center; gap: 2px; transform: translateY(-50%); color: var(--text-secondary); font-size: var(--text-xs); font-variant-numeric: tabular-nums; line-height: var(--leading-body); white-space: nowrap; }
+.rankGlyph { font-size: var(--text-xs); }
+.rank[data-dir="up"] .rankGlyph { color: var(--success); }
+.rank[data-dir="down"] .rankGlyph { color: var(--danger); }
+.rank[data-dir="flat"] .rankGlyph { color: var(--text-muted); }
+
+.tip { display: grid; gap: 2px; color: var(--foreground); font-size: var(--text-xs); line-height: var(--leading-body); }
+.tipName { color: var(--foreground); font-size: var(--text-sm); font-weight: 500; }
+.tipRow { display: flex; justify-content: space-between; gap: var(--space-3); color: var(--text-secondary); }
+.tipRow > span:last-child { color: var(--foreground); font-variant-numeric: tabular-nums; }
+.tipChange { margin-top: 2px; font-weight: 500; font-variant-numeric: tabular-nums; }
+.tipChange[data-dir="up"] { color: var(--success); }
+.tipChange[data-dir="down"] { color: var(--danger); }
+.tipChange[data-dir="flat"] { color: var(--text-secondary); }
+
+.empty { display: grid; place-items: center; padding: var(--space-6); border: 1px dashed var(--border); border-radius: var(--radius-panel); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-align: center; }
+
+@media (prefers-reduced-motion: reduce) {
+  .line { transition: none; }
+}

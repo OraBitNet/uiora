@@ -1,0 +1,46 @@
+/* The figure switches to a side legend once its own column is wide enough, so the page keeps control of the breakpoint. */
+.root { container-type: inline-size; display: grid; min-width: 0; color: var(--foreground); }
+.grid { display: grid; min-width: 0; gap: var(--space-5); justify-items: center; }
+@container (min-width: 460px) { .grid { grid-template-columns: auto minmax(0, 1fr); align-items: center; justify-items: stretch; } }
+
+.region { display: grid; width: 100%; min-width: 0; place-items: center; }
+/* The ring is a single hit surface: the hole is ignored, a gap resolves to the nearest slice. */
+.ringBox { position: relative; display: grid; place-items: center; border-radius: var(--radius-pill); -webkit-tap-highlight-color: transparent; }
+.ringBox[role="group"] { cursor: pointer; touch-action: pan-y; }
+.ringBox:focus-visible { outline: var(--focus-outline-width) solid var(--focus-outline); outline-offset: var(--focus-outline-offset); }
+.svg { display: block; overflow: visible; }
+
+/* Each slice carries its own start and end angle; the ring is never one path. */
+.arc { fill: var(--arc); translate: var(--lift-x, 0px) var(--lift-y, 0px); transition: translate var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
+.arc[data-dim="true"] { opacity: .3; }
+
+.center { position: absolute; inset: 0; display: grid; align-content: center; justify-items: center; gap: 2px; padding: 0 12%; text-align: center; pointer-events: none; }
+.centerValue { display: inline-flex; min-width: 4ch; align-items: baseline; justify-content: center; color: var(--foreground); font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 500; font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-display); line-height: var(--leading-tight); }
+.centerText { white-space: nowrap; }
+.centerUnit { margin-left: 2px; color: var(--text-secondary); font-size: var(--text-sm); font-weight: 400; }
+.centerLabel { max-width: 100%; overflow: hidden; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }
+
+.empty { display: grid; width: 100%; place-items: center; padding: var(--space-6); border: 1px dashed var(--border); border-radius: var(--radius-panel); color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-align: center; }
+
+.legend { display: grid; min-width: 0; }
+.list { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+/* Rows are the keyboard path: arrows move focus, focus previews, a press toggles or pins. */
+.row { display: grid; grid-template-columns: auto minmax(0, 1fr); width: 100%; min-width: 0; align-items: start; gap: var(--space-3); padding: var(--space-2); border: 0; border-radius: calc(var(--radius-control) - 6px); background: transparent; color: inherit; font: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard); }
+@media (hover: hover) and (pointer: fine) { .row:hover { background: var(--surface-muted); } }
+.row:focus-visible { outline: var(--focus-outline-width) solid var(--focus-outline); outline-offset: var(--focus-outline-offset); }
+.row[data-preview="true"] { background: var(--surface-muted); }
+.row[data-hidden="true"] { opacity: .5; }
+.row[data-hidden="true"] .rowLabel { text-decoration: line-through; }
+
+.swatch { width: 10px; height: 10px; margin-top: .3em; border-radius: 3px; background: var(--swatch); }
+.rowBody { display: flex; min-width: 0; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.rowText { display: grid; min-width: 0; gap: 1px; }
+.rowLabel { overflow: hidden; color: var(--foreground); font-size: var(--text-sm); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }
+.rowMembers { overflow: hidden; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); text-overflow: ellipsis; white-space: nowrap; }
+.rowValue { display: inline-flex; flex: none; align-items: baseline; gap: var(--space-2); color: var(--foreground); font-size: var(--text-sm); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.rowShare { color: var(--text-secondary); }
+
+@media (prefers-reduced-motion: reduce) {
+  .arc, .row { transition: none; }
+  .arc { translate: none; }
+}

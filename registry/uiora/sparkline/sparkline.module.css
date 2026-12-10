@@ -1,0 +1,187 @@
+.sparkline {
+  --spark: var(--accent);
+  display: grid;
+  width: 100%;
+  gap: var(--space-2);
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+}
+
+.sparkline[data-tone="success"] {
+  --spark: var(--success);
+}
+
+.sparkline[data-tone="warning"] {
+  --spark: var(--warning);
+}
+
+.sparkline[data-tone="danger"] {
+  --spark: var(--danger);
+}
+
+.head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: 1.35rem;
+}
+
+.headLabel {
+  flex: 0 1 auto;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headValue {
+  flex: none;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+.change {
+  flex: none;
+  padding: 1px 6px;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  transition:
+    color var(--duration-base) var(--ease-standard),
+    background-color var(--duration-base) var(--ease-standard);
+}
+
+.change[data-direction="up"] {
+  background: var(--success-subtle);
+  color: var(--success);
+}
+
+.change[data-direction="down"] {
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+
+.change[data-direction="flat"] {
+  background: var(--surface-muted);
+  color: var(--text-muted);
+}
+
+.plot {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  border-radius: var(--radius-sm);
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  cursor: crosshair;
+  touch-action: pan-y;
+  border-radius: var(--radius-sm);
+  user-select: none;
+}
+
+.slider:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.fadedLine {
+  fill: none;
+  stroke: var(--spark);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.18;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--duration-base) var(--ease-standard);
+}
+
+.line {
+  fill: none;
+  stroke: var(--spark);
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  transition: stroke var(--duration-base) var(--ease-standard);
+}
+
+.area {
+  fill: color-mix(in oklab, var(--spark) 14%, transparent);
+  stroke: none;
+  transition: fill var(--duration-base) var(--ease-standard);
+}
+
+.endDot {
+  fill: var(--spark);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+  transition: fill var(--duration-base) var(--ease-standard);
+}
+
+.cursor {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.cursorDot {
+  fill: var(--spark);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  vector-effect: non-scaling-stroke;
+}
+
+.tip {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2);
+  max-width: 100%;
+  white-space: normal;
+}
+
+.tipLabel {
+  max-width: 12em;
+  overflow: hidden;
+  color: var(--text-secondary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tipValue {
+  color: var(--foreground);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .change,
+  .fadedLine,
+  .line,
+  .area,
+  .endDot {
+    transition-duration: 0.01ms;
+  }
+}

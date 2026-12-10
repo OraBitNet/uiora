@@ -1,0 +1,232 @@
+.root {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.canvas {
+  position: relative;
+  min-width: 0;
+}
+
+.main {
+  position: relative;
+  min-width: 0;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  touch-action: pan-y;
+}
+
+.gridLine {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.baseline {
+  stroke: var(--border);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.axisLabel {
+  fill: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.xLabel {
+  fill: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.band {
+  fill: color-mix(in oklab, var(--series-1) 16%, transparent);
+  stroke: none;
+}
+
+.line {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.meanLine {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.annotationLine {
+  stroke: var(--series-2);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  vector-effect: non-scaling-stroke;
+}
+
+.annotationDot {
+  fill: var(--series-2);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.annotationLabel {
+  fill: var(--series-2);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--surface);
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.plotEmpty {
+  fill: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.crosshair {
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.dot {
+  fill: var(--series-1);
+  stroke: var(--surface);
+  stroke-width: 2;
+}
+
+.slider {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--radius-sm);
+  cursor: crosshair;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.slider:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.tooltipBody {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.tooltipHead {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tooltipValue {
+  color: var(--foreground);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tooltipNote {
+  color: var(--series-2);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.overview {
+  position: relative;
+  width: 100%;
+  margin-top: var(--space-2);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.overviewSvg {
+  display: block;
+  width: 100%;
+  pointer-events: none;
+}
+
+.overviewLine {
+  fill: none;
+  stroke: var(--series-1);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.35;
+  vector-effect: non-scaling-stroke;
+}
+
+.window {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 0;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  background: var(--accent-subtle);
+  cursor: grab;
+}
+
+.window:active {
+  cursor: grabbing;
+}
+
+.window:focus-visible,
+.handle:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.handle {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 0;
+  display: grid;
+  place-items: center;
+  width: 10px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  box-shadow: 0 1px 2px color-mix(in oklab, var(--foreground) 18%, transparent);
+  cursor: ew-resize;
+}
+
+.grip {
+  width: 2px;
+  height: var(--space-3);
+  border-radius: var(--radius-pill);
+  background: var(--accent);
+}
