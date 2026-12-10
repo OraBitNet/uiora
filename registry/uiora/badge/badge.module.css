@@ -1,0 +1,221 @@
+/*
+ * 一个公式为所有 tone 与 color 着色，取值都来自共享 --tone-* 家族，因此在两套主题下看起来是一套：
+ *   background  tone 混入 surface（浅色 10%，深色是几乎不可见的 12%）
+ *   text        tone 向 foreground 加深（浅色下在着色底上达到 AA），深色下就是明亮的柔和色本身
+ *   mark        图标或圆点，更接近纯 tone
+ *   ring        默认透明；`outline` 绘制一条 tone 的发丝线
+ * 所有混合都在 oklab 中进行：oklch 着色在生产构建后会偏粉。
+ */
+.badge {
+  --badge-tone: var(--text-secondary);
+  --badge-tint: 10%;
+  --badge-ink: 84%;
+  --badge-background: color-mix(
+    in oklab,
+    var(--badge-tone) var(--badge-tint),
+    var(--surface)
+  );
+  --badge-foreground: color-mix(
+    in oklab,
+    var(--badge-tone) var(--badge-ink),
+    var(--foreground)
+  );
+  --badge-color: color-mix(in oklab, var(--badge-tone) 88%, var(--foreground));
+  --badge-border: transparent;
+  --badge-radius: 6px;
+  --badge-height: 24px;
+  --badge-pad: 10px;
+  --badge-gap: 5px;
+  --badge-icon: 14px;
+  --badge-dot: 6px;
+  box-sizing: border-box;
+  display: inline-flex;
+  min-height: var(--badge-height);
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  vertical-align: middle;
+  border: 1px solid var(--badge-border);
+  border-radius: var(--badge-radius);
+  padding: 0 var(--badge-pad);
+  color: var(--badge-foreground);
+  background: var(--badge-background);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.005em;
+  line-height: 1;
+  white-space: nowrap;
+  /* 裁切保证徽标围绕切换文字变形时四角干净。 */
+  overflow: clip;
+  transition:
+    border-color var(--duration-standard) var(--ease-standard),
+    background-color var(--duration-standard) var(--ease-standard),
+    color var(--duration-standard) var(--ease-standard);
+}
+
+:global(:root[data-theme="dark"]) .badge {
+  --badge-tint: 12%;
+  --badge-ink: 94%;
+}
+
+.outline {
+  --badge-border: color-mix(in oklab, var(--badge-tone) 14%, var(--border));
+}
+
+:global(:root[data-theme="dark"]) .outline {
+  --badge-border: color-mix(in oklab, var(--badge-tone) 22%, var(--border));
+}
+
+/* 尺寸落在四点网格上。与前导标记相邻时收紧起始内边距，让视觉内边距与尾部一致。 */
+.sm {
+  --badge-height: 20px;
+  --badge-radius: 5px;
+  --badge-pad: 8px;
+  --badge-gap: 4px;
+  --badge-icon: 12px;
+  --badge-dot: 5px;
+  font-size: 11px;
+}
+
+.md {
+  --badge-height: 24px;
+  --badge-radius: 6px;
+  --badge-pad: 10px;
+  --badge-gap: 5px;
+  --badge-icon: 14px;
+  --badge-dot: 6px;
+}
+
+.lg {
+  --badge-height: 28px;
+  --badge-radius: 7px;
+  --badge-pad: 12px;
+  --badge-gap: 6px;
+  --badge-icon: 16px;
+  --badge-dot: 7px;
+  font-size: var(--text-sm);
+}
+
+/* 完全圆角，声明在尺寸之后，因此优先于它们的圆角值。 */
+.pill {
+  --badge-radius: var(--radius-pill);
+}
+
+.withIcon {
+  padding-inline-start: calc(var(--badge-pad) - 2px);
+}
+
+.withDot {
+  padding-inline-start: calc(var(--badge-pad) - 1px);
+}
+
+/* 一路 flex：这里的 inline 盒会落在文字基线上，把标签推离中心。 */
+.body {
+  display: flex;
+  align-items: center;
+}
+
+.content {
+  position: relative;
+  display: flex;
+  width: max-content;
+  align-items: center;
+  gap: var(--badge-gap);
+}
+
+.label,
+.glyph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+/* 将行盒裁到 cap height 与基线，flex 居中才能在每个尺寸下把文字放在视觉中心。 */
+.text {
+  display: block;
+  text-box: trim-both cap alphabetic;
+}
+
+.icon {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--badge-color);
+  line-height: 0;
+}
+
+.glyph > svg {
+  display: block;
+  width: var(--badge-icon);
+  height: var(--badge-icon);
+}
+
+.dot {
+  display: block;
+  width: var(--badge-dot);
+  height: var(--badge-dot);
+  flex: none;
+  border-radius: 50%;
+  background: var(--badge-color);
+}
+
+.neutral {
+  --badge-tone: var(--text-secondary);
+}
+
+.info {
+  --badge-tone: var(--info, var(--tone-sky));
+}
+
+.success {
+  --badge-tone: var(--success);
+}
+
+.warning {
+  --badge-tone: var(--warning);
+}
+
+.danger {
+  --badge-tone: var(--danger);
+}
+
+/* 分类颜色（方法标签、标签）覆盖 tone。 */
+.teal {
+  --badge-tone: var(--tone-teal);
+}
+
+.sky {
+  --badge-tone: var(--tone-sky);
+}
+
+.orchid {
+  --badge-tone: var(--tone-orchid);
+}
+
+.violet {
+  --badge-tone: var(--tone-violet);
+}
+
+.rose {
+  --badge-tone: var(--tone-rose);
+}
+
+.amber {
+  --badge-tone: var(--tone-amber);
+}
+
+/* amber 是最浅的色相，浅色模式下的文字再加深一点。 */
+.warning,
+.amber {
+  --badge-ink: 76%;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .badge {
+    transition-duration: var(--duration-instant);
+  }
+}

@@ -36,7 +36,8 @@ export interface RegistryItem {
     | "展开"
     | "浮层"
     | "消息"
-    | "进度";
+    | "进度"
+    | "头像";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -1302,6 +1303,71 @@ export const registry: RegistryItem[] = [
     files: ui("onboarding-checklist"),
     whenToUse:
       "新账号或新工作区三到八步的一次性设置，步骤之间顺序宽松。顺序严格的表单流程用 stepper；带百分比的整体任务用 progress；单条引导提示用 toast 或 alert。",
+  },
+  {
+    name: "avatar",
+    title: "Avatar",
+    description:
+      "头像：照片下载完成前保持隐藏并在就绪后淡入，失败或未提供图片时回退为首字母，右下角可标在线或离线状态。",
+    type: "registry:ui",
+    category: "头像",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("avatar"),
+    whenToUse:
+      "展示单个人或实体的身份，重点在脸而不是名字。一次展示多人时用 avatar-group 或 presence-stack；头像上叠加载入、删除等操作时用 avatar-upload；纯文字身份直接用徽标。",
+  },
+  {
+    name: "avatar-group",
+    title: "Avatar Group",
+    description:
+      "头像组：按 68% 重叠叠放成员，超出上限折叠成 +N 计数，悬停或聚焦时头像轻轻抬升并浮出姓名。",
+    type: "registry:ui",
+    category: "头像",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/avatar"],
+    files: ui("avatar-group"),
+    whenToUse:
+      "在有限宽度里展示一组成员，例如项目协作者或参与者。只需要一个身份时用 avatar；成员会实时加入、离开或显示正在输入时用 presence-stack；需要逐个选择成员时用 multi-select。",
+  },
+  {
+    name: "badge",
+    title: "Badge",
+    description:
+      "徽标：文本宽度变化时以弹簧展开，图标与文字交叉淡入；支持中性、强调、成功、警告与危险等色调、描边、圆点与小尺寸。",
+    type: "registry:ui",
+    category: "头像",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("badge"),
+    whenToUse:
+      "在标题、列表项或头像旁补充简短状态、计数或分类。需要点击筛选时用 chip-group；完整通知用 alert 或 toast；在线状态直接放在 avatar 的状态点上，不要重复成两个信号。",
+  },
+  {
+    name: "kbd",
+    title: "Kbd",
+    description:
+      "快捷键：按平台把修饰键映射为 ⌘ 或 Ctrl，可监听全局按键让键帽随按下与松开沉降；也支持自行传入键位。",
+    type: "registry:ui",
+    category: "头像",
+    dependencies: [],
+    registryDependencies: [],
+    files: ui("kbd"),
+    whenToUse:
+      "展示一个或一组快捷键，例如命令面板入口或按钮旁的提示。需要用户录入自己的快捷键时用 shortcut-recorder；纯装饰性提示不必监听按键，保持静态即可。",
+  },
+  {
+    name: "presence-stack",
+    title: "Presence Stack",
+    description:
+      "在场堆叠：实时展示当前在这里的人，头像加入与离开时有弹性过渡，悬停滑出一条姓名标签，点击展开完整名单并标注在线、空闲与正在输入。",
+    type: "registry:ui",
+    category: "头像",
+    dependencies: ["motion", "@radix-ui/react-popover"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("presence-stack"),
+    whenToUse:
+      "协作界面里展示「谁现在在这里」，人数会增减、状态会变化。静态成员名单用 avatar-group；只需要一个身份时用 avatar；需要从中选择某人时接上 onPersonSelect，把弹层当作轻量的在场菜单。",
   },
 ];
 
