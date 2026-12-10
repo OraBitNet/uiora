@@ -52,7 +52,7 @@
   line-height: var(--leading-body);
 }
 
-/* 居中文案按均衡换行，新描述不会留下孤零零的一个词。 */
+/* Centered copy balances its line breaks, so a new description never leaves a single orphaned word. */
 .line {
   display: block;
   text-wrap: balance;
@@ -66,7 +66,7 @@
   margin-top: var(--space-5);
 }
 
-/* 状态首次出现时图标落位一次；之后的更换只在原位交叉淡入。 */
+/* The icon settles once when the state first appears; later swaps only cross-fade in place. */
 @keyframes empty-state-icon {
   from {
     opacity: 0;

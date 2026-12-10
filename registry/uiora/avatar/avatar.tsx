@@ -6,9 +6,9 @@ import { motionTokens } from "../lib/motion-tokens";
 import styles from "./avatar.module.css";
 
 export interface AvatarProps extends HTMLAttributes<HTMLSpanElement> {
-  /** 全名。用于可访问名称与前两个首字母。 */
+  /** Full name. Used for the accessible name and the first two initials. */
   name: string;
-  /** 图片地址。加载失败时回退到首字母。 */
+  /** Image URL. Falls back to initials when it fails to load. */
   src?: string;
   size?: "sm" | "md" | "lg" | "xl";
   status?: "online" | "offline";
@@ -31,7 +31,7 @@ export function Avatar({
   const reduceMotion = !!useReducedMotion();
   const image = useRef<HTMLImageElement>(null);
   const [failedSrc, setFailedSrc] = useState<string>();
-  // 已经解码完成的照片直接显示；仍在加载的照片先隐藏，再从轻微模糊中淡入。
+  // Photos that are already decoded show immediately; ones still loading stay hidden and fade in from a subtle blur.
   useLayoutEffect(() => {
     const node = image.current;
     if (node && !node.complete) node.dataset.loading = "";
@@ -45,7 +45,7 @@ export function Avatar({
         .filter(Boolean)
         .join(" ")}
       role="img"
-      aria-label={`${name}${status ? `，${status === "online" ? "在线" : "离线"}` : ""}`}
+      aria-label={`${name}${status ? `, ${status === "online" ? "online" : "offline"}` : ""}`}
     >
       {showImage ? (
         <img

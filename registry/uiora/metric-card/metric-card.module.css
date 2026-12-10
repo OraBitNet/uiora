@@ -50,7 +50,7 @@
   }
 }
 
-/* 文案切换：离场的那份被弹出文档流，外层不会同时撑开两份宽度。 */
+/* Text swap: the outgoing copy is popped out of flow so the outer box never holds two widths at once. */
 .swap,
 .swapBlock {
   position: relative;
@@ -85,7 +85,7 @@
   pointer-events: none;
 }
 
-/* 带符号的变化量既用符号也用颜色表达方向：背后一层淡色，文字本身着色。 */
+/* The signed change expresses direction with both sign and color: a tinted backdrop behind, color on the text itself. */
 .top small[data-trend] span {
   color: inherit;
 }

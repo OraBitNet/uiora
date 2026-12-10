@@ -25,16 +25,16 @@ import { motionTokens } from "../lib/motion-tokens";
 import styles from "./empty-state.module.css";
 
 export interface EmptyStateProps {
-  /** 主文案，说明当前为什么是空的。 */
+  /** Main copy explaining why this is empty right now. */
   title: string;
-  /** 补充说明，告诉用户下一步能做什么。 */
+  /** Supporting copy telling the user what they can do next. */
   description: string;
-  /** 引导动作，例如新建按钮。 */
+  /** Guiding action, such as a create button. */
   action?: ReactNode;
-  /** 自定义图标，默认是一个文件夹。 */
+  /** Custom icon; defaults to a folder. */
   icon?: ReactNode;
   className?: string;
-  /** 区域的可访问名称。 */
+  /** Accessible name for the region. */
   label?: string;
 }
 
@@ -69,7 +69,7 @@ const fadeOut: TargetAndTransition = {
   transition: { duration: motionTokens.duration.instant },
 };
 
-/** 离场的那份文案对辅助技术隐藏，只作为淡出的视觉残留。 */
+/** The outgoing copy is hidden from assistive tech and kept only as a fading visual residue. */
 function Swap(props: HTMLMotionProps<"span">) {
   const present = useIsPresent();
   return (
@@ -77,7 +77,7 @@ function Swap(props: HTMLMotionProps<"span">) {
   );
 }
 
-/** 换一个图标组件才交叉淡入；同一个图标重新渲染保持静止。 */
+/** Cross-fade only when the icon component changes; re-rendering the same icon stays still. */
 function iconKey(icon: ReactNode) {
   if (!isValidElement(icon)) return "icon";
   const type = icon.type as string | { displayName?: string; name?: string };
@@ -87,9 +87,9 @@ function iconKey(icon: ReactNode) {
 }
 
 /**
- * 跟随内容高度。`morphKey` 变化后，高度先从旧尺寸弹到新尺寸，再回到 auto，
- * 这样被动重排（容器缩放、字体替换）会立即跟随；只有移动过程中才裁切，
- * 静止时焦点环不会被切掉。
+ * Follows the content height. When `morphKey` changes, the height springs from the old size to the new one
+ * and then returns to auto, so passive reflows (container resize, font swap) are followed immediately;
+ * clipping happens only during motion, so a resting focus ring is never cut off.
  */
 function HeightFrame({
   reduce,
@@ -133,7 +133,7 @@ function HeightFrame({
       ) {
         return settle();
       }
-      // 在本帧绘制前固定旧高度，再弹到新高度。
+      // Pin the old height before this frame paints, then spring to the new one.
       if (frame.current) {
         Object.assign(frame.current.style, {
           overflow: "hidden",
@@ -182,7 +182,7 @@ export function EmptyState({
     exit: reduce ? fadeOut : textOut,
     transition: enter,
   };
-  // 动作的结果就地变形：图标交叉淡入，新文案升起、旧文案离开。
+  // The action's result morphs in place: the icon cross-fades, new copy rises, old copy leaves.
   return (
     <section
       className={[styles.root, className].filter(Boolean).join(" ")}

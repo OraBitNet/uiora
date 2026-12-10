@@ -16,37 +16,37 @@ import styles from "./presence-stack.module.css";
 export type PresenceStatus = "active" | "idle" | "typing";
 
 export interface PresencePerson {
-  /** 稳定标识，用于动画的增删匹配。 */
+  /** Stable id used to match additions and removals in animations. */
   id: string;
   name: string;
-  /** 头像图片；缺省或加载失败时回退到姓名首字母。 */
+  /** Avatar image; falls back to initials when missing or failed to load. */
   src?: string;
   status?: PresenceStatus;
-  /** 名单里的第二行说明，例如「Editing Overview」。 */
+  /** Second line in the roster, such as "Editing Overview". */
   detail?: string;
 }
 
 export interface PresenceStackProps {
-  /** 当前在这里的所有人，按展示顺序排列。 */
+  /** Everyone here right now, in display order. */
   people: PresencePerson[];
-  /** 折叠进 +N 之前展示的头像数量。 */
+  /** Number of avatars shown before folding into +N. */
   max?: number;
-  /** 头像直径：28 / 36 / 44px。 */
+  /** Avatar diameter: 28 / 36 / 44px. */
   size?: "sm" | "md" | "lg";
-  /** 整组贴左或贴右生长。 */
+  /** Whether the group grows from the left or the right. */
   align?: "start" | "end";
-  /** 当前用户的 id，在标签与名单里标记「你」。 */
+  /** Id of the current user, marked "You" in the label and roster. */
   selfId?: string;
-  /** 整组按钮的可访问名称。 */
+  /** Accessible name for the whole group button. */
   label?: string;
-  /** 名单弹层的标题。 */
+  /** Title of the roster popover. */
   heading?: string;
   open?: boolean;
   defaultOpen?: boolean;
   onOpenChange?: (open: boolean) => void;
-  /** 让名单每一行成为按钮，选择后自动关闭。 */
+  /** Make each roster row a button that closes automatically after selection. */
   onPersonSelect?: (person: PresencePerson) => void;
-  /** 在礼貌的实时区域播报加入与离开。 */
+  /** Announce joins and leaves in a polite live region. */
   announce?: boolean;
   className?: string;
   style?: CSSProperties;

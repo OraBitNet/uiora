@@ -8,19 +8,19 @@ export type KbdSize = "sm" | "md" | "lg";
 export type KbdPlatform = "auto" | "mac" | "pc";
 
 export interface KbdProps extends Omit<HTMLAttributes<HTMLElement>, "children"> {
-  /** 快捷键，写作 "mod+shift+p" 或 ["mod", "enter"]。mod 在 Apple 平台读作 ⌘，其余平台读作 Ctrl。 */
+  /** Shortcut, written as "mod+shift+p" or ["mod", "enter"]. mod reads as ⌘ on Apple platforms and as Ctrl elsewhere. */
   keys?: string | readonly string[];
-  /** keys 未设置时的单个自定义键帽，例如 <Kbd>Esc</Kbd>。纯字符串也能配合 listen 使用。 */
+  /** Single custom keycap when keys is unset, such as <Kbd>Esc</Kbd>. A plain string also works with listen. */
   children?: ReactNode;
-  /** 键帽高度 18 / 22 / 28px。正文中用 sm，菜单和列表用 md，醒目的提示用 lg。 */
+  /** Keycap height 18 / 22 / 28px. Use sm in body text, md in menus and lists, lg for prominent hints. */
   size?: KbdSize;
-  /** 绘制哪种平台的符号。auto 在注水后立即校正。 */
+  /** Which platform's symbols to draw. auto corrects itself right after hydration. */
   platform?: KbdPlatform;
-  /** 页面上任意位置按住对应键时，按下每个键帽。 */
+  /** Presses every cap while the matching keys are held anywhere on the page. */
   listen?: boolean;
-  /** 按下全部键帽，例如点击触发同一动作后保持 150ms。 */
+  /** Presses every cap, for example hold for 150ms after a click fires the same action. */
   pressed?: boolean;
-  /** listen 开启时，完整快捷键匹配即调用。浏览器默认行为会被阻止，按键重复会被忽略。 */
+  /** Called when a full shortcut matches with listen on. Browser defaults are prevented and key repeats are ignored. */
   onTrigger?: (event: KeyboardEvent) => void;
 }
 
@@ -40,7 +40,7 @@ const byCode =
   (event: KeyboardEvent) =>
     event.code === code || names.includes(event.key);
 
-/** 键名不区分大小写。字母与数字按物理键匹配，Option 与 Shift 组合也能落位。 */
+/** Key names are case-insensitive. Letters and digits match by physical key, and Option and Shift combinations land too. */
 function resolveKey(token: string, { platform }: Resolved): Key {
   const raw = token.trim();
   const id = raw.toLowerCase();
@@ -166,7 +166,7 @@ function resolveKey(token: string, { platform }: Resolved): Key {
 
 function parseKeys(keys: string | readonly string[]) {
   if (typeof keys !== "string") return [...keys];
-  // "mod++" 与 "mod+plus" 都表示加号键。
+  // "mod++" and "mod+plus" both mean the plus key.
   return keys.replace(/\+\+$/, "+plus").split("+").filter(Boolean);
 }
 
@@ -180,7 +180,7 @@ const detect = () => {
     : "pc";
 };
 
-/** 将 auto 解析为 mac 或 pc。服务端渲染 Apple 符号，客户端在注水后立即校正。 */
+/** Resolves auto to mac or pc. Renders Apple symbols on the server and corrects right after hydration on the client. */
 export function useKbdPlatform(platform: KbdPlatform = "auto"): "mac" | "pc" {
   const detected = useSyncExternalStore(noop, detect, () => "mac" as const);
   return platform === "auto" ? detected : platform;
@@ -201,8 +201,8 @@ function isEditable(target: EventTarget | null) {
 }
 
 /**
- * 单个按键或整组快捷键的键帽。键帽停在一条发丝台阶上；开启 listen 后，
- * 页面上按住对应键时键帽压到台阶上，松开后弹回，让提示回应正在使用它的人。
+ * Keycaps for a single key or a whole shortcut. The cap rests on a hairline ledge; with listen on,
+ * holding the keys anywhere on the page presses the cap onto the ledge and springs it back, so the hint answers whoever is using it.
  */
 export function Kbd({
   keys,
@@ -252,7 +252,7 @@ export function Kbd({
       const hasCommand = current.some(
         (key) => key.modifier === "meta" || key.modifier === "ctrl" || key.modifier === "alt",
       );
-      // 纯按键在输入框内保持安静；带命令修饰键的快捷键仍然响应。
+      // Plain keys stay quiet inside inputs; shortcuts with a command modifier still respond.
       if (!hasCommand && isEditable(event.target)) return;
       let changed = false;
       current.forEach((key, index) => {
@@ -261,7 +261,7 @@ export function Kbd({
           down.add(index);
           changed = true;
         }
-        // macOS 在按住 Command 时会吞掉其他键的 keyup，因此这些键帽在最后一次 keydown 后自行抬起。
+        // macOS swallows keyup for other keys while Command is held, so those caps lift themselves after the last keydown.
         if (mac && event.metaKey && !key.modifier) {
           window.clearTimeout(timers.get(index));
           timers.set(index, window.setTimeout(() => release(index), 170));

@@ -309,7 +309,7 @@
   color: var(--foreground);
 }
 
-/* 数字轮：整数位各自成列，逗号等符号只裁横向。 */
+/* Digit wheels: each integer digit gets its own column, and symbols like the comma clip horizontally only. */
 .number {
   display: inline-flex;
   align-items: flex-start;

@@ -20,6 +20,8 @@ export interface RegistryItem {
   name: string;
   title: string;
   description: string;
+  /** Chinese copy used by the docs site. */
+  descriptionZh?: string;
   type: "registry:ui" | "registry:file" | "registry:lib";
   category:
     | "基础"
@@ -46,6 +48,8 @@ export interface RegistryItem {
   files: RegistryFile[];
   /** Shown on the component page. */
   whenToUse?: string;
+  /** Chinese copy used by the docs site. */
+  whenToUseZh?: string;
 }
 
 const ui = (name: string): RegistryFile[] => [
@@ -66,6 +70,8 @@ export const registry: RegistryItem[] = [
     name: "foundation",
     title: "Foundation",
     description:
+      "All design tokens: color, type, spacing, radius, shadow, motion, and focus ring. Import once per project.",
+    descriptionZh:
       "全部设计 token：颜色、字体、间距、圆角、阴影、动效与焦点环。每个项目只导入一次。",
     type: "registry:file",
     category: "基础",
@@ -80,7 +86,8 @@ export const registry: RegistryItem[] = [
   {
     name: "cx",
     title: "cx",
-    description: "拼接条件 className 的小工具，零依赖。",
+    description: "Tiny zero-dependency utility for composing conditional classNames.",
+    descriptionZh: "拼接条件 className 的小工具，零依赖。",
     type: "registry:lib",
     category: "基础",
     files: [
@@ -95,6 +102,8 @@ export const registry: RegistryItem[] = [
     name: "motion-tokens",
     title: "Motion tokens",
     description:
+      "Shared motion presets: durations, easing, springs, stagger, and blur. The button family depends on it.",
+    descriptionZh:
       "共享动效预设：时长、缓动、弹簧、交错与模糊。按钮族组件依赖它。",
     type: "registry:lib",
     category: "基础",
@@ -110,6 +119,8 @@ export const registry: RegistryItem[] = [
     name: "button",
     title: "Button",
     description:
+      "Triggers an action, with press feedback and label width morph. Keep one primary per view.",
+    descriptionZh:
       "触发一个动作，带按压反馈与标签宽度形变。一个界面只保留一个 primary。",
     type: "registry:ui",
     category: "按钮",
@@ -117,12 +128,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("button"),
     whenToUse:
+      "Single actions such as submit, confirm, or create. primary fills with the foreground color and destructive actions use an outlined danger; use `action-button` when you only need to show an async result inside the button.",
+    whenToUseZh:
       "提交、确认、创建等单一动作。primary 使用前景色填充，破坏性动作用描边的 danger；只需要在按钮内显示异步结果时用 action-button。",
   },
   {
     name: "action-button",
     title: "Action Button",
     description:
+      "Action button with a trailing arrow that runs async work and shows pending and success inside the button.",
+    descriptionZh:
       "带尾部箭头的行动按钮，异步执行并在按钮内显示 pending 与成功。",
     type: "registry:ui",
     category: "按钮",
@@ -130,12 +145,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("action-button"),
     whenToUse:
+      "Actions such as save, publish, or submit that show their result in place. Use `button` for plain loading; use `action-swap` when the state persists long-term.",
+    whenToUseZh:
       "保存、发布、提交等需要就地显示结果的动作。只是普通 loading 用 button；状态会长期保留时用 action-swap。",
   },
   {
     name: "split-button",
     title: "Split Button",
-    description: "主操作与一个下拉菜单合并，提供少量相近动作。",
+    description:
+      "Combines a primary action with a dropdown menu of a few related actions.",
+    descriptionZh: "主操作与一个下拉菜单合并，提供少量相近动作。",
     type: "registry:ui",
     category: "按钮",
     dependencies: [
@@ -146,12 +165,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("split-button"),
     whenToUse:
+      "One default action plus two to five variants, such as merge strategy or export format. Use `button-group` or a dropdown menu when there is no default action.",
+    whenToUseZh:
       "一个默认动作加两到五个变体，例如合并方式或导出格式。没有默认动作时用 button-group 或下拉菜单。",
   },
   {
     name: "button-group",
     title: "Button Group",
     description:
+      "Related actions merged into a single surface, with shared highlight, separators, and an optional menu.",
+    descriptionZh:
       "相关动作合并在一个表面内，带共享高亮、分隔线与可选菜单。",
     type: "registry:ui",
     category: "按钮",
@@ -163,12 +186,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("button-group"),
     whenToUse:
+      "A few related actions on the same object, such as reply, reply all, and forward. Use `toggle-group` when options need to stay selected; use `split-button` when there is one primary action.",
+    whenToUseZh:
       "同一对象的少量相关动作，例如回复、全部回复与转发。选项需要保持选中时用 toggle-group；只有一个主操作时用 split-button。",
   },
   {
     name: "floating-button-group",
     title: "Floating Button Group",
     description:
+      "Lightweight floating toolbar where a shared highlight moves between buttons and settles after a press.",
+    descriptionZh:
       "轻量浮动工具条，一个共享高亮在按钮之间移动，按压后稳定落位。",
     type: "registry:ui",
     category: "按钮",
@@ -176,12 +203,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens", "@uiora/tooltip"],
     files: ui("floating-button-group"),
     whenToUse:
+      "Editor, canvas, or selection toolbars. Use `toggle-group` when options need to stay selected; use a dropdown menu when there are too many actions.",
+    whenToUseZh:
       "编辑器、画布或选区工具条。选项需要保持选中时用 toggle-group；动作过多时改用下拉菜单。",
   },
   {
     name: "expanding-button-group",
     title: "Expanding Button Group",
     description:
+      "Compact icon group that reveals labels on hover or focus and confirms inside the button after an action completes.",
+    descriptionZh:
       "紧凑图标组，悬停或聚焦时展开标签，动作完成后在按钮内确认。",
     type: "registry:ui",
     category: "按钮",
@@ -189,12 +220,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("expanding-button-group"),
     whenToUse:
+      "Message, file, or card action bars with tight space where labels still need to be visible at a glance. Use plain buttons for one or two actions; use a menu beyond about six actions.",
+    whenToUseZh:
       "空间紧张但标签需要一眼可见的消息、文件或卡片操作条。只有一两个动作时用普通按钮；超过约六个动作时用菜单。",
   },
   {
     name: "copy-button",
     title: "Copy Button",
     description:
+      "Copies text and shows Copied or a failure in place, with icon and text feedback together.",
+    descriptionZh:
       "复制文本并在原位显示 Copied 或失败，图标与文字一起给出反馈。",
     type: "registry:ui",
     category: "按钮",
@@ -209,12 +244,16 @@ export const registry: RegistryItem[] = [
       },
     ],
     whenToUse:
+      "Next to API keys, install commands, links, or code snippets. Use `split-button` when copying has several variants; use code-block for full code blocks.",
+    whenToUseZh:
       "API key、安装命令、链接或代码片段旁。复制有多个变体时用 split-button；完整代码块用 code-block。",
   },
   {
     name: "confirm-morph",
     title: "Confirm Morph",
     description:
+      "Destructive button that morphs in place into a confirmation question, a spinner, and a result with Undo.",
+    descriptionZh:
       "破坏性按钮在原位变成确认问题、spinner 与带 Undo 的结果。",
     type: "registry:ui",
     category: "按钮",
@@ -222,24 +261,32 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("confirm-morph"),
     whenToUse:
+      "Actions such as delete, revoke access, or discard draft that need in-place confirmation. Do not use it when the consequence needs multiple lines of explanation; use `hold-to-confirm` when accidental activation is nearly impossible.",
+    whenToUseZh:
       "删除、撤销访问或丢弃草稿等需要就地确认的动作。后果需要多行说明时不要用它；误触几乎不可能时用 hold-to-confirm。",
   },
   {
     name: "hold-to-confirm",
     title: "Hold to Confirm",
-    description: "按住才提交，填充跟随按住进度，提前松开则回退。",
+    description:
+      "Submits only while held, with the fill tracking press progress and reverting on early release.",
+    descriptionZh: "按住才提交，填充跟随按住进度，提前松开则回退。",
     type: "registry:ui",
     category: "手势",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("hold-to-confirm"),
     whenToUse:
+      "Destructive actions such as delete or revoke whose consequences are already visible on screen. Do not use it when instructions must be read first; use `button` for safe, reversible actions.",
+    whenToUseZh:
       "删除、撤销等破坏性动作，且后果已经在屏幕上可见。需要先阅读说明时不要用它；安全且可撤销的动作用 button。",
   },
   {
     name: "action-swap",
     title: "Action Swap",
     description:
+      "Capsule button that cycles through states and shows pending and failure during async work.",
+    descriptionZh:
       "在多个状态间循环的胶囊按钮，异步工作时显示 pending 与失败。",
     type: "registry:ui",
     category: "按钮",
@@ -247,72 +294,91 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("action-swap"),
     whenToUse:
+      "States that switch long-term, such as follow and followed, or send and sent. Use `action-button` for a one-time save result; use `button` when the label does not change.",
+    whenToUseZh:
       "关注与已关注、发送与已发送等会长期切换的状态。单次保存结果用 action-button；标签不变时用 button。",
   },
   {
     name: "icon-morph",
     title: "Icon Morph",
-    description: "八个双状态图标，用形变代替直接切换。",
+    description: "Eight two-state icons that morph instead of switching instantly.",
+    descriptionZh: "八个双状态图标，用形变代替直接切换。",
     type: "registry:ui",
     category: "按钮",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("icon-morph"),
     whenToUse:
+      "Icon toggles such as menu and close, play and pause, copy and check. Use `copy-button` for a full copy control; use `theme-switch` for a labeled theme toggle.",
+    whenToUseZh:
       "菜单与关闭、播放与暂停、复制与勾选等图标切换。完整复制控件用 copy-button；带文字的主题切换用 theme-switch。",
   },
   {
     name: "swipe-actions",
     title: "Swipe Actions",
-    description: "列表行横向滑动露出操作，同时提供同名的更多操作菜单。",
+    description: "List rows reveal actions on horizontal swipe and also offer a menu of the same actions.",
+    descriptionZh: "列表行横向滑动露出操作，同时提供同名的更多操作菜单。",
     type: "registry:ui",
     category: "手势",
     dependencies: ["@radix-ui/react-dropdown-menu", "lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("swipe-actions"),
     whenToUse:
+      "Touch-first three-part lists such as inbox, notifications, or tasks, with one or two quick actions per row. Use inline menus for desktop tables; use `hold-to-confirm` for a single destructive action outside a list.",
+    whenToUseZh:
       "触屏优先的三件式列表：收件箱、通知、任务，每行一到两个快速操作。桌面表格用行内菜单；单条破坏性操作且不在列表里时用 hold-to-confirm。",
   },
   {
     name: "reactions",
     title: "Reactions",
-    description: "带计数的回应条，点按即切换，加号打开回应面板。",
+    description: "Reaction bar with counts that toggles on tap, with a plus button opening the reaction panel.",
+    descriptionZh: "带计数的回应条，点按即切换，加号打开回应面板。",
     type: "registry:ui",
     category: "手势",
     dependencies: ["@radix-ui/react-popover", "lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("reactions"),
     whenToUse:
+      "Lightweight sentiment on comments, posts, or release notes that needs counts and stacked people. Use `action-swap` to express a single long-term state; plain text is enough when only showing counts.",
+    whenToUseZh:
       "评论、动态或发布说明上的轻量表态，需要计数与多人叠加。只想表达单一长期状态时用 action-swap；只展示计数时用纯文本即可。",
   },
   {
     name: "dropdown-menu",
     title: "Dropdown Menu",
-    description: "锚定在触发器上的动作列表，一个高亮在选项之间滑动。",
+    description: "Action list anchored to a trigger, with a highlight sliding between options.",
+    descriptionZh: "锚定在触发器上的动作列表，一个高亮在选项之间滑动。",
     type: "registry:ui",
     category: "菜单",
     dependencies: ["@radix-ui/react-dropdown-menu", "lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("dropdown-menu"),
     whenToUse:
+      "A set of commands on a row or card whose trigger should stay visible, such as rename, copy, and delete. Use `split-button` when one action is the default; use `context-menu` for right-click actions on a content object; use `user-menu` for the account entry.",
+    whenToUseZh:
       "行或卡片上的一组命令，触发器应当常驻可见，例如重命名、复制与删除。某个动作是默认操作时用 split-button；对内容对象做右键操作时用 context-menu；账户入口用 user-menu。",
   },
   {
     name: "context-menu",
     title: "Context Menu",
-    description: "贴近内容对象的右键菜单，同时支持键盘打开。",
+    description: "Right-click menu close to the content object that also opens from the keyboard.",
+    descriptionZh: "贴近内容对象的右键菜单，同时支持键盘打开。",
     type: "registry:ui",
     category: "菜单",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("context-menu"),
     whenToUse:
+      "Secondary actions on files, cards, or rows where no menu button appears on screen, and where a Shift+F10 keyboard entry is needed. Use `dropdown-menu` when the actions deserve a persistent trigger; use `swipe-actions` for touch lists; do not use it when the target needs its own click behavior.",
+    whenToUseZh:
       "文件、卡片或行上的次要操作，屏幕上不出现菜单按钮时更安静，并且需要 Shift+F10 键盘入口。动作值得常驻触发器时用 dropdown-menu；触屏列表用 swipe-actions；目标自己需要点击行为时不要用它。",
   },
   {
     name: "user-menu",
     title: "User Menu",
     description:
+      "Account menu behind the avatar: identity, account entries, theme, and sign out, becoming a bottom sheet on narrow screens.",
+    descriptionZh:
       "头像后的账户菜单：身份、账户入口、主题与退出登录，窄屏变成底部抽屉。",
     type: "registry:ui",
     category: "菜单",
@@ -320,12 +386,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("user-menu"),
     whenToUse:
+      "The single account entry in the app header, gathering identity, account links, theme, and sign out, automatically becoming a bottom sheet on narrow screens. Use `dropdown-menu` for generic command lists; use a standalone theme toggle when only light and dark switching is needed.",
+    whenToUseZh:
       "应用顶栏唯一的账户入口，集中身份、账户链接、主题与退出登录，窄屏自动变成底部抽屉。通用命令列表用 dropdown-menu；只需要深浅色切换时用独立的主题切换控件。",
   },
   {
     name: "input",
     title: "Input",
     description:
+      "Single-line text input with label, description, and error messaging, where numbers in helper text scroll to update.",
+    descriptionZh:
       "单行文本输入，标签、描述与错误提示齐全，辅助文案中的数字会滚动更新。",
     type: "registry:ui",
     category: "文本输入",
@@ -333,12 +403,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("input"),
     whenToUse:
+      "Single-line values such as name, email, or title in forms that need errors and hints nearby. Use `textarea` for multiline content; use `inline-edit` for fields that are read often and renamed in place.",
+    whenToUseZh:
       "表单里的姓名、邮箱、标题等单行取值，需要错误与说明就近呈现。多行内容用 textarea；读多写少、就地重命名的字段用 inline-edit。",
   },
   {
     name: "textarea",
     title: "Textarea",
     description:
+      "Multiline text input for notes, bios, and longer content, with optional live character count.",
+    descriptionZh:
       "多行文本输入，用于备注、简介与较长内容，可带实时字数统计。",
     type: "registry:ui",
     category: "文本输入",
@@ -346,12 +420,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("textarea"),
     whenToUse:
+      "Free-form multiline text such as bios, notes, or feedback, especially suited to a live character count. Use `input` for single-line values; use the multiline mode of `inline-edit` for paragraphs edited in place on the page.",
+    whenToUseZh:
       "简介、备注、反馈等自由多行文本，尤其适合实时字数统计。单行取值用 input；页面上就地编辑的段落用 inline-edit 的多行模式。",
   },
   {
     name: "password-field",
     title: "Password Field",
     description:
+      "Password input with a show and hide toggle, where the eye icon expresses the current state through a slash.",
+    descriptionZh:
       "带显示与隐藏切换的密码输入，眼睛图标通过划线表达当前状态。",
     type: "registry:ui",
     category: "文本输入",
@@ -359,12 +437,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("password-field"),
     whenToUse:
+      "Sensitive input that needs temporary reveal, such as sign in or confirm password. Use `password-strength` when creating or changing a password with strength feedback; use `input` for non-sensitive values.",
+    whenToUseZh:
       "登录、确认密码等需要临时查看的敏感输入。创建或修改密码、需要强度反馈时用 password-strength；非敏感值用 input。",
   },
   {
     name: "password-strength",
     title: "Password Strength",
     description:
+      "New-password input with a four-segment strength meter, a rules checklist, and strength copy that changes as you type.",
+    descriptionZh:
       "新建密码输入，含四段强度计、规则清单与随输入变化的强度文案。",
     type: "registry:ui",
     category: "文本输入",
@@ -372,12 +454,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("password-strength"),
     whenToUse:
+      "Sign up and password changes where rules light up one by one as you type. Use `password-field` for sign in; use `progress` for progress display unrelated to passwords.",
+    whenToUseZh:
       "注册与修改密码，规则需要随输入逐条点亮。登录用 password-field；与密码无关的进度展示用 progress。",
   },
   {
     name: "search-field",
     title: "Search Field",
     description:
+      "Controlled search input where the clear button scales in within a fixed slot so the field width does not jump.",
+    descriptionZh:
       "受控搜索输入，清空按钮在固定槽位内缩放出现，字段宽度不跳动。",
     type: "registry:ui",
     category: "文本输入",
@@ -385,12 +471,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("search-field"),
     whenToUse:
+      "Filtering the visible list, table, or board in place. Use `expanding-search` for tight page-header search; use a dropdown or combobox when search determines a form value.",
+    whenToUseZh:
       "就地过滤可见的列表、表格或看板。空间紧张的页头搜索用 expanding-search；搜索用于确定表单取值时用下拉或组合框。",
   },
   {
     name: "expanding-search",
     title: "Expanding Search",
     description:
+      "Icon expands into a search box that shows grouped results, suggestions, and a sliding highlight below while typing.",
+    descriptionZh:
       "图标展开成搜索框，输入时在下方展示分组结果、建议与滑动高亮。",
     type: "registry:ui",
     category: "文本输入",
@@ -398,12 +488,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("expanding-search"),
     whenToUse:
+      "Page headers or toolbars with tight space that still need result previews and quick jumps. Use `search-field` to filter the current list in place; use a command palette for cross-app command search.",
+    whenToUseZh:
       "页头或工具栏空间紧张，但需要结果预览与快速跳转。就地过滤当前列表用 search-field；跨应用命令搜索用命令面板。",
   },
   {
     name: "inline-edit",
     title: "Inline Edit",
     description:
+      "Text turns into an input in place, saves optimistically, and rolls back with a retry on failure.",
+    descriptionZh:
       "文本原位变成输入框，乐观保存，失败时回滚并提供重试。",
     type: "registry:ui",
     category: "文本输入",
@@ -411,12 +505,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("inline-edit"),
     whenToUse:
+      "A single title or description that is read often and edited rarely, such as a project name. Use a regular form with input / textarea when multiple fields must submit together; use input when the field should always look editable.",
+    whenToUseZh:
       "读多写少的单个标题或描述，例如项目名称。多个字段需要一起提交时用普通表单与 input / textarea；字段应始终看起来可编辑时也用 input。",
   },
   {
     name: "number-field",
     title: "Number Field",
     description:
+      "Numeric input with bounds, step buttons, rolling digits, and a scrub-to-adjust label.",
+    descriptionZh:
       "有上下界的数字输入，带步进按钮、滚动数字与拖动标签微调。",
     type: "registry:ui",
     category: "文本输入",
@@ -424,12 +522,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("number-field"),
     whenToUse:
+      "Numbers with bounds that need precise values, such as seats or quantity. Use a slider when only an approximate position matters; use `input` for digit strings such as phone numbers or postal codes.",
+    whenToUseZh:
       "座位数、数量等有上下界、需要精确取值的数字。只要大致位置时用滑块；电话、邮编这类数字串用 input。",
   },
   {
     name: "money-input",
     title: "Money Input",
     description:
+      "Money input with live thousands separators, stable width, and rolling digits that outputs minor currency units.",
+    descriptionZh:
       "金额输入：实时千分位、稳定宽度、滚动数字，输出最小货币单位。",
     type: "registry:ui",
     category: "文本输入",
@@ -437,48 +539,62 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("money-input"),
     whenToUse:
+      "Amounts typed by users for payment, transfer, or budget, especially when switching currency or adding quick amounts. Use `number-field` for non-currency numbers; use a slider to pick a price from a range.",
+    whenToUseZh:
       "支付、转账、预算等由用户手输的金额，尤其需要切换币种或快捷加数。非货币数字用 number-field；从区间挑选价格用滑块。",
   },
   {
     name: "phone-input",
     title: "Phone Input",
-    description: "电话输入：国家选择器、随输入格式化，输出 E.164。",
+    description:
+      "Phone input with a country selector that formats as you type and outputs E.164.",
+    descriptionZh: "电话输入：国家选择器、随输入格式化，输出 E.164。",
     type: "registry:ui",
     category: "文本输入",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("phone-input"),
     whenToUse:
+      "Forms in sign up, checkout, or two-factor setup that need international numbers stored as E.164. Use the tel type of `input` when only free text is stored and numbers are never dialed; use a separate control for verification codes.",
+    whenToUseZh:
       "注册、结算、双因素设置中需要国际号码并落库为 E.164 的表单。只存自由文本、从不拨号时用 input 的 tel 类型；验证码用独立控件。",
   },
   {
     name: "scrub-input",
     title: "Scrub Input",
-    description: "设计工具式数字输入：拖动标签微调，可输入算式与单位。",
+    description: "Design-tool-style numeric input that adjusts by dragging the label and accepts expressions and units.",
+    descriptionZh: "设计工具式数字输入：拖动标签微调，可输入算式与单位。",
     type: "registry:ui",
     category: "文本输入",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("scrub-input"),
     whenToUse:
+      "Values in property panels such as position, size, rotation, or opacity that need both scrub adjustment and precise entry. Use `number-field` for plain form numbers with plus and minus buttons; use a slider when the range is the focus.",
+    whenToUseZh:
       "属性面板里的位置、尺寸、旋转、透明度等既要拖动微调又要精确输入的值。普通表单的加减按钮数字用 number-field；关注范围用滑块。",
   },
   {
     name: "tag-input",
     title: "Tag Input",
-    description: "把短文本变成可删除的标签，支持键盘挑选与去重提示。",
+    description: "Turns short text into removable tags, with keyboard selection and duplicate warnings.",
+    descriptionZh: "把短文本变成可删除的标签，支持键盘挑选与去重提示。",
     type: "registry:ui",
     category: "文本输入",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("tag-input"),
     whenToUse:
+      "User-added short value lists such as tags, keywords, or emails. Use multi-select or `chip-group` when values come from fixed options; use `input` when there is only one value.",
+    whenToUseZh:
       "标签、关键词、邮箱等由用户自由添加的短值列表。取值来自固定选项时用多选或 chip-group；只有一个值时用 input。",
   },
   {
     name: "mention-input",
     title: "Mention Input",
     description:
+      "Multiline input that supports @ people and # channels, with mentions kept as whole tokens that can be serialized.",
+    descriptionZh:
       "支持 @ 人与 # 频道的多行输入，提及作为整体 token 并可序列化。",
     type: "registry:ui",
     category: "文本输入",
@@ -486,12 +602,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("mention-input"),
     whenToUse:
+      "Inputs for comments, replies, or task descriptions that need @ people and # channels while preserving reference ids. Use `textarea` for plain notes; use `tag-input` for a standalone list of tags.",
+    whenToUseZh:
       "评论、回复、任务描述里需要 @ 人、# 频道并保留引用 id 的输入。纯文本备注用 textarea；独立的一串标签用 tag-input。",
   },
   {
     name: "shortcut-recorder",
     title: "Shortcut Recorder",
     description:
+      "Records key combos as keycaps, with conflict hints, key display, and a searchable cheat sheet.",
+    descriptionZh:
       "把按键组合录制为键帽，带冲突提示、按键展示与可搜索速查表。",
     type: "registry:ui",
     category: "文本输入",
@@ -499,12 +619,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("shortcut-recorder"),
     whenToUse:
+      "Remapping shortcuts in settings, or using ShortcutList for a cheat sheet and ShortcutKbd to show keys in menus and hints. Use ShortcutKbd directly when only showing fixed combos; do not use it for touch-only products.",
+    whenToUseZh:
       "设置页重映射快捷键，或用 ShortcutList 做速查表、ShortcutKbd 在菜单与提示里展示按键。只展示固定组合时直接用 ShortcutKbd；纯触屏产品不要用它。",
   },
   {
     name: "select",
     title: "Select",
     description:
+      "Compact dropdown select where the current value scrolls with the list direction and the menu matches the trigger width.",
+    descriptionZh:
       "紧凑的下拉选择：当前值随列表方向滚动，菜单贴合触发器宽度。",
     type: "registry:ui",
     category: "选择",
@@ -512,12 +636,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("select"),
     whenToUse:
+      "Single selection from short fixed lists such as region, sort, or status, submitted natively with the form. Use `combobox` for long lists or type-to-filter; use `multi-select` when multiple values are allowed.",
+    whenToUseZh:
       "地区、排序、状态等固定短列表的单选，且需要随表单原生提交。列表很长或需要输入筛选时用 combobox；可以多选时用 multi-select。",
   },
   {
     name: "combobox",
     title: "Combobox",
     description:
+      "Single-select field that can search and select directly in the input, with result height changing smoothly.",
+    descriptionZh:
       "可以在输入框里直接搜索并选择的单选字段，结果高度随之平滑变化。",
     type: "registry:ui",
     category: "选择",
@@ -525,12 +653,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("combobox"),
     whenToUse:
+      "Single selection from long lists such as time zones, cities, or members where users prefer typing a keyword. Use `select` for a dozen fixed options without typing; use `input` for free text.",
+    whenToUseZh:
       "时区、城市、成员等长列表的单选，用户更愿意输入关键字。只有十来个固定选项且无需输入时用 select；自由文本用 input。",
   },
   {
     name: "multi-select",
     title: "Multi Select",
     description:
+      "Multi-select from a fixed list with selected items shown as chips and overflow folded into a +N count.",
+    descriptionZh:
       "从固定列表里多选，选中项以 chip 呈现，超出部分收进 +N 计数。",
     type: "registry:ui",
     category: "选择",
@@ -538,12 +670,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("multi-select"),
     whenToUse:
+      "Compact fields that select multiple values from fixed options, such as tags, assignees, or visibility. Use `chip-group` when there are few options that should stay visible; use `tag-input` when users type values freely.",
+    whenToUseZh:
       "标签、负责人、可见范围等从固定选项中多选的紧凑字段。选项很少且应常驻可见时用 chip-group；值由用户自由输入时用 tag-input。",
   },
   {
     name: "morph-select",
     title: "Morph Select",
     description:
+      "Select whose trigger expands into an options panel, with a gliding highlight, groups, type-ahead, and optional search.",
+    descriptionZh:
       "触发器展开成选项面板的选择器，带滑行高亮、分组、type-ahead 与可选搜索。",
     type: "registry:ui",
     category: "选择",
@@ -551,12 +687,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("morph-select"),
     whenToUse:
+      "Grouped selection with dozens to hundreds of options in property panels or settings, where the expand motion itself should make spatial relationships clear. Use `select` for few options; use `combobox` when typing is the main way to find results.",
+    whenToUseZh:
       "属性面板、设置项里几十到几百个选项的分组选择，希望展开动作本身有明确的空间关系。选项少用 select；主要靠打字检索时用 combobox。",
   },
   {
     name: "chip-group",
     title: "Chip Group",
     description:
+      "Filter chips that toggle anytime, with a check morph when selected and long lists folded into +N more.",
+    descriptionZh:
       "可随时开关的筛选 chip：选中时勾选形变，长列表折叠为 +N more。",
     type: "registry:ui",
     category: "选择",
@@ -564,108 +704,136 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("chip-group"),
     whenToUse:
+      "Faceted filters that stay visible, such as topics, status, or tags. Use `multi-select` when space is tight and options belong in a popover; use `checkbox` for multiple checks submitted in a form.",
+    whenToUseZh:
       "主题、状态、标签等常驻可见的多面筛选。空间紧张、选项需要收进弹层时用 multi-select；表单里需要提交的多个勾选用 checkbox。",
   },
   {
     name: "switch",
     title: "Switch",
-    description: "立即生效的开关，滑块按下时拉伸，松手后弹簧落位。",
+    description: "Setting that takes effect immediately, with the thumb stretching while pressed and springing into place on release.",
+    descriptionZh: "立即生效的开关，滑块按下时拉伸，松手后弹簧落位。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["@radix-ui/react-switch", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("switch"),
     whenToUse:
+      "On and off settings that take effect immediately, such as notifications or public visibility. Use `checkbox` for multi-select applied on submit; use `radio-group` for a few mutually exclusive options.",
+    whenToUseZh:
       "设置项里立即生效的开与关，例如通知与公开范围。表单中随提交一起生效的多选用 checkbox；少量互斥选项用 radio-group。",
   },
   {
     name: "checkbox",
     title: "Checkbox",
-    description: "二元选择，勾选标记在半选时形变为横线。",
+    description: "Binary choice whose check mark morphs into a dash when indeterminate.",
+    descriptionZh: "二元选择，勾选标记在半选时形变为横线。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["@radix-ui/react-checkbox", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("checkbox"),
     whenToUse:
+      "Form items that can be checked independently, or indeterminate states such as select all. Use `switch` for settings that apply immediately; use `radio-group` for a few mutually exclusive options.",
+    whenToUseZh:
       "表单里可独立勾选的多项，或「全选」这类半选状态。立即生效的设置用 switch；少量互斥选项用 radio-group。",
   },
   {
     name: "radio-group",
     title: "Radio Group",
-    description: "一组始终可见的单选，高亮条在选项之间滑行。",
+    description: "A set of always visible radio options with a highlight bar gliding between them.",
+    descriptionZh: "一组始终可见的单选，高亮条在选项之间滑行。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("radio-group"),
     whenToUse:
+      "Two to five visible, mutually exclusive options that need explanation. Use `select` and `combobox` when there are many options or filtering by typing is needed; use `radio-cards` when prices or icons are needed.",
+    whenToUseZh:
       "2 到 5 个互斥且需要说明的可见选项。选项很多或需要输入筛选时用 select 与 combobox；需要价格或图标时用 radio-cards。",
   },
   {
     name: "radio-cards",
     title: "Radio Cards",
-    description: "可选择的选项卡片，选中环在卡片之间滑行，带价格与说明槽位。",
+    description: "Selectable option cards with a selection ring gliding between cards and slots for price and description.",
+    descriptionZh: "可选择的选项卡片，选中环在卡片之间滑行，带价格与说明槽位。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("radio-cards"),
     whenToUse:
+      "Single selection that needs price, icon, or multiline description, such as plans or delivery methods. Use `radio-group` when there is only one line of text; use `chip-group` when multiple selection is allowed.",
+    whenToUseZh:
       "套餐、配送方式等需要价格、图标或多行说明的单选。只有一行文字时用 radio-group；可多选时用 chip-group。",
   },
   {
     name: "segmented-control",
     title: "Segmented Control",
-    description: "2 到 5 个视图之间切换的分段控件，选中块随选择滑行。",
+    description: "2 to 5 segment control for switching views, with the selection block gliding with the choice.",
+    descriptionZh: "2 到 5 个视图之间切换的分段控件，选中块随选择滑行。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("segmented-control"),
     whenToUse:
+      "A few views of the same data, such as list and grid. Use `tabs` when the whole content is replaced; use `toggle-group` for independent pressable actions.",
+    whenToUseZh:
       "同一份数据的少量视图切换，例如列表与网格。整块内容需要替换时用 tabs；独立的可按下动作用 toggle-group。",
   },
   {
     name: "toggle-group",
     title: "Toggle Group",
-    description: "单行图标或文字开关，按压填充在选项之间滑行或各自淡入。",
+    description: "Single-row icon or text toggles whose press fill glides between options or fades in individually.",
+    descriptionZh: "单行图标或文字开关，按压填充在选项之间滑行或各自淡入。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("toggle-group"),
     whenToUse:
+      "Editor toolbar actions that stay pressed, such as bold or align. Use `segmented-control` for mutually exclusive view switching; use `button` for one-time commands.",
+    whenToUseZh:
       "编辑器工具条里的加粗、对齐等可保持按下的动作。互斥的视图切换用 segmented-control；一次性命令用 button。",
   },
   {
     name: "rating",
     title: "Rating",
-    description: "星级评分，支持半星、清除与随数值滚动的文案。",
+    description: "Star rating with half stars, clearing, and copy that scrolls with the value.",
+    descriptionZh: "星级评分，支持半星、清除与随数值滚动的文案。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("rating"),
     whenToUse:
+      "Collecting one-to-five-point reviews. Use `number-field` when precise values are needed; use static icons plus text when only showing results.",
+    whenToUseZh:
       "收集一到五分的评价。需要精确数值时用 number-field；只展示结果时用静态图标加文字。",
   },
   {
     name: "billing-toggle",
     title: "Billing Toggle",
-    description: "按月与按年的周期切换，价格数字滚动到新金额。",
+    description: "Monthly and yearly period toggle where price digits roll to the new amount.",
+    descriptionZh: "按月与按年的周期切换，价格数字滚动到新金额。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("billing-toggle"),
     whenToUse:
+      "Billing period switching on pricing pages, scrolling in sync with prices. Use `switch` for binary settings unrelated to price; use `segmented-control` for more than two periods.",
+    whenToUseZh:
       "定价页的计费周期切换，并与价格同步滚动。与价格无关的二元设置用 switch；多于两个周期用 segmented-control。",
   },
   {
     name: "slider",
     title: "Slider",
     description:
+      "Drag along a track to pick a value or range, with the thumb following the pointer, bouncing at bounds, and a rolling number bubble while dragging.",
+    descriptionZh:
       "在轨道上拖动取值或取区间，滑钮跟手、越界回弹，拖动时浮出滚动数字气泡。",
     type: "registry:ui",
     category: "滑块",
@@ -673,12 +841,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("slider"),
     whenToUse:
+      "Scenarios that need one or a pair of values such as volume, brightness, or filter thresholds, where the process of picking should be perceptible. Use `number-field` when users enter precise values; use `segmented-control` for a few discrete options.",
+    whenToUseZh:
       "音量、亮度、筛选阈值等需要一个或一对数值的场景，取值过程本身需要可感知。精确数值由用户输入时用 number-field；离散的少量选项用 segmented-control。",
   },
   {
     name: "elastic-slider",
     title: "Elastic Slider",
     description:
+      "Single-value slider whose track stretches like rubber past its bounds and springs back on release, with detents and a swinging value label.",
+    descriptionZh:
       "越界时轨道像橡胶一样被拉长、松手回弹的单值滑块，带卡点与摆动的数值标签。",
     type: "registry:ui",
     category: "滑块",
@@ -686,12 +858,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("elastic-slider"),
     whenToUse:
+      "Single-value adjustment in settings panels where the feel should be the focus. Use `slider` when a range, tick labels, or tighter form density is needed; use `ruler-slider` for fine values along a scale.",
+    whenToUseZh:
       "设置面板里希望手感成为主角的单值调节。需要区间、刻度标签或表单密度更高时用 slider；以刻度尺为主的精细取值用 ruler-slider。",
   },
   {
     name: "range-histogram-slider",
     title: "Range Histogram Slider",
     description:
+      "Price range slider layered over a data histogram, with bars inside the range highlighted and release snapping to bar edges.",
+    descriptionZh:
       "叠在数据直方图上的价格区间滑块，区间内的柱子高亮，松手落在柱体边缘。",
     type: "registry:ui",
     category: "滑块",
@@ -699,12 +875,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("range-histogram-slider"),
     whenToUse:
+      "Range filtering with real distribution data such as price or area, where users need to see where the data clusters. Use `slider` without distribution data; use `window-range` for time windows.",
+    whenToUseZh:
       "价格、面积等有真实分布数据的区间筛选，用户需要看到数据集中在哪。没有分布数据时用 slider；时间窗口用 window-range。",
   },
   {
     name: "ruler-slider",
     title: "Ruler Slider",
     description:
+      "Single-value slider where the ruler moves under a fixed pointer, with inertia, snapping, and a large rolling readout.",
+    descriptionZh:
       "刻度尺在固定指针下滑动的单值滑块，带惯性、吸附与大号滚动读数。",
     type: "registry:ui",
     category: "滑块",
@@ -712,12 +892,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("ruler-slider"),
     whenToUse:
+      "Values that need precision to a single tick, such as height, duration, or amounts, where the readout itself is important. Use `slider` for coarse adjustment; use `lens-range` for ranges.",
+    whenToUseZh:
       "身高、时长、额度等需要精细到单个刻度的取值，读数本身就是重要信息。粗略调节用 slider；区间用 lens-range。",
   },
   {
     name: "window-range",
     title: "Window Range",
     description:
+      "Time window over an area chart: drag either end to zoom, drag the middle to pan, fling for inertial glide, with date readouts rolling.",
+    descriptionZh:
       "面积图上的时间窗口：拖动两端缩放、拖动中间平移、甩动后惯性滑行，日期读数滚动更新。",
     type: "registry:ui",
     category: "滑块",
@@ -725,12 +909,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("window-range"),
     whenToUse:
+      "Selecting a time window in analytics reports while seeing the data shape. Use the date picker to pick exact dates from a calendar; use `slider` when there is no data curve to show.",
+    whenToUseZh:
       "分析报表里选择时间窗口，同时需要看到数据形状的场景。按日历挑选精确日期用日期选择器；没有数据曲线可展示时用 slider。",
   },
   {
     name: "lens-range",
     title: "Lens Range",
     description:
+      "Dual-thumb range over dense ticks where ticks near a thumb magnify like a dock, presets form magnetic detents, and bubbles merge when they meet.",
+    descriptionZh:
       "细密刻度组成的双滑钮区间，滑钮附近的刻度像 dock 一样放大，预设值形成磁吸卡点，气泡在相遇时合并。",
     type: "registry:ui",
     category: "滑块",
@@ -738,12 +926,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("lens-range"),
     whenToUse:
+      "Ranges such as salary or budget that must align with a few reference values. Use `slider` for ordinary single values or form-dense ranges; use `ruler-slider` for precise single values along a ruler.",
+    whenToUseZh:
       "薪资、预算等区间需要与几个参考值对齐时。普通单值或表单密度高的区间用 slider；沿刻度尺精确取单值用 ruler-slider。",
   },
   {
     name: "calendar",
     title: "Calendar",
     description:
+      "Inline month calendar with arrow month switching, a sliding selection mark, and dates disabled by range and rules.",
+    descriptionZh:
       "内联月历：箭头切换月份、滑动的选中标记，可按范围与规则禁用日期。",
     type: "registry:ui",
     category: "选择器",
@@ -767,24 +959,31 @@ export const registry: RegistryItem[] = [
       },
     ],
     whenToUse:
+      "Scenarios such as booking or scheduling that need the whole month visible at all times. Use `date-picker` to pick one date inside a popover; use `date-range-picker` for a start and end range.",
+    whenToUseZh:
       "预订、排期等需要始终看到整月的场景。只在弹层里挑一个日期用 date-picker；要选起止区间用 date-range-picker。",
   },
   {
     name: "date-picker",
     title: "Date Picker",
-    description: "字段样式的日期选择：展开月历，日期读数逐段滚动。",
+    description: "Field-style date selection that expands into a month calendar, with date readouts rolling segment by segment.",
+    descriptionZh: "字段样式的日期选择：展开月历，日期读数逐段滚动。",
     type: "registry:ui",
     category: "选择器",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens", "@uiora/calendar"],
     files: ui("date-picker"),
     whenToUse:
+      "Start or due dates in forms that need localized formats and optional range limits. Use `calendar` when the whole month should stay visible; use `date-range-picker` for a start and end range.",
+    whenToUseZh:
       "表单里的开始日期、截止日期，需要本地化格式与可选范围限制。需要常驻整月用 calendar；起止区间用 date-range-picker。",
   },
   {
     name: "date-range-picker",
     title: "Date Range Picker",
     description:
+      "Range picker whose trigger expands into a two-month panel, with preset shortcuts and a stretched range highlight.",
+    descriptionZh:
       "从触发器展开成双月面板的区间选择器，带预设快捷项与拉伸的区间高亮。",
     type: "registry:ui",
     category: "选择器",
@@ -808,12 +1007,16 @@ export const registry: RegistryItem[] = [
       },
     ],
     whenToUse:
+      "Start and end dates in reports, filters, or booking. Use `date-picker` for a single day; use `calendar` when an inline persistent month view is needed.",
+    whenToUseZh:
       "报表、筛选、预订里的起止日期。只选单日用 date-picker；需要内联常驻月历时用 calendar。",
   },
   {
     name: "time-picker",
     title: "Time Picker",
     description:
+      "List of times at fixed minute steps, with the time on the trigger rolling like a clock.",
+    descriptionZh:
       "按固定分钟步长的时刻列表，触发器上的时间像时钟一样滚动。",
     type: "registry:ui",
     category: "选择器",
@@ -821,12 +1024,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("time-picker"),
     whenToUse:
+      "Specific times within a day for meetings or reminders, stored as 24-hour HH:mm values. Use `date-picker` when a date is needed; use `input` when any time text is allowed.",
+    whenToUseZh:
       "会议、提醒等一天内的具体时刻，值以 24 小时 HH:mm 保存。需要日期用 date-picker；允许任意时间输入时用 input。",
   },
   {
     name: "color-picker",
     title: "Color Picker",
     description:
+      "Color swatch expands into a picker: saturation area, hue and alpha sliders, format switching, contrast readout, and saved colors.",
+    descriptionZh:
       "色块展开成取色器：饱和区、色相与透明度滑道、格式切换、对比度读数与收藏色。",
     type: "registry:ui",
     category: "选择器",
@@ -834,12 +1041,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("color-picker"),
     whenToUse:
+      "Scenarios that need precise colors, such as theme or tag colors. Use `chip-group` to choose among preset colors; still use it when alpha and format conversion are needed.",
+    whenToUseZh:
       "主题色、标签色等需要精确取值的场景。只在一组预设色中选择时用 chip-group；需要 alpha 与格式转换时仍用它。",
   },
   {
     name: "emoji-picker",
     title: "Emoji Picker",
     description:
+      "Full emoji picker with instant search, categories synced to scroll, skin tones, recent use, and a virtualized grid.",
+    descriptionZh:
       "完整表情选择器：即时搜索、随滚动同步的分类、肤色、最近使用与虚拟化网格。",
     type: "registry:ui",
     category: "选择器",
@@ -863,12 +1074,16 @@ export const registry: RegistryItem[] = [
       },
     ],
     whenToUse:
+      "Message inputs, comment boxes, statuses, or page icons that need a full emoji set and search. Use `reactions` for a few fixed reactions; use `select` for a short fixed list.",
+    whenToUseZh:
       "消息输入框、评论框、状态或页面图标等需要完整表情集与搜索的场景。少量固定回应用 reactions；短固定列表用 select。",
   },
   {
     name: "rich-text-editor",
     title: "Rich Text Editor",
     description:
+      "Lightweight rich text editor with Markdown shortcuts, a format popover that follows the selection, a slash insert menu, and clean HTML and Markdown output.",
+    descriptionZh:
       "轻量富文本编辑器：Markdown 快捷键、跟随选区的格式浮层、斜杠插入菜单，输出干净的 HTML 与 Markdown。",
     type: "registry:ui",
     category: "编辑",
@@ -876,12 +1091,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("rich-text-editor"),
     whenToUse:
+      "Body text for comments, notes, or articles that needs headings, lists, quotes, and links. Use `textarea` for plain text; use `mention-input` when the only structure is @ mentions; use code-block to display code.",
+    whenToUseZh:
       "评论、笔记、文章这类需要标题、列表、引用与链接的正文。纯文本用 textarea；唯一的结构是 @ 提及时用 mention-input；展示代码用 code-block。",
   },
   {
     name: "signature-pad",
     title: "Signature Pad",
     description:
+      "Handwritten signature pad with stroke width varying by speed, undo, clear, replay, and PNG / SVG export.",
+    descriptionZh:
       "手写签名板：笔迹随速度变粗细，支持撤销、清除、回放与 PNG / SVG 导出。",
     type: "registry:ui",
     category: "编辑",
@@ -889,12 +1108,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("signature-pad"),
     whenToUse:
+      "Scenarios that need handwritten strokes, such as contracts, receipts, or authorizations. Use `input` to just confirm a name; use `file-dropzone` for existing scans; use `hold-to-confirm` for a simple guard against accidental taps.",
+    whenToUseZh:
       "合同、签收、授权这类需要手写笔迹的场景。只是确认姓名用 input；已有扫描件时用 file-dropzone；单纯防误触的确认用 hold-to-confirm。",
   },
   {
     name: "file-dropzone",
     title: "File Dropzone",
     description:
+      "Upload area for dropping, selecting, or pasting files, with per-file progress, retry, and a collapsible list.",
+    descriptionZh:
       "拖放、选择或粘贴文件的上传区，带逐文件进度、重试与折叠列表。",
     type: "registry:ui",
     category: "编辑",
@@ -902,12 +1125,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("file-dropzone"),
     whenToUse:
+      "Attachments, receipts, or bulk assets that need upload progress. Use a native input type=file when only opening the system picker once; use `empty-state` for the sole call to action on an empty page.",
+    whenToUseZh:
       "附件、凭证、批量素材等需要上传进度的场景。只弹一次系统选择框时用原生 input type=file；空页面上唯一的行动入口用 empty-state。",
   },
   {
     name: "avatar-upload",
     title: "Avatar Upload",
     description:
+      "Click or drop a photo to zoom it in place into a circular crop surface, then drag and zoom to upload through a progress ring with retry on failure.",
+    descriptionZh:
       "点击或拖入照片后原地放大成圆形裁剪台，拖动与缩放后经进度环上传，失败可重试。",
     type: "registry:ui",
     category: "编辑",
@@ -915,12 +1142,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("avatar-upload"),
     whenToUse:
+      "Profile photos, team avatars, or organization logos that need only one square image. Use `file-dropzone` for multi-file or document uploads; use `avatar` to only display an avatar; use a dedicated cropping tool for free aspect ratios.",
+    whenToUseZh:
       "个人资料、团队头像、组织标识这类只需要一张方形图片的场景。多文件或文档上传用 file-dropzone；只展示头像用 avatar；需要自由裁切比例用专用裁剪工具。",
   },
   {
     name: "tabs",
     title: "Tabs",
     description:
+      "Peer view switching under the same object, with a shared sliding selection block and panels that slide by direction and morph in height.",
+    descriptionZh:
       "同一对象下的对等视图切换，共享滑动选中块，面板带方向滑动与高度形变。",
     type: "registry:ui",
     category: "导航",
@@ -928,36 +1159,46 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("tabs"),
     whenToUse:
+      "Peer views of the same object (overview, activity, settings), and panels of differing height that need elastic transitions. Use `segmented-control` for compact value switching; use `accordion` for sectioned content read in order.",
+    whenToUseZh:
       "同一对象的对等视图（概览、动态、设置），以及面板高度不一、需要弹性过渡的场景。紧凑的取值切换用 segmented-control；顺序阅读的分段内容用 accordion。",
   },
   {
     name: "breadcrumb",
     title: "Breadcrumb",
-    description: "层级路径导航，最后一项为当前页，新增层级从左侧滑入。",
+    description: "Hierarchy path navigation where the last item is the current page and new levels slide in from the left.",
+    descriptionZh: "层级路径导航，最后一项为当前页，新增层级从左侧滑入。",
     type: "registry:ui",
     category: "导航",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("breadcrumb"),
     whenToUse:
+      "Showing where a page sits in the hierarchy, or client paths that drill down in place such as file browsing. Use tree-view to browse a whole hierarchy; use `tabs` to switch peer views.",
+    whenToUseZh:
       "展示页面在层级中的位置，或文件浏览这类需要在原地下钻的客户端路径。浏览整棵层级用 tree-view；切换同级视图用 tabs。",
   },
   {
     name: "pagination",
     title: "Pagination",
-    description: "五格页码窗口与前后翻页，当前页标记随选择移动。",
+    description: "Five-page window with previous and next, where the current-page marker moves with the selection.",
+    descriptionZh: "五格页码窗口与前后翻页，当前页标记随选择移动。",
     type: "registry:ui",
     category: "导航",
     dependencies: ["lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("pagination"),
     whenToUse:
+      "Paginated server results and long tables. Use carousel for slideshows; timelines with continuous scroll do not page.",
+    whenToUseZh:
       "分页的服务端结果与长表格。浏览幻灯片用 carousel；连续滚动的时间线不翻页。",
   },
   {
     name: "mega-menu-morph",
     title: "Mega Menu Morph",
     description:
+      "Site header that shares one floating panel, morphing the panel and sliding content by direction when switching sections, and folding into an accordion on narrow screens.",
+    descriptionZh:
       "共享一块浮层面板的站点页头，切换分区时面板形变、内容按方向滑入，窄屏折叠为手风琴面板。",
     type: "registry:ui",
     category: "导航",
@@ -965,12 +1206,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("mega-menu-morph"),
     whenToUse:
+      "Top navigation of marketing or product sites with 3 to 6 sections, each with several destinations worth explaining. Use `dropdown-menu` for a single action list; use a sidebar for in-app view switching.",
+    whenToUseZh:
       "营销站或产品站的顶部导航，3 到 6 个分区、每个分区有值得说明的多个目的地。单个动作列表用 dropdown-menu；应用内视图切换用侧边栏。",
   },
   {
     name: "toc-progress",
     title: "Toc Progress",
     description:
+      "Table of contents that advances with reading: a polyline crossing nested headings, stroke filled by scroll, and remaining reading time.",
+    descriptionZh:
       "随阅读推进的目录：折线穿过嵌套标题、按滚动填充描边，并显示剩余阅读时间。",
     type: "registry:ui",
     category: "导航",
@@ -978,12 +1223,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("toc-progress"),
     whenToUse:
+      "Tables of contents for long documents, guides, or changelogs. Use `tabs` for peer alternative views; use a plain anchor list when there are fewer than four headings.",
+    whenToUseZh:
       "文档、指南、变更日志这类长文的目录。同级替代视图用 tabs；不足四个标题时用普通锚点列表。",
   },
   {
     name: "accordion",
     title: "Accordion",
     description:
+      "A column of collapsible sections that expands one at a time, with the header arrow rotating with state and a smooth height transition.",
+    descriptionZh:
       "一列可折叠的分区，同一时间只展开一项，标题箭头随展开状态旋转，带平滑高度过渡。",
     type: "registry:ui",
     category: "展开",
@@ -991,12 +1240,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("accordion"),
     whenToUse:
+      "A column of collapsible content such as FAQs or settings groups that expands one at a time. Use expandable cards to expand several at once; lay out directly when content is too short to collapse.",
+    whenToUseZh:
       "常见问题、设置分组等一列可折叠内容，同一时间只展开一项。需要同时展开多项时用可展开卡片；内容很短无需折叠时直接排版。",
   },
   {
     name: "expandable-card",
     title: "Expandable Card",
     description:
+      "A card whose header expands in place to reveal details, growing wider and taller and returning to a compact shape when collapsed.",
+    descriptionZh:
       "一张卡片，点击标题区就地展开补充详情，卡片随之变宽变高，收起时恢复紧凑外形。",
     type: "registry:ui",
     category: "展开",
@@ -1004,12 +1257,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("expandable-card"),
     whenToUse:
+      "List items that expand more information in place without navigating, such as members, invoices, or tasks. Navigate instead when details need a separate page; use expandable text for plain text collapsing.",
+    whenToUseZh:
       "列表里需要就地展开更多信息而不跳转的条目，例如成员、账单或任务。详情需要独立页面时改为跳转；纯文本折叠用可展开文本。",
   },
   {
     name: "expandable-text",
     title: "Expandable Text",
     description:
+      "Long text truncated by line count with a soft fade on the last line, an expand and collapse toggle whose label changes with state and appears only when content truly overflows.",
+    descriptionZh:
       "长文本按行数截断，末行柔化淡出，提供展开与收起，按钮文案随状态切换且只在真正溢出时出现。",
     type: "registry:ui",
     category: "展开",
@@ -1017,12 +1274,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("expandable-text"),
     whenToUse:
+      "Potentially long paragraphs such as comments, bios, or terms that occupy a few lines and expand on demand. Lay out directly when the full text should show; use expandable cards for multi-section structured content.",
+    whenToUseZh:
       "评论、简介、条款这类可能很长的段落，只占几行、按需展开。整段都要展示时直接排版；多段结构化内容用可展开卡片。",
   },
   {
     name: "resizable-panels",
     title: "Resizable Panels",
     description:
+      "Draggable multi-column layout with adjustable, collapsible columns, a separator that supports keyboard resizing, and live size hints.",
+    descriptionZh:
       "可拖拽分隔的多栏布局，栏宽可调、可折叠，分隔条支持键盘调整并带实时尺寸提示。",
     type: "registry:ui",
     category: "展开",
@@ -1030,12 +1291,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("resizable-panels"),
     whenToUse:
+      "Workbenches such as mail clients, editors, or inspectors that need user-defined column widths. Use a plain grid for fixed widths; use tabs or collapsible panels when there are many columns and the whole layout must rearrange.",
+    whenToUseZh:
       "邮件客户端、编辑器、检查器这类需要用户自定栏宽的工作台。固定栏宽用普通网格；栏数很多、需要整体重排时用标签或折叠面板。",
   },
   {
     name: "scroll-area",
     title: "Scroll Area",
     description:
+      "Native scroll container layered with thin scrollbars that fade out, with per-edge fade hints for remaining content, while keyboard and scroll snapping keep working.",
+    descriptionZh:
       "原生滚动容器，叠加会淡出的细滚动条，每条边按剩余内容渐隐提示，键盘与滚动吸附照常工作。",
     type: "registry:ui",
     category: "展开",
@@ -1043,12 +1308,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: [],
     files: ui("scroll-area"),
     whenToUse:
+      "Lists, sidebars, code, or long forms that need bounded scrolling while keeping scrollbars light. Do not wrap content that fits at once; let the browser handle entire-page scrolling.",
+    whenToUseZh:
       "列表、侧栏、代码或长表单等需要限高滚动、又要保持滚动条轻量的区域。内容能一次放下时不必包裹；整页滚动交给浏览器即可。",
   },
   {
     name: "dialog",
     title: "Dialog",
     description:
+      "Focused modal dialog where scrim and panel soften in and title and description cross-fade in place on change, suited to interrupting decisions and short forms.",
+    descriptionZh:
       "聚焦的模态对话框，遮罩与面板柔入，标题与说明在切换时原地交叉淡入，适合必须打断的决策与短表单。",
     type: "registry:ui",
     category: "浮层",
@@ -1056,12 +1325,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("dialog"),
     whenToUse:
+      "Short decisions and short forms that must interrupt the current flow, such as confirm, rename, or invite. Use `drawer` for long forms or when page context must be preserved; use `bottom-sheet` for mobile-first secondary tasks; use `popover` for lightweight non-modal content.",
+    whenToUseZh:
       "确认、重命名、邀请等需要打断当前流程的短决策与短表单。长篇表单或需要保留页面上下文时改用 drawer；移动优先的次要任务用 bottom-sheet；轻量非模态内容用 popover。",
   },
   {
     name: "drawer",
     title: "Drawer",
     description:
+      "Side panel sliding from any edge, whose title bar doubles as a drag handle, closing past one third or with a quick fling while the scrim fades with position.",
+    descriptionZh:
       "从任一边缘滑出的侧面板，标题栏兼作拖拽把手，越过三分之一或快速甩动即关闭，遮罩随位置淡变。",
     type: "registry:ui",
     category: "浮层",
@@ -1069,12 +1342,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("drawer"),
     whenToUse:
+      "Long forms or side panels that must preserve page context, such as filters, settings, or record details. Use `dialog` for short decisions; use `bottom-sheet` for mobile-first panels that need detents; use `popover` for small panels without a scrim.",
+    whenToUseZh:
       "筛选、设置、记录详情等需要保留页面上下文的长表单或侧面板。短决策用 dialog；移动优先且需要停靠点的面板用 bottom-sheet；无需遮罩的小面板用 popover。",
   },
   {
     name: "bottom-sheet",
     title: "Bottom Sheet",
     description:
+      "Mobile-first bottom panel that follows the finger between detent heights, settling or closing by velocity on release, with a grab handle usable by keyboard.",
+    descriptionZh:
       "移动优先的底部面板，在多个停靠高度之间跟随手指移动，松手后按速度落位或关闭，抓取条支持键盘操作。",
     type: "registry:ui",
     category: "浮层",
@@ -1082,12 +1359,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("bottom-sheet"),
     whenToUse:
+      "Secondary tasks on phones such as details, filters, or share, peeking at a peek height before expanding near full screen. Use `dialog` for decisions that must interrupt at any size; use `drawer` for wide side panels; use `popover` for small content that should not dim the page.",
+    whenToUseZh:
       "手机上的详情、筛选、分享等次要任务，先露出 peek 高度再展开到接近全屏。任何尺寸都需要打断的决策用 dialog；宽屏侧面板用 drawer；不应压暗页面的小内容用 popover。",
   },
   {
     name: "popover",
     title: "Popover",
     description:
+      "Small floating panel anchored beside the trigger, opened by click and non-modal, pushed in from the trigger edge and flipping sides when space runs out.",
+    descriptionZh:
       "锚定在触发元素旁的小型浮层，点击打开、非模态，面板从触发边轻推入场，空间不足时自动换边。",
     type: "registry:ui",
     category: "浮层",
@@ -1095,12 +1376,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: [],
     files: ui("popover"),
     whenToUse:
+      "Non-modal panels with interactive content, such as share settings or lightweight filter forms. Use `tooltip` for short hover labels; use `hover-card` for read-only previews; use `dialog` for choices that must block the page, and `dropdown-menu` for command lists.",
+    whenToUseZh:
       "分享设置、轻量筛选表单等包含交互内容的非模态面板。短悬停标签用 tooltip；只读预览用 hover-card；必须阻断页面的选择用 dialog，命令列表用 dropdown-menu。",
   },
   {
     name: "hover-card",
     title: "Hover Card",
     description:
+      "Read-only preview card that appears on hover or keyboard focus, with the pointer able to move into the card to keep reading, previewing people, links, and references without leaving the page.",
+    descriptionZh:
       "悬停或键盘聚焦后出现的只读预览卡，指针可移入卡片继续阅读，人物、链接与引用都可在不离开页面的情况下预览。",
     type: "registry:ui",
     category: "浮层",
@@ -1108,12 +1393,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("hover-card"),
     whenToUse:
+      "Previews of mentions, avatars, author names, or links where clicks are still reserved for navigation. Use `tooltip` for plain text labels; use `popover` when content contains buttons or inputs; use `user-menu` for your own account entry.",
+    whenToUseZh:
       "提及、头像、作者名或链接的预览，点击仍需保留用于导航。纯文本标签用 tooltip；内容含按钮或输入时用 popover；自己的账号入口用 user-menu。",
   },
   {
     name: "tooltip",
     title: "Tooltip",
     description:
+      "One-line hint for icon buttons and truncated text that appears after a delay, then switches instantly between hints, with the bubble resizing elastically as the text changes.",
+    descriptionZh:
       "图标按钮与截断文本的一行提示，首次延迟出现，之后在提示之间即时切换，文本变化时气泡弹性调整尺寸。",
     type: "registry:ui",
     category: "浮层",
@@ -1121,12 +1410,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("tooltip"),
     whenToUse:
+      "Short labels for toolbar icon buttons, or full text revealed on hover or focus. Use `popover` for content with links and controls; use `hover-card` for rich previews; information invisible on touch devices should not live only here.",
+    whenToUseZh:
       "工具栏图标按钮的短标签，或悬停/聚焦时展开完整文本。含链接与控件的内容用 popover；丰富预览用 hover-card；触摸设备上看不到的信息不应只放在这里。",
   },
   {
     name: "share-access",
     title: "Share Access",
     description:
+      "Share and permission panel: email chips and suggestions, in-place role switching, undoable removals, link access and copy link, with every change settling in place.",
+    descriptionZh:
       "分享与权限面板：邮箱芯片与建议、就地切换角色、移除可撤销、链接访问与复制链接，所有变化都在原位落定。",
     type: "registry:ui",
     category: "浮层",
@@ -1134,12 +1427,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("share-access"),
     whenToUse:
+      "Share buttons on documents, boards, or projects that invite members and manage who can view or edit. Use `copy-button` when there is only one public link; use a dedicated page for whole-workspace invites that involve seats and plans.",
+    whenToUseZh:
       "文档、看板或项目的分享按钮，用于邀请成员并管理谁可以查看或编辑。只有一条公开链接时用 copy-button；需要席位与套餐的整工作区邀请用独立页面。",
   },
   {
     name: "confirm-popover",
     title: "Confirm Popover",
     description:
+      "Destructive button that grows in place into a confirmation card showing consequences, an optional confirm word input, confirmation progress, and success or failure feedback, then folds back into the button.",
+    descriptionZh:
       "破坏性按钮就地长成确认卡片，展示后果、可选的输入确认词、确认进度与成功或失败反馈，随后折回按钮。",
     type: "registry:ui",
     category: "浮层",
@@ -1147,12 +1444,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("confirm-popover"),
     whenToUse:
+      "Operations in a danger zone such as delete, transfer ownership, or revoke member that need one line of consequence without losing row context. Use undo toasts for reversible removal; use `confirm-morph` for one-word toolbar confirmation; use `dialog` for multi-step decisions.",
+    whenToUseZh:
       "危险区里的删除、转移所有权、撤销成员等需要一句后果说明又不能丢掉行上下文的操作。可撤销的移除用撤销提示；工具栏的一词确认用 confirm-morph；多步决策用 dialog。",
   },
   {
     name: "alert",
     title: "Alert",
     description:
+      "Persistent notice inside a page or form: status icon, title, and description, with the icon morphing, copy swapping, and height adapting elastically when the tone changes, folding away on dismiss.",
+    descriptionZh:
       "页面或表单里的持久提示：状态图标、标题与说明，切换语气时图标形变、文案更替且高度弹性适配，关闭时折叠收起。",
     type: "registry:ui",
     category: "消息",
@@ -1160,12 +1461,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("alert"),
     whenToUse:
+      "Notices that must stay in the content flow, such as cards about to expire, form-level errors, or dismissible site notices. Use `toast` to report a one-off action result; use the empty state when there is no content to show; use `dialog` when the user must answer before continuing.",
+    whenToUseZh:
       "需要一直留在内容流里的提示，例如即将到期的卡片、表单级错误或可关闭的站点通知。只汇报一次动作结果时用 toast；没有内容可展示时用空状态；必须先作答才能继续时用 dialog。",
   },
   {
     name: "toast",
     title: "Toast",
     description:
+      "Single swipeable confirmation toast that draws a check on entry and morphs in place as content changes, with auto-dismiss and horizontal fling to close.",
+    descriptionZh:
       "单条可滑走的确认提示：入场时绘制勾选、内容变化时原地形变，支持自动消失与横向甩出关闭。",
     type: "registry:ui",
     category: "消息",
@@ -1173,12 +1478,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("toast"),
     whenToUse:
+      "Single success confirmation controlled by local state, such as save, copy, or sync complete. Use `toast-stack` for an app-level notification queue; use `alert` for in-page notices that must persist; placement is left to the caller.",
+    whenToUseZh:
       "由本地状态控制的单条成功确认，例如保存、复制或同步完成。应用级的通知队列用 toast-stack；需要长期停留的页内提示用 alert；放置位置由调用方决定。",
   },
   {
     name: "toast-stack",
     title: "Toast Stack",
     description:
+      "App-level notification queue: notifications rise from the bottom, older ones fold into a staircase and expand on hover or focus, with types, actions, in-place updates, and swipe-to-dismiss.",
+    descriptionZh:
       "应用级通知队列：通知从底边升起、旧通知收拢成阶梯、悬停或聚焦时展开，支持类型、操作、原地更新与滑走关闭。",
     type: "registry:ui",
     category: "消息",
@@ -1186,12 +1495,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("toast-stack"),
     whenToUse:
+      "App-level notifications such as async results, errors, and undo, or a loading toast that turns success/failure in place. Use `toast` for a single local confirmation; use `alert` for in-page notices that must persist; use a notification center when history must be reviewable.",
+    whenToUseZh:
       "异步结果、错误与撤销等应用级通知，或 loading 提示完成后原地变成成功/失败。单条本地确认用 toast；需要长期停留的页内提示用 alert；需要可回看历史时用通知中心。",
   },
   {
     name: "announcement-bar",
     title: "Announcement Bar",
     description:
+      "Slim announcement bar at the top of the site with rotating messages, a pause ring, action links, and a live countdown, folding on dismiss and remembered locally.",
+    descriptionZh:
       "站点顶部的细条公告：多条消息轮播、暂停环、行动链接与实时倒计时，关闭时折叠并可在本地记住。",
     type: "registry:ui",
     category: "消息",
@@ -1199,12 +1512,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("announcement-bar"),
     whenToUse:
+      "Site-level promotions, releases, or maintenance notices placed above the header. Use `alert` for notices tied to a block or form; use `toast` to report a just-completed action; use `cookie-consent` when consent is needed.",
+    whenToUseZh:
       "站点级促销、发布或维护通知，置于页头之上。只与某个区块或表单相关的提示用 alert；汇报刚刚完成的动作用 toast；需要征求同意时用 cookie-consent。",
   },
   {
     name: "cookie-consent",
     title: "Cookie Consent",
     description:
+      "Consent bar that can grow into a preferences panel and fold back into a small reopen button: per-category toggles, remembered choices, controlled mode, and re-asking when the version expires.",
+    descriptionZh:
       "同意条可以长成偏好面板，再折叠成小型重开按钮：按类别开关、记住选择、支持受控与版本失效重问。",
     type: "registry:ui",
     category: "消息",
@@ -1212,12 +1529,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens", "@uiora/button", "@uiora/switch"],
     files: ui("cookie-consent"),
     whenToUse:
+      "First-time cookie and tracking consent on marketing sites or apps that needs per-category choices and can be reopened later. Use `announcement-bar` for site-wide notices without choices; use `toast` for one-off auto-dismissing hints; use `dialog` when the page must be blocked until a decision.",
+    whenToUseZh:
       "营销站或应用首次征求 cookie 与追踪同意，且需要按类别选择、日后可重新打开。无需选择的全站通告用 announcement-bar；一次性自动消失的提示用 toast；必须阻断页面直至决定时用 dialog。",
   },
   {
     name: "undo-toast",
     title: "Undo Toast",
     description:
+      "Reversible archive and delete: the row collapses in place while rows below fill in, a countdown toast batches consecutive operations, and Undo or a shortcut puts every row back.",
+    descriptionZh:
       "可撤销的归档与删除：行在原位收起让下方补位，倒计时提示合并连续操作，Undo 或快捷键把每一行放回原处。",
     type: "registry:ui",
     category: "消息",
@@ -1225,12 +1546,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("undo-toast"),
     whenToUse:
+      "Reversible archive and delete in inbox, notification, task, or file lists, and batch cleanup that summarizes multiple row operations at once. Explain consequences with `confirm-popover` first for irreversible destructive actions; use `toast-stack` for general notifications unrelated to deletion.",
+    whenToUseZh:
       "收件箱、通知、任务或文件列表里可逆的归档与删除，以及需要一次摘要多行操作的批量整理。不可逆的破坏性操作先用 confirm-popover 说明后果；与删除无关的通用通知用 toast-stack。",
   },
   {
     name: "progress",
     title: "Progress",
     description:
+      "Labeled linear progress bar with a count: the fill advances on a spring, turns green and draws a check on completion, and the count width is reserved to avoid jumping.",
+    descriptionZh:
       "带标签与计数的线性进度条：填充在弹簧上推进，完成时变绿并画出勾，计数宽度预留以免跳动。",
     type: "registry:ui",
     category: "进度",
@@ -1238,12 +1563,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("progress"),
     whenToUse:
+      "Task progress with a known total that must show the used percentage, such as upload, import, or install. Use `skeleton` for waits of unknown duration; use `stepper` for step-by-step flows; use `usage-meter` for quota usage.",
+    whenToUseZh:
       "上传、导入、安装这类有明确总量、需要展示已用百分比的任务进度。未知总时长的等待用 skeleton；分步流程用 stepper；配额占用用 usage-meter。",
   },
   {
     name: "skeleton",
     title: "Skeleton",
     description:
+      "Placeholder skeleton before content loads: avatars and multiline text pulse in sequence and cross-fade out as real content arrives.",
+    descriptionZh:
       "内容加载前的占位骨架：头像与多行文本逐拍脉冲，进入真实内容时交叉淡出。",
     type: "registry:ui",
     category: "进度",
@@ -1251,12 +1580,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("skeleton"),
     whenToUse:
+      "Placeholders while a list or detail of known shape is being fetched. Use `progress` for loading with a definite percentage; use `toast` for brief action feedback; use the empty state to explain a confirmed empty state.",
+    whenToUseZh:
       "已知内容形状、正在拉取列表或详情时的占位。有明确百分比的加载用 progress；操作结果的短暂反馈用 toast；已经确定无需提示的空态用空状态说明。",
   },
   {
     name: "stepper",
     title: "Stepper",
     description:
+      "Multi-step flow indicator: the current step enlarges, completed steps check off, connector lines fill with progress, and horizontal, vertical, and jump-back modes are supported.",
+    descriptionZh:
       "多步流程指示器：当前步放大、完成步打勾、连接线随进度填充，支持横向与纵向以及回跳。",
     type: "registry:ui",
     category: "进度",
@@ -1264,12 +1597,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("stepper"),
     whenToUse:
+      "Sign-up, checkout, or wizard flows with a clear order that allow reviewing and jumping back to completed steps. Use `progress` to only show an overall percentage; use `accordion` for expandable sectioned content; use `tabs` for peer view switching.",
+    whenToUseZh:
       "顺序明确的注册、结账或向导，且允许查看与回跳已完成步骤。只需展示整体百分比的用 progress；可展开阅读的分段内容用 accordion；对等视图切换用 tabs。",
   },
   {
     name: "countdown",
     title: "Countdown",
     description:
+      "Countdown to a target moment: digits roll per place, a callback fires at zero, units can be trimmed, and a compact inline form is supported.",
+    descriptionZh:
       "目标时刻倒计时：数字按位滚动、到点触发回调，可按单位裁剪并支持紧凑行内形态。",
     type: "registry:ui",
     category: "进度",
@@ -1277,12 +1614,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("countdown"),
     whenToUse:
+      "Countdowns to a fixed moment before a release, sale, or event starts. Use `toc-progress` for rough estimates such as remaining reading time; use `progress` to show completion; use `skeleton` for loading waits.",
+    whenToUseZh:
       "发布、开售或活动开始前的固定时刻倒计时。只需要剩余阅读时间等粗略估计时用 toc-progress；展示已完成度用 progress；加载等待用 skeleton。",
   },
   {
     name: "usage-meter",
     title: "Usage Meter",
     description:
+      "Quota usage bar: segments stack by category, over-limit amounts show with hatching, hovering or focusing previews one category, and crossing a threshold switches to a warning state.",
+    descriptionZh:
       "配额使用条：分段按类别堆叠、超出限额以斜纹提示，悬停或聚焦预览单类用量，达阈值切换警示状态。",
     type: "registry:ui",
     category: "进度",
@@ -1290,12 +1631,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("usage-meter"),
     whenToUse:
+      "Usage displays such as storage, seats, or quota that sum several categories and are compared against a limit. Use `progress` for a single task; use an ordinary chart for uncapped category shares; plain descriptive text is enough for a single number.",
+    whenToUseZh:
       "存储、席位或额度这类由多类消费合计、需要对照上限的用量展示。单一任务进度用 progress；无上限的分项占比用普通图表；纯数值用描述文本即可。",
   },
   {
     name: "onboarding-checklist",
     title: "Onboarding Checklist",
     description:
+      "Onboarding checklist: the ring and count update with each check, completed items strike through and fold into a collapsible completed row, and the flow advances to the next step automatically.",
+    descriptionZh:
       "新手引导清单：圆环与计数随每项勾选更新，完成项划掉后折入可再次展开的已完成行，并自动推进到下一步。",
     type: "registry:ui",
     category: "进度",
@@ -1303,12 +1648,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("onboarding-checklist"),
     whenToUse:
+      "One-time setup of three to eight steps for a new account or workspace, with loose ordering between steps. Use `stepper` for strictly ordered form flows; use `progress` for overall tasks with percentages; use `toast` or `alert` for a single guidance hint.",
+    whenToUseZh:
       "新账号或新工作区三到八步的一次性设置，步骤之间顺序宽松。顺序严格的表单流程用 stepper；带百分比的整体任务用 progress；单条引导提示用 toast 或 alert。",
   },
   {
     name: "avatar",
     title: "Avatar",
     description:
+      "Avatar: hidden until the photo finishes downloading and fades in when ready, falls back to initials on failure or when no image is provided, and can mark online or offline status in the bottom-right corner.",
+    descriptionZh:
       "头像：照片下载完成前保持隐藏并在就绪后淡入，失败或未提供图片时回退为首字母，右下角可标在线或离线状态。",
     type: "registry:ui",
     category: "头像",
@@ -1316,12 +1665,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("avatar"),
     whenToUse:
+      "Showing the identity of one person or entity, with emphasis on the face rather than the name. Use `avatar-group` or `presence-stack` to show several people at once; use `avatar-upload` when actions such as loading or deleting are layered on the avatar; use `badge` for a text-only identity.",
+    whenToUseZh:
       "展示单个人或实体的身份，重点在脸而不是名字。一次展示多人时用 avatar-group 或 presence-stack；头像上叠加载入、删除等操作时用 avatar-upload；纯文字身份直接用徽标。",
   },
   {
     name: "avatar-group",
     title: "Avatar Group",
     description:
+      "Avatar group: members stack at 68% overlap, overflow folds into a +N count, and avatars lift slightly with their names on hover or focus.",
+    descriptionZh:
       "头像组：按 68% 重叠叠放成员，超出上限折叠成 +N 计数，悬停或聚焦时头像轻轻抬升并浮出姓名。",
     type: "registry:ui",
     category: "头像",
@@ -1329,12 +1682,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens", "@uiora/avatar"],
     files: ui("avatar-group"),
     whenToUse:
+      "Showing a group of members in limited width, such as project collaborators or participants. Use `avatar` for a single identity; use `presence-stack` when members join, leave, or show typing in real time; use `multi-select` to select members one by one.",
+    whenToUseZh:
       "在有限宽度里展示一组成员，例如项目协作者或参与者。只需要一个身份时用 avatar；成员会实时加入、离开或显示正在输入时用 presence-stack；需要逐个选择成员时用 multi-select。",
   },
   {
     name: "badge",
     title: "Badge",
     description:
+      "Badge: springs open as text width changes, with icon and text cross-fading; supports neutral, accent, success, warning, and danger tones, outline, dot, and small sizes.",
+    descriptionZh:
       "徽标：文本宽度变化时以弹簧展开，图标与文字交叉淡入；支持中性、强调、成功、警告与危险等色调、描边、圆点与小尺寸。",
     type: "registry:ui",
     category: "头像",
@@ -1342,12 +1699,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("badge"),
     whenToUse:
+      "Adding short status, counts, or categories beside titles, list items, or avatars. Use `chip-group` when clicking filters; use `alert` or `toast` for full notifications; put online status directly on the avatar status dot instead of duplicating it as two signals.",
+    whenToUseZh:
       "在标题、列表项或头像旁补充简短状态、计数或分类。需要点击筛选时用 chip-group；完整通知用 alert 或 toast；在线状态直接放在 avatar 的状态点上，不要重复成两个信号。",
   },
   {
     name: "kbd",
     title: "Kbd",
     description:
+      "Shortcut key: maps modifiers to ⌘ or Ctrl by platform and can listen to global keys so keycaps sink on press and release; explicit keys can also be passed in.",
+    descriptionZh:
       "快捷键：按平台把修饰键映射为 ⌘ 或 Ctrl，可监听全局按键让键帽随按下与松开沉降；也支持自行传入键位。",
     type: "registry:ui",
     category: "头像",
@@ -1355,12 +1716,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: [],
     files: ui("kbd"),
     whenToUse:
+      "Showing one shortcut or a set of shortcuts, such as a command palette entry or a hint beside a button. Use `shortcut-recorder` when users record their own shortcuts; purely decorative hints need no key listener and can stay static.",
+    whenToUseZh:
       "展示一个或一组快捷键，例如命令面板入口或按钮旁的提示。需要用户录入自己的快捷键时用 shortcut-recorder；纯装饰性提示不必监听按键，保持静态即可。",
   },
   {
     name: "presence-stack",
     title: "Presence Stack",
     description:
+      "Presence stack: shows who is here in real time, with elastic transitions as avatars join and leave, a name label sliding out on hover, and a full roster on click marked online, away, or typing.",
+    descriptionZh:
       "在场堆叠：实时展示当前在这里的人，头像加入与离开时有弹性过渡，悬停滑出一条姓名标签，点击展开完整名单并标注在线、空闲与正在输入。",
     type: "registry:ui",
     category: "头像",
@@ -1368,12 +1733,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("presence-stack"),
     whenToUse:
+      "Collaborative surfaces that show who is here right now as the count and statuses change. Use `avatar-group` for a static member list; use `avatar` for a single identity; pass onPersonSelect when someone must be picked, treating the popover as a lightweight presence menu.",
+    whenToUseZh:
       "协作界面里展示「谁现在在这里」，人数会增减、状态会变化。静态成员名单用 avatar-group；只需要一个身份时用 avatar；需要从中选择某人时接上 onPersonSelect，把弹层当作轻量的在场菜单。",
   },
   {
     name: "card",
     title: "Card",
     description:
+      "Card: the image eases in slowly and status words roll letter by letter; a layer floats over the collapsed details, and the card itself morphs into a reading panel when expanded.",
+    descriptionZh:
       "卡片：图片缓慢推近，状态词逐字滚动；在收起的详情上浮起一层，展开时卡片本身变形为阅读面板。",
     type: "registry:ui",
     category: "卡片",
@@ -1381,12 +1750,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
     files: ui("card"),
     whenToUse:
+      "A set of side-by-side content thumbnails that open to reveal full details, such as articles, projects, or album items. Do not wrap content that is itself the page body into a card; use `metric-card` when only one metric readout is needed; use `empty-state` when the list is empty.",
+    whenToUseZh:
       "一组并列的内容缩略，需要点开看完整详情，例如文章、项目或相册条目。内容本身就是页面主体时不要把它包成卡片；只需要一个指标读数时用 metric-card；列表为空时用 empty-state。",
   },
   {
     name: "metric-card",
     title: "Metric Card",
     description:
+      "Metric card: digits roll place by place like an odometer, the delta rises from the direction the value moved, and the caption springs with width.",
+    descriptionZh:
       "指标卡：数字像里程表一样逐位滚动，变化量从数值移动的方向升起，说明文字随宽度弹簧伸缩。",
     type: "registry:ui",
     category: "卡片",
@@ -1406,12 +1779,16 @@ export const registry: RegistryItem[] = [
       },
     ],
     whenToUse:
+      "A single key readout at the top of a dashboard whose value keeps updating. Use `metric-ticker` for a whole row of readouts that keep refreshing; use `empty-state` to explain when there is no data.",
+    whenToUseZh:
       "仪表盘顶部的单个关键读数，数值会持续更新。一整排会不断刷新的读数用 metric-ticker；没有数据时用 empty-state 说明原因。",
   },
   {
     name: "empty-state",
     title: "Empty State",
     description:
+      "Empty state: the icon settles and stays quiet, title and description rise from below as copy changes, and container height transitions on a spring.",
+    descriptionZh:
       "空状态：图标落位后保持安静，标题与说明换文案时从下方升起，容器高度跟着弹簧过渡。",
     type: "registry:ui",
     category: "卡片",
@@ -1419,12 +1796,16 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("empty-state"),
     whenToUse:
+      "When a list, search result, or panel has no content, explain the reason in one line and offer the next action. Use `metric-card` when content exists but the metric is zero; use `skeleton` for the loading placeholder.",
+    whenToUseZh:
       "列表、搜索结果或面板没有内容时，用一句话说明原因并给出下一步动作。内容存在但指标为零时用 metric-card；加载中骨架用 skeleton。",
   },
   {
     name: "metric-ticker",
     title: "Metric Ticker",
     description:
+      "Metric ticker: a readout strip that drifts automatically, loops seamlessly or scrolls horizontally when it does not fit, and reveals a sparkline with high and low values on hover, focus, or click.",
+    descriptionZh:
       "指标带：一条会自动漂移的读数条，放不下时无缝循环或横向滚动；悬停、聚焦或点开时浮出折线与高低值。",
     type: "registry:ui",
     category: "卡片",
@@ -1432,6 +1813,8 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("metric-ticker"),
     whenToUse:
+      "Multiple live readouts across the top of a screen that do not all fit, such as latency, throughput, and error rate. Use `metric-card` for one or two fixed readouts; use an ordinary text list when readouts do not need continuous updates.",
+    whenToUseZh:
       "一屏顶部的多条实时读数，宽度不够全部铺开，例如延迟、吞吐与错误率。只有一两个读数且位置固定时用 metric-card；读数不需要持续更新时用普通的文本列表。",
   },
 ];

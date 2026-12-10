@@ -159,13 +159,15 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 | --- | --- |
 | `name` | 全小写，多词用 kebab-case，与目录名一致；`registry` 是索引路由的保留名，不能占用 |
 | `title` | 展示名，如 `Button` |
-| `description` | 一句中文，说明它做什么 |
+| `description` | 一句英文，说明它做什么；分发产物默认字段，AI 客户端直接读取 |
+| `descriptionZh` | 上面对应的一句中文，只供文档站展示 |
 | `type` | `registry:ui` / `registry:file` / `registry:lib` |
 | `category` | 只能是 `基础`、`选择`、`选择器`、`滑块`、`开关`、`文本输入`、`编辑`、`按钮`、`手势`、`菜单`、`导航`、`进度`、`卡片` |
 | `dependencies` | 源码实际 import 的 npm 包，如 `@radix-ui/react-slot`、`lucide-react` |
 | `registryDependencies` | 其他 registry 项，组件通常包含 `@uiora/cx`；`foundation` 不在这里声明，由用户主动安装一次 |
 | `files` | `path` 是仓库内路径，`target` 是用户项目中的落点 |
-| `whenToUse` | 展示在详情页的选择建议，必须写清“什么时候不用它” |
+| `whenToUse` | 展示在详情页的选择建议（英文），必须写清“什么时候不用它” |
+| `whenToUseZh` | `whenToUse` 的中文副本，只供文档站展示 |
 
 文件路径约定：
 
@@ -213,7 +215,7 @@ target: `components/uiora/${name}/${name}.tsx`
 ## 新增组件检查清单
 
 1. 新建 `registry/uiora/<name>/<name>.tsx` 与 `<name>.module.css`，只使用相对 import 与 token。
-2. 在 `registry/registry.ts` 增加条目：分类、中文描述、`dependencies`、`registryDependencies: ["@uiora/cx"]`、`files`、`whenToUse`。
+2. 在 `registry/registry.ts` 增加条目：分类、英文描述与 `descriptionZh`、`dependencies`、`registryDependencies: ["@uiora/cx"]`、`files`、`whenToUse` 与 `whenToUseZh`。
 3. 运行 `npm run check`，确认 registry 与安装冒烟都通过。
 4. 切换到 uiora-web：`npm run fetch:registry`，补 `content/props.ts`、`content/a11y.ts`、`examples.tsx`，运行 `npm run check` 与 `npm run dev`。
 5. 在 uiora-web 中检查 `/components/<name>` 与 `/r/<name>.json` 均正常。

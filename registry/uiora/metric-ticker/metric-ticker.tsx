@@ -26,37 +26,37 @@ import { motionTokens } from "../lib/motion-tokens";
 import styles from "./metric-ticker.module.css";
 
 export interface TickerMetric {
-  /** 稳定标识，用于跨更新匹配同一个指标。 */
+  /** Stable id used to match the same metric across updates. */
   id: string;
-  /** 指标名，建议两到三个词。 */
+  /** Metric name; two or three words works best. */
   label: string;
-  /** 当前读数。 */
+  /** Current reading. */
   value: number;
-  /** 数值格式，例如货币、百分比或毫秒。 */
+  /** Number format, such as currency, percent, or milliseconds. */
   format?: Intl.NumberFormatOptions;
-  /** 变化量的读法：相对上一次的百分比，或自身格式的绝对差值。 */
+  /** How to read the change: a percent relative to the previous value, or an absolute difference in the value's own format. */
   delta?: "percent" | "absolute";
-  /** 哪个方向是好消息。延迟、错误率这类指标设为 down。 */
+  /** Which direction is good news. Set metrics like latency and error rate to down. */
   positive?: "up" | "down";
-  /** 近期数值，旧值在前，用于展开面板里的折线。 */
+  /** Recent values, oldest first, used for the sparkline in the expanded panel. */
   history?: readonly number[];
-  /** 面板顶部的上下文，默认显示保留了多少次更新。 */
+  /** Context at the top of the panel; by default shows how many updates were kept. */
   caption?: string;
 }
 
 export interface MetricTickerProps {
   metrics: readonly TickerMetric[];
-  /** 放不下时的行为：缓慢跑马灯，或可横向滚动的吸附列表。 */
+  /** Behavior when space runs out: a slow marquee, or a snap-scrolling horizontal list. */
   overflow?: "marquee" | "scroll";
-  /** 跑马灯速度，像素每秒。 */
+  /** Marquee speed, in pixels per second. */
   speed?: number;
-  /** 变化量保持强调的时长，毫秒。 */
+  /** How long the change stays emphasized, in milliseconds. */
   flashDuration?: number;
-  /** 未传 history 时自行保留的折线点数。 */
+  /** Number of sparkline points kept internally when no history is passed. */
   historyLength?: number;
-  /** 数字格式化的 locale，默认固定，保证服务端与客户端一致。 */
+  /** Number formatting locale; fixed by default so the server and client match. */
   locale?: string;
-  /** 整条指标带的区域名称。 */
+  /** Accessible region name for the whole ticker. */
   label?: string;
   className?: string;
   style?: CSSProperties;
@@ -93,7 +93,7 @@ function deltaFor(metric: TickerMetric, previous: number): Delta | null {
   const direction: 1 | -1 = difference > 0 ? 1 : -1;
   const percentMetric = metric.format?.style === "percent";
   if (metric.delta === "absolute") {
-    // 百分比指标写成百分点，沿用该指标自身的小数位，避免 0.02 被压成 0。
+    // Percent metrics are written as percentage points, keeping the metric's own decimals so 0.02 is not flattened to 0.
     return percentMetric
       ? {
           amount: Math.abs(difference * 100),
@@ -119,7 +119,7 @@ function deltaFor(metric: TickerMetric, previous: number): Delta | null {
   };
 }
 
-/** 把格式化后的数字拆成按位编号的数字列，999 → 1,000 时个位仍是原来的个位。 */
+/** Splits the formatted number into position-indexed digit columns, so the ones digit stays the same ones digit going 999 → 1,000. */
 function partsFor(
   value: number,
   format: Intl.NumberFormatOptions | undefined,
@@ -162,7 +162,7 @@ function partsFor(
   });
 }
 
-/** 数字轮上的一个字形。它与轮子当前位置的偏移决定停在哪里、有多可见。 */
+/** One glyph on a digit wheel. Its offset from the wheel's current position decides where it rests and how visible it is. */
 function Glyph({
   position,
   digit,
@@ -202,7 +202,7 @@ const presence = {
   exit: { width: 0, opacity: 0 },
 };
 
-/** 数字列。它始终朝整个数字变化的方向转动，并按里程表的方式从 9 环绕到 0。 */
+/** Digit column. It always turns toward the direction the whole number changed, wrapping 9 to 0 like an odometer. */
 function Column({
   digit,
   direction,
@@ -241,7 +241,7 @@ function Column({
   );
 }
 
-/** 可滚动的读数。数字变化时逐位转动，位数增减时宽度弹簧展开。 */
+/** Scrollable reading. Digits roll in place as values change and the width springs open when the digit count grows. */
 function RollingValue({
   value,
   format,
@@ -394,7 +394,7 @@ export function MetricTicker({
     ? activeId
     : metrics[0]?.id;
 
-  /* 变化：登记新的变化量、历史与闪烁，id 相同的指标跨更新匹配。 */
+  /* Change: register the new delta, history, and flash; metrics with the same id match across updates. */
   useEffect(() => {
     let touched = false;
     const nextDeltas: Record<string, Delta> = {};
@@ -453,7 +453,7 @@ export function MetricTicker({
     [],
   );
 
-  /* 放不下时才切换模式，用 ResizeObserver 测量，而不是断点。 */
+  /* Switch modes only when space runs out, measured with a ResizeObserver rather than breakpoints. */
   useLayoutEffect(() => {
     const viewport = viewportRef.current;
     const group = firstGroup.current;
@@ -504,7 +504,7 @@ export function MetricTicker({
     return () => observer.disconnect();
   }, []);
 
-  /* 面板贴着它的指标；跑马灯里每帧跟随，键盘切换时平滑滑过去。 */
+  /* The panel sticks to its metric; inside the marquee it follows every frame and slides smoothly on keyboard changes. */
   const place = useCallback((glide: boolean) => {
     const root = rootRef.current;
     const id = openRef.current;
@@ -538,7 +538,7 @@ export function MetricTicker({
       ? Math.max(1, Math.ceil(dims.width / dims.natural) + 1)
       : 1;
 
-  /* 跑马灯：一个 rAF 循环写一个 transform。速度向目标缓动，键盘聚焦时滑到目标位置。 */
+  /* Marquee: one rAF loop writes a single transform. Speed eases toward the target, and keyboard focus slides to the target position. */
   useEffect(() => {
     if (mode !== "marquee") return;
     const track = trackRef.current;
@@ -598,7 +598,7 @@ export function MetricTicker({
     }
   };
 
-  /* 指针：超过 5px 才算拖动，松手把带阻尼的甩动速度交还循环，再缓回稳定漂移。 */
+  /* Pointer: past 5px counts as a drag; on release the damped fling velocity goes back to the loop, then eases to the steady drift. */
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (mode !== "marquee" || event.button !== 0) return;
     dragStart.current = {
@@ -624,7 +624,7 @@ export function MetricTicker({
     const now = performance.now();
     const dx = event.clientX - drag.lastX;
     const dt = Math.max((now - drag.lastTime) / 1000, 0.001);
-    // 速度记在“offset 每秒减少多少”这一侧，向右甩是负值，松手后继续向右。
+    // Velocity lives on the "offset decreases per second" side, so a fling to the right is negative and continues right after release.
     drag.velocity = Math.max(
       -1600,
       Math.min(1600, 0.6 * drag.velocity + 0.4 * (-dx / dt)),
@@ -655,7 +655,7 @@ export function MetricTicker({
     if (!width) return;
     const view = viewport.getBoundingClientRect();
     const rect = button.getBoundingClientRect();
-    // 目标项滑到视口中间，再在等价位置里取最短的一条路。
+    // Slide the target item to the center of the viewport, then take the shortest path among equivalent positions.
     const shift = view.width / 2 - (rect.left - view.left + rect.width / 2);
     const delta =
       ((shift + width / 2) % width + width) % width - width / 2;

@@ -43,14 +43,14 @@ export const PAD_WIDTH = 600;
 export const PAD_HEIGHT = 260;
 
 const INK: Record<InkColor, { label: string; export: string }> = {
-  black: { label: "黑色墨水", export: "#17171a" },
-  blue: { label: "蓝色墨水", export: "#1d3fae" },
-  violet: { label: "紫色墨水", export: "#5b35c8" },
+  black: { label: "Black ink", export: "#17171a" },
+  blue: { label: "Blue ink", export: "#1d3fae" },
+  violet: { label: "Violet ink", export: "#5b35c8" },
 };
 const WIDTHS: Record<InkWidth, { label: string; size: number }> = {
-  fine: { label: "细笔", size: 3.4 },
-  medium: { label: "中笔", size: 5.6 },
-  bold: { label: "粗笔", size: 8.4 },
+  fine: { label: "Fine tip", size: 3.4 },
+  medium: { label: "Medium tip", size: 5.6 },
+  bold: { label: "Bold tip", size: 8.4 },
 };
 const COLORS = Object.keys(INK) as InkColor[];
 const SIZES = Object.keys(WIDTHS) as InkWidth[];
@@ -214,7 +214,7 @@ export function signatureToSvg(strokes: InkStroke[]) {
 export function signatureToPng(strokes: InkStroke[], scale = 3): Promise<Blob> {
   const svg = signatureToSvg(strokes);
   const bounds = inkBounds(strokes);
-  if (!svg || !bounds) return Promise.reject(new Error("签名板还没有内容"));
+  if (!svg || !bounds) return Promise.reject(new Error("The signature pad is empty"));
   const url = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   return new Promise<Blob>((resolve, reject) => {
     const image = new Image();
@@ -225,15 +225,15 @@ export function signatureToPng(strokes: InkStroke[], scale = 3): Promise<Blob> {
       canvas.height = bounds.height * scale;
       const context = canvas.getContext("2d");
       if (!context) {
-        reject(new Error("无法导出图片"));
+        reject(new Error("Could not export the image"));
         return;
       }
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("无法导出图片"))), "image/png");
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error("Could not export the image"))), "image/png");
     };
     image.onerror = () => {
       URL.revokeObjectURL(url);
-      reject(new Error("无法导出图片"));
+      reject(new Error("Could not export the image"));
     };
     image.src = url;
   });
@@ -281,7 +281,7 @@ function useReducedFlag() {
 }
 
 export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(function SignaturePad(
-  { signer, hint = "在此签名", defaultColor = "black", defaultWidth = "medium", onChange, fileName = "signature", label = "签名板", className },
+  { signer, hint = "Sign here", defaultColor = "black", defaultWidth = "medium", onChange, fileName = "signature", label = "Signature pad", className },
   ref,
 ) {
   const uid = useId().replace(/[^a-zA-Z0-9-]/g, "");
@@ -385,7 +385,7 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
     commit([...strokes, current.stroke], current.stroke.id);
     liveRef.current?.setAttribute("d", "");
     setDrawing(false);
-    setStatus(`已添加一笔，共 ${strokes.length + 1} 笔`);
+    setStatus(`Stroke added, ${strokes.length + 1} total`);
   }
 
   function undo() {
@@ -397,7 +397,7 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
         ? { past: current.past.slice(0, -1), present: current.past[current.past.length - 1] as InkStroke[], future: [current.present, ...current.future], fresh: null }
         : current,
     );
-    setStatus("已撤销");
+    setStatus("Undone");
   }
 
   function redo() {
@@ -409,7 +409,7 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
         ? { past: [...current.past, current.present], present: current.future[0] as InkStroke[], future: current.future.slice(1), fresh: null }
         : current,
     );
-    setStatus("已重做");
+    setStatus("Redone");
   }
 
   function clear() {
@@ -420,7 +420,7 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
       wipeAnimation.current = null;
       commit([]);
       setWiping(false);
-      setStatus("已清除签名，撤销可以恢复");
+      setStatus("Signature cleared; undo to restore");
       if (node) requestAnimationFrame(() => requestAnimationFrame(() => { node.style.clipPath = ""; }));
     };
     if (!node || reduced) {
@@ -436,7 +436,7 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
   function toggleReplay() {
     if (replaying) {
       stopReplay();
-      setStatus("已停止回放");
+      setStatus("Replay stopped");
       return;
     }
     if (empty) return;
@@ -456,12 +456,12 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
     const at = (index: number) => { const offset = offsets[index]; return offset === undefined ? 0 : offset * scale; };
     const finalOffsets = offsets.map((_, index) => at(index));
     const start = performance.now();
-    setStatus("正在回放签名");
+    setStatus("Replaying signature");
     const tick = (now: number) => {
       const elapsed = (now - start) / scale;
       if (elapsed >= total) {
         setReplay(null);
-        setStatus("回放结束");
+        setStatus("Replay finished");
         return;
       }
       setReplay({ at: elapsed, offsets: finalOffsets });
@@ -478,10 +478,10 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
       const blob = kind === "svg" ? new Blob([signatureToSvg(strokes)], { type: "image/svg+xml" }) : await signatureToPng(strokes);
       download(blob, `${fileName}.${kind}`);
       setSaved(kind);
-      setStatus(`已保存 ${fileName}.${kind}`);
+      setStatus(`Saved ${fileName}.${kind}`);
     } catch {
       setSaved("failed");
-      setStatus("导出失败，请重试");
+      setStatus("Export failed, please try again");
     }
     savedTimer.current = window.setTimeout(() => setSaved(null), 1800);
   }
@@ -501,7 +501,7 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
       clear();
     } else if (event.key === "Escape" && replaying) {
       stopReplay();
-      setStatus("已停止回放");
+      setStatus("Replay stopped");
     }
   }
 
@@ -540,8 +540,8 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
         className={styles.pad}
         tabIndex={0}
         role="img"
-        aria-roledescription="签名板"
-        aria-label={`${label}。${empty ? "空白。" : `共 ${strokes.length} 笔。`}可以用指针、触控笔或手指绘制。`}
+        aria-roledescription="Signature pad"
+        aria-label={`${label}. ${empty ? "Empty. " : `${strokes.length} strokes. `}Draw with a pointer, stylus, or finger.`}
         aria-describedby={`${uid}-keys`}
         data-drawing={drawing ? "" : undefined}
         onPointerDown={onPointerDown}
@@ -603,10 +603,10 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
       <div className={styles.toolbar}>
         <div className={styles.group}>
           <Choice
-            label="墨水颜色"
+            label="Ink color"
             options={COLORS}
             value={color}
-            onChange={(next) => { setColor(next); setStatus(`已选择${INK[next].label}`); }}
+            onChange={(next) => { setColor(next); setStatus(`Selected ${INK[next].label}`); }}
             layoutId={`${uid}-color`}
             reduced={reduced}
             render={(option) => <span className={styles.swatch} data-color={option} />}
@@ -614,10 +614,10 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
           />
           <span className={styles.divider} aria-hidden="true" />
           <Choice
-            label="笔画粗细"
+            label="Stroke width"
             options={SIZES}
             value={width}
-            onChange={(next) => { setWidth(next); setStatus(`已选择${WIDTHS[next].label}`); }}
+            onChange={(next) => { setWidth(next); setStatus(`Selected ${WIDTHS[next].label}`); }}
             layoutId={`${uid}-width`}
             reduced={reduced}
             render={(option) => <span className={styles.weight} style={{ width: WIDTHS[option].size + 2, height: WIDTHS[option].size + 2 }} />}
@@ -625,23 +625,23 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
           />
         </div>
         <div className={styles.group}>
-          <IconButton label="撤销" onClick={undo} disabled={!history.past.length || wiping}><Undo2 size={18} strokeWidth={1.75} aria-hidden="true" /></IconButton>
-          <IconButton label="重做" onClick={redo} disabled={!history.future.length || wiping}><Redo2 size={18} strokeWidth={1.75} aria-hidden="true" /></IconButton>
-          <IconButton label={replaying ? "停止回放" : "回放签名"} onClick={toggleReplay} disabled={empty || wiping} pressed={replaying}>
+          <IconButton label="Undo" onClick={undo} disabled={!history.past.length || wiping}><Undo2 size={18} strokeWidth={1.75} aria-hidden="true" /></IconButton>
+          <IconButton label="Redo" onClick={redo} disabled={!history.future.length || wiping}><Redo2 size={18} strokeWidth={1.75} aria-hidden="true" /></IconButton>
+          <IconButton label={replaying ? "Stop replay" : "Replay signature"} onClick={toggleReplay} disabled={empty || wiping} pressed={replaying}>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span key={replaying ? "stop" : "play"} className={styles.swap} initial={{ opacity: 0, scale: 0.6 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.6 }} transition={t}>
                 {replaying ? <Square size={15} strokeWidth={1.75} aria-hidden="true" /> : <Play size={17} strokeWidth={1.75} aria-hidden="true" />}
               </motion.span>
             </AnimatePresence>
           </IconButton>
-          <IconButton label="清除签名" onClick={clear} disabled={empty || wiping}><Eraser size={18} strokeWidth={1.75} aria-hidden="true" /></IconButton>
+          <IconButton label="Clear signature" onClick={clear} disabled={empty || wiping}><Eraser size={18} strokeWidth={1.75} aria-hidden="true" /></IconButton>
         </div>
       </div>
 
       <div className={styles.exports}>
-        <span className={styles.exportLabel}>保存为</span>
+        <span className={styles.exportLabel}>Save as</span>
         {(["png", "svg"] as const).map((kind) => (
-          <button key={kind} type="button" className={styles.export} onClick={() => void save(kind)} disabled={empty} aria-label={`下载 ${kind.toUpperCase()}`}>
+          <button key={kind} type="button" className={styles.export} onClick={() => void save(kind)} disabled={empty} aria-label={`Download ${kind.toUpperCase()}`}>
             <AnimatePresence mode="popLayout" initial={false}>
               <motion.span
                 key={saved === kind ? "done" : saved === "failed" ? "failed" : "idle"}
@@ -654,7 +654,7 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
                 {saved === kind ? (
                   <>
                     <Check size={15} strokeWidth={1.75} aria-hidden="true" />
-                    已保存
+                    Saved
                   </>
                 ) : (
                   <>
@@ -667,7 +667,7 @@ export const SignaturePad = forwardRef<HTMLDivElement, SignaturePadProps>(functi
           </button>
         ))}
       </div>
-      <p id={`${uid}-keys`} className={styles.srOnly}>按 Control 或 Command + Z 撤销，加 Shift 重做，Delete 清除。</p>
+      <p id={`${uid}-keys`} className={styles.srOnly}>Press Control or Command + Z to undo, add Shift to redo, and Delete to clear.</p>
       <p className={styles.srOnly} role="status" aria-live="polite">{status}</p>
     </div>
   );

@@ -1,4 +1,4 @@
-/* 组合键是一排键帽，单个键是一顶键帽。一切都从 --kbd-h 推算，键帽可与正文基线对齐。 */
+/* A combo is a row of keycaps; a single key is one keycap. Everything derives from --kbd-h, so caps line up with the text baseline. */
 .kbd {
   --kbd-h: 22px;
   --kbd-pad: 6px;
@@ -45,7 +45,7 @@
   display: inline-flex;
 }
 
-/* 键帽停在一条发丝台阶上。按下时快速落到台阶上，松开后弹回。 */
+/* The cap rests on a hairline ledge. Pressing drops it quickly onto the ledge; releasing springs it back. */
 .key {
   --kbd-face: var(--surface);
   --kbd-edge: color-mix(in oklab, var(--foreground) 13%, var(--surface));
@@ -76,7 +76,7 @@
   box-shadow: 0 0 0 var(--kbd-under);
   background: color-mix(in oklab, var(--foreground) 4%, var(--kbd-face));
   color: var(--foreground);
-  transition-duration: 50ms; /* 键帽触底比任何界面 token 都快，像真实开关 */
+  transition-duration: 50ms; /* The cap bottoms out faster than any UI token, like a real switch */
   transition-timing-function: var(--ease-standard);
 }
 

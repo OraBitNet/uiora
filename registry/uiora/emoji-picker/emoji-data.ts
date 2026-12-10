@@ -1576,21 +1576,21 @@ const RAW = `😀|grinning face|face,grin|0|
 🆚|VS button|versus,vs,vs button|6|
 🈁|Japanese “here” button|japanese,japanese “here” button,katakana,“here”,ココ|6|
 🈂️|Japanese “service charge” button|japanese,japanese “service charge” button,katakana,“service charge”,サ|6|
-🈷️|Japanese “monthly amount” button|ideograph,japanese,japanese “monthly amount” button,“monthly amount”,月|6|
-🈶|Japanese “not free of charge” button|ideograph,japanese,japanese “not free of charge” button,“not free of charge”,有|6|
-🈯️|Japanese “reserved” button|ideograph,japanese,japanese “reserved” button,“reserved”,指|6|
-🉐|Japanese “bargain” button|ideograph,japanese,japanese “bargain” button,“bargain”,得|6|
-🈹|Japanese “discount” button|ideograph,japanese,japanese “discount” button,“discount”,割|6|
-🈚️|Japanese “free of charge” button|ideograph,japanese,japanese “free of charge” button,“free of charge”,無|6|
-🈲|Japanese “prohibited” button|ideograph,japanese,japanese “prohibited” button,“prohibited”,禁|6|
-🉑|Japanese “acceptable” button|ideograph,japanese,japanese “acceptable” button,“acceptable”,可|6|
-🈸|Japanese “application” button|ideograph,japanese,japanese “application” button,“application”,申|6|
-🈴|Japanese “passing grade” button|ideograph,japanese,japanese “passing grade” button,“passing grade”,合|6|
-🈳|Japanese “vacancy” button|ideograph,japanese,japanese “vacancy” button,“vacancy”,空|6|
-㊗️|Japanese “congratulations” button|ideograph,japanese,japanese “congratulations” button,“congratulations”,祝|6|
-㊙️|Japanese “secret” button|ideograph,japanese,japanese “secret” button,“secret”,秘|6|
-🈺|Japanese “open for business” button|ideograph,japanese,japanese “open for business” button,“open for business”,営|6|
-🈵|Japanese “no vacancy” button|ideograph,japanese,japanese “no vacancy” button,“no vacancy”,満|6|
+🈷️|Japanese “monthly amount” button|ideograph,japanese,japanese “monthly amount” button,“monthly amount”,month|6|
+🈶|Japanese “not free of charge” button|ideograph,japanese,japanese “not free of charge” button,“not free of charge”,have|6|
+🈯️|Japanese “reserved” button|ideograph,japanese,japanese “reserved” button,“reserved”,point|6|
+🉐|Japanese “bargain” button|ideograph,japanese,japanese “bargain” button,“bargain”,get|6|
+🈹|Japanese “discount” button|ideograph,japanese,japanese “discount” button,“discount”,cut|6|
+🈚️|Japanese “free of charge” button|ideograph,japanese,japanese “free of charge” button,“free of charge”,nothing|6|
+🈲|Japanese “prohibited” button|ideograph,japanese,japanese “prohibited” button,“prohibited”,forbidden|6|
+🉑|Japanese “acceptable” button|ideograph,japanese,japanese “acceptable” button,“acceptable”,ok|6|
+🈸|Japanese “application” button|ideograph,japanese,japanese “application” button,“application”,apply|6|
+🈴|Japanese “passing grade” button|ideograph,japanese,japanese “passing grade” button,“passing grade”,pass|6|
+🈳|Japanese “vacancy” button|ideograph,japanese,japanese “vacancy” button,“vacancy”,empty|6|
+㊗️|Japanese “congratulations” button|ideograph,japanese,japanese “congratulations” button,“congratulations”,celebrate|6|
+㊙️|Japanese “secret” button|ideograph,japanese,japanese “secret” button,“secret”,private|6|
+🈺|Japanese “open for business” button|ideograph,japanese,japanese “open for business” button,“open for business”,business|6|
+🈵|Japanese “no vacancy” button|ideograph,japanese,japanese “no vacancy” button,“no vacancy”,full|6|
 🔴|red circle|circle,geometric,red|6|
 🟠|orange circle|circle,orange|6|
 🟡|yellow circle|circle,yellow|6|

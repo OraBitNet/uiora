@@ -248,11 +248,11 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
                       transition={reduce ? fade : enter}
                     >
                       {status === "uploading" ? (
-                        <span>上传中 <motion.span className={styles.percent}>{percent}</motion.span></span>
+                        <span>Uploading <motion.span className={styles.percent}>{percent}</motion.span></span>
                       ) : status === "uploaded" ? (
-                        <><DrawnCheck reduce={reduce} /><span>已上传</span></>
+                        <><DrawnCheck reduce={reduce} /><span>Uploaded</span></>
                       ) : (
-                        <><CircleAlert className={styles.stateIcon} size={14} strokeWidth={2.25} aria-hidden="true" /><span className={styles.reason} title={item.error}><span className={styles.srOnly}>失败：</span>{item.error || "上传失败"}</span></>
+                        <><CircleAlert className={styles.stateIcon} size={14} strokeWidth={2.25} aria-hidden="true" /><span className={styles.reason} title={item.error}><span className={styles.srOnly}>Failed: </span>{item.error || "Upload failed"}</span></>
                       )}
                     </Swap>
                   </AnimatePresence>
@@ -270,7 +270,7 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
                 exit={reduce ? { opacity: 0, transition: fade } : { height: 0, opacity: 0, transition: { height: { ...collapse, delay: 0.22 }, opacity: { ...exitFast, delay: 0.16 } } }}
                 transition={reduce ? fade : { height: motionTokens.spring.smooth, opacity: enter }}
               >
-                <span className={styles.bar} role="progressbar" aria-label={`正在上传 ${item.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(target))}>
+                <span className={styles.bar} role="progressbar" aria-label={`Uploading ${item.name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(clamp(target))}>
                   <motion.span className={styles.barFill} style={{ x }} />
                 </span>
               </motion.span>
@@ -289,15 +289,15 @@ function FileRow({ item, reduce, delay, fresh, canRetry, onRemove, onRetry, remo
                 transition={reduce ? fade : { width: motionTokens.spring.smooth, opacity: enter }}
               >
                 <motion.span className={styles.retryInner} initial={reduce ? false : { scale: 0.8, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ scale: 1, filter: "blur(0px)" }} transition={reduce ? instant : motionTokens.spring.snappy}>
-                  <button type="button" className={styles.retry} onClick={onRetry} aria-label={`重试 ${item.name}`} title="重试">
+                  <button type="button" className={styles.retry} onClick={onRetry} aria-label={`Retry ${item.name}`} title="Retry">
                     <RotateCw size={14} strokeWidth={2} aria-hidden="true" />
-                    <span className={styles.retryLabel}>重试</span>
+                    <span className={styles.retryLabel}>Retry</span>
                   </button>
                 </motion.span>
               </motion.span>
             ) : null}
           </AnimatePresence>
-          <button ref={removeRef} type="button" className={styles.remove} onClick={onRemove} aria-label={`移除 ${item.name}`} title="移除">
+          <button ref={removeRef} type="button" className={styles.remove} onClick={onRemove} aria-label={`Remove ${item.name}`} title="Remove">
             <X size={16} strokeWidth={1.75} aria-hidden="true" />
           </button>
         </span>
@@ -314,8 +314,8 @@ export const FileDropzone = forwardRef<HTMLDivElement, FileDropzoneProps>(functi
     multiple = true,
     maxFiles = 5,
     onFilesChange,
-    label = "添加文件",
-    description = "拖入文件，或从设备中选择",
+    label = "Add files",
+    description = "Drag files here, or choose from your device",
     defaultItems,
     onUpload,
     maxSize,
@@ -356,9 +356,9 @@ export const FileDropzone = forwardRef<HTMLDivElement, FileDropzoneProps>(functi
   }, []);
 
   const noteCopy = note ?? [
-    accept ? accept.split(",").map((token) => token.trim()).filter(Boolean).map((token) => (token === "image/*" ? "图片" : token.startsWith(".") ? token.slice(1).toUpperCase() : token)).join("、") : null,
-    maxSize ? `单个不超过 ${formatFileSize(maxSize)}` : null,
-    `最多 ${maxFiles} 个`,
+    accept ? accept.split(",").map((token) => token.trim()).filter(Boolean).map((token) => (token === "image/*" ? "Images" : token.startsWith(".") ? token.slice(1).toUpperCase() : token)).join(", ") : null,
+    maxSize ? `Up to ${formatFileSize(maxSize)} each` : null,
+    `Up to ${maxFiles} files`,
   ].filter(Boolean).join(" · ");
 
   function publish(next: FileDropzoneItem[]) {
@@ -383,11 +383,11 @@ export const FileDropzone = forwardRef<HTMLDivElement, FileDropzoneProps>(functi
       if (controller.signal.aborted) return;
       updateItem(item.id, { status: "uploading", progress: 100 });
       window.setTimeout(() => updateItem(item.id, { status: "uploaded", progress: 100 }), 260);
-      setAnnouncement(`${item.name} 上传完成`);
+      setAnnouncement(`${item.name} uploaded`);
     } catch (uploadError) {
       if (controller.signal.aborted) return;
-      updateItem(item.id, { status: "failed", error: uploadError instanceof Error ? uploadError.message : "上传失败", retryable: true });
-      setAnnouncement(`${item.name} 上传失败`);
+      updateItem(item.id, { status: "failed", error: uploadError instanceof Error ? uploadError.message : "Upload failed", retryable: true });
+      setAnnouncement(`${item.name} failed to upload`);
     } finally {
       controllers.current.delete(item.id);
     }
@@ -401,15 +401,15 @@ export const FileDropzone = forwardRef<HTMLDivElement, FileDropzoneProps>(functi
     const slots = Math.max(0, maxFiles - items.length);
     for (const file of multiple ? files : files.slice(0, 1)) {
       if (accept && !matchesAccept(file, accept)) {
-        problems.push(`${file.name} 的格式不受支持`);
+        problems.push(`${file.name} is not a supported format`);
         continue;
       }
       if (maxSize && file.size > maxSize) {
-        problems.push(`${file.name} 超过 ${formatFileSize(maxSize)}`);
+        problems.push(`${file.name} exceeds ${formatFileSize(maxSize)}`);
         continue;
       }
       if (accepted.length >= slots) {
-        problems.push(`最多只能添加 ${maxFiles} 个文件`);
+        problems.push(`You can add up to ${maxFiles} files`);
         break;
       }
       accepted.push(file);
@@ -433,7 +433,7 @@ export const FileDropzone = forwardRef<HTMLDivElement, FileDropzoneProps>(functi
       return { id, name: file.name, size: file.size, status: onUpload ? ("uploading" as const) : undefined, progress: onUpload ? 0 : undefined, file, preview };
     });
     publish([...items, ...added]);
-    setAnnouncement(`已添加 ${added.length} 个文件`);
+    setAnnouncement(`Added ${added.length} files`);
     for (const item of added) void startUpload(item);
   }
 
@@ -448,7 +448,7 @@ export const FileDropzone = forwardRef<HTMLDivElement, FileDropzoneProps>(functi
     const index = items.findIndex((entry) => entry.id === item.id);
     const next = items.filter((entry) => entry.id !== item.id);
     publish(next);
-    setAnnouncement(`${item.name} 已移除`);
+    setAnnouncement(`${item.name} removed`);
     const survivor = next[Math.min(index, next.length - 1)];
     requestAnimationFrame(() => {
       if (!survivor) {
@@ -590,7 +590,7 @@ export const FileDropzone = forwardRef<HTMLDivElement, FileDropzoneProps>(functi
             )}
           </AnimatePresence>
           <strong className={styles.label}>
-            <TextSwap text={dragging ? dropLabel ?? "松开即可添加" : label} className={styles.labelText} reduce={reduce} />
+            <TextSwap text={dragging ? dropLabel ?? "Release to add" : label} className={styles.labelText} reduce={reduce} />
           </strong>
           <span id={descriptionId} className={styles.hint}>{description}</span>
           <AnimatePresence initial={false}>

@@ -41,6 +41,7 @@ try {
 }
 
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const CJK = /[\u4e00-\u9fff]/;
 const PACKAGE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 const ITEM_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
 const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
@@ -130,6 +131,20 @@ for (const item of registry) {
   if (!CATEGORIES.has(item.category)) fail(`${where}: category 非法`);
   if (item.type === "registry:ui" && !item.whenToUse?.trim()) {
     fail(`${where}: registry:ui 必须提供 whenToUse`);
+  }
+
+  // 产物默认字段是英文，中文副本只给文档站用；两者都不能缺，也不能放反。
+  if (!item.descriptionZh?.trim()) {
+    fail(`${where}: 缺少 descriptionZh（站点的中文描述）`);
+  }
+  if (CJK.test(item.description) || CJK.test(item.descriptionZh) === false) {
+    fail(`${where}: description 必须是英文，中文写进 descriptionZh`);
+  }
+  if (item.whenToUse && !item.whenToUseZh?.trim()) {
+    fail(`${where}: 提供了 whenToUse 就必须同时提供 whenToUseZh`);
+  }
+  if (item.whenToUseZh && CJK.test(item.whenToUse)) {
+    fail(`${where}: whenToUse 必须是英文，中文写进 whenToUseZh`);
   }
 
   for (const dependency of item.dependencies ?? []) {
