@@ -15,13 +15,14 @@ concurrency:
 
 jobs:
   # 任务名保持 "Check and build"：main 的分支保护把它设为必需检查，改名会让 PR 永远等不到该状态。
-  # registry.orabit.net 由 Cloudflare Pages 项目 uiora-registry 的 Git 集成发布：
-  # 生产分支 main，构建命令 npm run registry:build，输出目录 public，NODE_VERSION=22。
-  # 因此 CI 只做校验，不再持有部署凭据；手动发布用 npm run registry:deploy。
   check:
     name: Check and build
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    # 部署凭据放在 job 级 env，这样 step 的 if 能读到是否已配置。
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v7
 
@@ -35,3 +36,18 @@ jobs:
 
       - name: Check
         run: npm run check
+
+      - name: Build registry
+        run: npm run registry:build
+
+      # registry.orabit.net 是 Cloudflare Pages（Direct Upload）项目 uiora-registry。
+      # 只有 main 的推送部署；PR 只跑校验，避免用别人的提交覆盖产物。
+      # 仓库需配置 CLOUDFLARE_API_TOKEN 与 CLOUDFLARE_ACCOUNT_ID 两个 secrets；
+      # 未配置时跳过部署并给出警告，避免 main 因部署环节变红。
+      - name: Cloudflare secrets missing
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CLOUDFLARE_API_TOKEN == ''
+        run: echo "::warning::未配置 CLOUDFLARE_API_TOKEN / CLOUDFLARE_ACCOUNT_ID，跳过 registry 部署。"
+
+      - name: Deploy registry
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.CLOUDFLARE_API_TOKEN != ''
+        run: npx wrangler pages deploy public --project-name uiora-registry --branch main
