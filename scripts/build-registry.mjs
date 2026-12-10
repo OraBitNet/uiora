@@ -12,11 +12,13 @@ import path from "node:path";
 import { registry } from "../registry/registry.ts";
 
 const ROOT = process.cwd();
-const OUT = path.join(ROOT, "public", "r");
+const PUBLIC = path.join(ROOT, "public");
+const OUT = path.join(PUBLIC, "r");
 const REGISTRY_ROOT = path.join(ROOT, "registry");
 
 if (process.argv.includes("--clean")) {
   await rm(OUT, { recursive: true, force: true });
+  await rm(path.join(PUBLIC, "llms.txt"), { force: true });
   console.log("Registry clean: public/r 已删除，开发环境使用动态路由。");
   process.exit(0);
 }
@@ -91,9 +93,10 @@ await writeFile(
   )}\n`,
 );
 
-// 静态托管把 public/r 映射到站点根，因此这份文件即 registry.orabit.net/llms.txt。
+// 分发域名把 public 映射到站点根，所以 llms.txt 放在 public 根：
+// registry.orabit.net/llms.txt；组件条目仍在 /r/*.json。
 await writeFile(
-  path.join(OUT, "llms.txt"),
+  path.join(PUBLIC, "llms.txt"),
   [
     "# uiora registry",
     "",

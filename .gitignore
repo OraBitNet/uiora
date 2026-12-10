@@ -3,12 +3,14 @@
 
 # generated registry output
 /public/r
+/public/llms.txt
 
 # TypeScript
 *.tsbuildinfo
 
 # local artifacts
 /cache
+/.wrangler
 /.trae
 
 # env files
