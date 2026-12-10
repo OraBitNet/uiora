@@ -466,7 +466,11 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     const panel = Math.min(PANEL_MAX, control.offsetWidth);
     root.style.setProperty("--pi-panel-w", `${panel}px`);
     const previous = sizes.current;
-    const next = { trigger: measure.offsetWidth, lid: control.clientHeight, panel, list: face.offsetHeight };
+    // clientHeight rounds to whole pixels; when the border is fractional (fractional DPI or zoom) that rounding
+    // lets the closed surface paint over the shell's bottom border. Measure the content box exactly instead.
+    const shell = getComputedStyle(control);
+    const lid = control.offsetHeight - parseFloat(shell.borderTopWidth) - parseFloat(shell.borderBottomWidth);
+    const next = { trigger: measure.offsetWidth, lid, panel, list: face.offsetHeight };
     sizes.current = next;
     return next.trigger !== previous.trigger || next.lid !== previous.lid || next.panel !== previous.panel || (live.current.open && next.list !== previous.list);
   }, []);

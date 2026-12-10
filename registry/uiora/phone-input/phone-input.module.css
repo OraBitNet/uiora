@@ -12,7 +12,8 @@
 
 /* The anchor holds the closed button's place and springs to a new width when the calling code changes length. */
 .anchor { position: relative; flex: none; height: 100%; }
-.anchor::after { content: ""; position: absolute; top: 10px; right: 0; bottom: 10px; width: 1px; background: var(--border); transition: opacity var(--duration-fast) var(--ease-standard); }
+/* The closed surface (`.shape`, z-index 2) is the stacking parent of the lid, so it would paint over this divider and leave only the ends visible. Lift the divider above the surface so it reads as one continuous line. */
+.anchor::after { content: ""; position: absolute; z-index: 3; top: 10px; right: 0; bottom: 10px; width: 1px; background: var(--border); transition: opacity var(--duration-fast) var(--ease-standard); }
 .field[data-open] .anchor::after { opacity: 0; }
 
 /* One material for both states. Open, it steps out over the shell's own border so the two edges never double up. */
@@ -38,7 +39,8 @@
 .slot { position: relative; display: block; min-width: 0; height: 100%; flex: 1; }
 .slot[data-hidden] { opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); }
 .layer { position: absolute; inset: 0; display: flex; align-items: center; gap: 6px; }
-.flag { display: inline-grid; width: 20px; flex: none; place-items: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-body); font-size: 17px; font-weight: 400; line-height: 1; }
+/* Platform flag glyphs scale up on their own; the two-letter fallback is plain text, so it must inherit the neighbouring label size to share its baseline. */
+.flag { display: inline-grid; width: 20px; flex: none; place-items: center; font-family: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", var(--font-body); font-size: var(--text-sm); font-weight: 400; line-height: var(--leading-body); }
 .dial { font-variant-numeric: tabular-nums; }
 
 .chevron { position: absolute; top: 50%; right: 12px; display: grid; width: 16px; height: 16px; margin-top: -8px; place-items: center; color: var(--text-muted); pointer-events: none; }
