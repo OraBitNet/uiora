@@ -34,6 +34,7 @@ export interface RegistryItem {
     | "编辑"
     | "导航"
     | "展开"
+    | "卡片"
     | "浮层"
     | "消息"
     | "进度"
@@ -1368,6 +1369,70 @@ export const registry: RegistryItem[] = [
     files: ui("presence-stack"),
     whenToUse:
       "协作界面里展示「谁现在在这里」，人数会增减、状态会变化。静态成员名单用 avatar-group；只需要一个身份时用 avatar；需要从中选择某人时接上 onPersonSelect，把弹层当作轻量的在场菜单。",
+  },
+  {
+    name: "card",
+    title: "Card",
+    description:
+      "卡片：图片缓慢推近，状态词逐字滚动；在收起的详情上浮起一层，展开时卡片本身变形为阅读面板。",
+    type: "registry:ui",
+    category: "卡片",
+    dependencies: ["motion", "@radix-ui/react-dialog", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("card"),
+    whenToUse:
+      "一组并列的内容缩略，需要点开看完整详情，例如文章、项目或相册条目。内容本身就是页面主体时不要把它包成卡片；只需要一个指标读数时用 metric-card；列表为空时用 empty-state。",
+  },
+  {
+    name: "metric-card",
+    title: "Metric Card",
+    description:
+      "指标卡：数字像里程表一样逐位滚动，变化量从数值移动的方向升起，说明文字随宽度弹簧伸缩。",
+    type: "registry:ui",
+    category: "卡片",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: [
+      ...ui("metric-card"),
+      {
+        path: "registry/uiora/metric-card/animated-counter.tsx",
+        target: "components/uiora/metric-card/animated-counter.tsx",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/metric-card/animated-counter.module.css",
+        target: "components/uiora/metric-card/animated-counter.module.css",
+        type: "registry:file",
+      },
+    ],
+    whenToUse:
+      "仪表盘顶部的单个关键读数，数值会持续更新。一整排会不断刷新的读数用 metric-ticker；没有数据时用 empty-state 说明原因。",
+  },
+  {
+    name: "empty-state",
+    title: "Empty State",
+    description:
+      "空状态：图标落位后保持安静，标题与说明换文案时从下方升起，容器高度跟着弹簧过渡。",
+    type: "registry:ui",
+    category: "卡片",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("empty-state"),
+    whenToUse:
+      "列表、搜索结果或面板没有内容时，用一句话说明原因并给出下一步动作。内容存在但指标为零时用 metric-card；加载中骨架用 skeleton。",
+  },
+  {
+    name: "metric-ticker",
+    title: "Metric Ticker",
+    description:
+      "指标带：一条会自动漂移的读数条，放不下时无缝循环或横向滚动；悬停、聚焦或点开时浮出折线与高低值。",
+    type: "registry:ui",
+    category: "卡片",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("metric-ticker"),
+    whenToUse:
+      "一屏顶部的多条实时读数，宽度不够全部铺开，例如延迟、吞吐与错误率。只有一两个读数且位置固定时用 metric-card；读数不需要持续更新时用普通的文本列表。",
   },
 ];
 
