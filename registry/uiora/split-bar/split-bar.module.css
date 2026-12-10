@@ -1,0 +1,272 @@
+.root {
+  display: block;
+  margin: 0;
+  min-width: 0;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+}
+
+.title {
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 600;
+  letter-spacing: var(--tracking-body);
+}
+
+.description {
+  margin-top: var(--space-1);
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.readoutFrame {
+  position: relative;
+  min-height: 34px;
+  margin: var(--space-3) 0 var(--space-2);
+}
+
+.readout {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.readoutName {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.readoutValue {
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+}
+
+.readoutUnit {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.readoutShare {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.barFrame {
+  position: relative;
+  min-width: 0;
+}
+
+.bar {
+  position: relative;
+  display: block;
+  height: 40px;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.bar:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.segment {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition: opacity var(--duration-fast) var(--ease-out);
+  will-change: clip-path;
+}
+
+.segment[data-dim] {
+  opacity: 0.62;
+}
+
+.segmentInner {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 7px;
+  overflow: hidden;
+  color: var(--neutral-0);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.segmentShare {
+  flex: none;
+  opacity: 0.92;
+}
+
+.segmentName {
+  display: inline-block;
+  flex: none;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.emptyBarText {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.lane {
+  position: relative;
+  margin-top: 2px;
+  overflow: hidden;
+}
+
+.guides {
+  position: absolute;
+  top: 0;
+  left: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.guide {
+  fill: none;
+  stroke: var(--border-strong);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.externalLabel {
+  position: absolute;
+  top: 9px;
+  left: 0;
+  translate: -50% 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.legendItem {
+  min-width: 0;
+}
+
+.legendButton {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  max-width: 100%;
+  padding: 3px 4px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-xs);
+  letter-spacing: inherit;
+  line-height: var(--leading-tight);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+}
+
+.legendButton:hover {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.legendButton:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.legendButton[data-off] {
+  color: var(--text-muted);
+}
+
+.legendButton[data-off] .legendLabel {
+  text-decoration: line-through;
+}
+
+.swatch {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+.legendLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legendShare {
+  flex: none;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.offTag {
+  flex: none;
+  color: var(--text-muted);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 120px;
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-sm);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.dataTable {
+  border-collapse: collapse;
+  font-size: var(--text-xs);
+}
+
+.dataTable th,
+.dataTable td {
+  padding: 2px var(--space-2);
+  text-align: left;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .segment,
+  .legendButton {
+    transition: none;
+  }
+}

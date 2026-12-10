@@ -62,6 +62,7 @@ const CATEGORIES = new Set([
   "浮层",
   "消息",
   "进度",
+  "图表",
   "头像",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);

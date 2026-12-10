@@ -1,0 +1,36 @@
+.counter {
+  display: inline-flex;
+  flex-direction: column;
+  max-width: 100%;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  font-variant-numeric: tabular-nums;
+}
+
+.label {
+  max-width: 100%;
+  margin-bottom: var(--space-2);
+  overflow-wrap: anywhere;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  font-weight: 400;
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+}
+
+.value {
+  display: inline-flex;
+  align-items: flex-start;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.affix {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}

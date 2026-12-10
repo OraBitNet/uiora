@@ -40,6 +40,7 @@ export interface RegistryItem {
     | "浮层"
     | "消息"
     | "进度"
+    | "图表"
     | "头像";
   /** npm packages the installed source imports. */
   dependencies?: string[];
@@ -1816,6 +1817,268 @@ export const registry: RegistryItem[] = [
       "Multiple live readouts across the top of a screen that do not all fit, such as latency, throughput, and error rate. Use `metric-card` for one or two fixed readouts; use an ordinary text list when readouts do not need continuous updates.",
     whenToUseZh:
       "一屏顶部的多条实时读数，宽度不够全部铺开，例如延迟、吞吐与错误率。只有一两个读数且位置固定时用 metric-card；读数不需要持续更新时用普通的文本列表。",
+  },
+  {
+    name: "chart-primitives",
+    title: "Chart primitives",
+    description:
+      "Internal building blocks for charts: scales, paths, stacking, density estimation, treemap layout, tooltips, and rolling numbers. Installed automatically with every chart.",
+    descriptionZh:
+      "图表的内部构件：刻度、路径、堆叠、密度估计、树图布局、提示气泡与滚动数字。随每个图表组件自动安装。",
+    type: "registry:lib",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: [
+      {
+        path: "registry/uiora/chart-primitives/chart-primitives.tsx",
+        target: "components/uiora/chart-primitives/chart-primitives.tsx",
+        type: "registry:lib",
+      },
+      {
+        path: "registry/uiora/chart-primitives/chart-primitives.module.css",
+        target: "components/uiora/chart-primitives/chart-primitives.module.css",
+        type: "registry:file",
+      },
+    ],
+  },
+  {
+    name: "line-chart",
+    title: "Line Chart",
+    description:
+      "Line chart: smooth or straight series with an optional area fill, a synced readout column, a draggable crosshair, keyboard stepping, and a legend that toggles series.",
+    descriptionZh:
+      "折线图：平滑或直线序列，可选的面积填充，右侧同步读数栏，可拖动的十字线，键盘逐点浏览，图例可切换序列显隐。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("line-chart"),
+    whenToUse:
+      "Comparing one to four series over ordered time, where the shape of change matters more than individual values. Use `bar-chart` for discrete period totals; use `sparkline` when there is no room for axes or labels.",
+    whenToUseZh:
+      "按时间比较一到四个序列，关注变化趋势而非单点数值。按周期汇总用 bar-chart；没有轴与标签空间时用 sparkline。",
+  },
+  {
+    name: "bar-chart",
+    title: "Bar Chart",
+    description:
+      "Bar chart: rounded columns with an average reference line, a headline total that swaps to the hovered column, keyboard traversal, and a hidden data table.",
+    descriptionZh:
+      "柱状图：圆角柱体配均值参考线，头条合计会切换为当前柱的读数，支持键盘遍历，并附带隐藏数据表。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("bar-chart"),
+    whenToUse:
+      "Period totals where each bucket is a whole unit, such as daily active minutes. Use `line-chart` for continuous change across many points; use `split-bar` for the composition of a single total.",
+    whenToUseZh:
+      "每个分桶都是完整单位的周期汇总，例如每日活跃分钟数。连续变化用 line-chart；单个总量的构成用 split-bar。",
+  },
+  {
+    name: "sparkline",
+    title: "Sparkline",
+    description:
+      "Sparkline: a compact trend line with an optional soft area, an end dot, and pointer plus keyboard readout of individual points.",
+    descriptionZh:
+      "迷你趋势线：紧凑的折线，可选的淡面积与末点，支持指针拖动与键盘逐点读数。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("sparkline"),
+    whenToUse:
+      "A small trend beside a KPI value inside a card, table row, or toolbar. Use `line-chart` when axes, multiple series, or reading across time are needed.",
+    whenToUseZh:
+      "卡片、表格行或工具栏中 KPI 数值旁的小趋势。需要坐标轴、多序列或跨时间读数时用 line-chart。",
+  },
+  {
+    name: "donut-chart",
+    title: "Donut Chart",
+    description:
+      "Donut chart: a ring split into up to six segments plus Other, with a hover preview, a center share readout, and a legend that can toggle or pin segments.",
+    descriptionZh:
+      "环形图：最多六个分段加“其他”，悬停预览，中心显示份额读数，图例可切换显隐或固定分段。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("donut-chart"),
+    whenToUse:
+      "The composition of a total across a handful of categories. Use `waffle-chart` when countable units matter more than proportion; use `split-bar` when the total should read as one horizontal strip.",
+    whenToUseZh:
+      "少量分类构成一个总量的比例。关注可数的单位时用 waffle-chart；希望总量读起来是一条横条时用 split-bar。",
+  },
+  {
+    name: "streamgraph",
+    title: "Streamgraph",
+    description:
+      "Streamgraph: layered flowing bands with direct labels, a centered stack offset, and a legend that isolates a series.",
+    descriptionZh:
+      "流图：分层的流动色带，层内直接标签，堆叠居中，图例可隔离单个序列。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("streamgraph"),
+    whenToUse:
+      "How several categories rise and fall together across many periods, where the overall silhouette matters. Use `line-chart` when exact values at each date need to be compared.",
+    whenToUseZh:
+      "多个分类在较长时间里共同起伏，整体轮廓比单点数值更重要。需要逐日比较精确值用 line-chart。",
+  },
+  {
+    name: "brush-chart",
+    title: "Brush Chart",
+    description:
+      "Brush chart: a line over time with an overview strip whose window pans and resizes, annotated events, a mean line for wide windows, and full keyboard control.",
+    descriptionZh:
+      "区间刷选图：时间折线配概览条，窗口可平移与缩放，支持事件注释，宽区间显示均值线，并提供完整键盘操作。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("brush-chart"),
+    whenToUse:
+      "Exploring a long series where people need to zoom into a window and read the selected dates. Use `line-chart` when the whole range fits and no window selection is needed.",
+    whenToUseZh:
+      "探索长时间序列，需要缩放到某个窗口并读日期范围。整段能放下、不需要选窗时用 line-chart。",
+  },
+  {
+    name: "waffle-chart",
+    title: "Waffle Chart",
+    description:
+      "Waffle chart: a square grid where each cell is an equal share of the total, with a category legend, keyboard traversal, and a hovered share readout.",
+    descriptionZh:
+      "华夫图：方格网格中每格代表总量的等份，配分类图例、键盘遍历与悬停份额读数。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("waffle-chart"),
+    whenToUse:
+      "Part-to-whole with countable units, such as a ten by ten grid of one hundred. Use `donut-chart` for proportional composition with fewer categories.",
+    whenToUseZh:
+      "以可数单位表达部分与整体，例如 10×10 的百分格。分类更少、只看比例时用 donut-chart。",
+  },
+  {
+    name: "slope-chart",
+    title: "Slope Chart",
+    description:
+      "Slope chart: two columns of values joined by lines that show direction and rank change between two points in time.",
+    descriptionZh:
+      "斜率图：两列数值由斜线相连，展示两个时间点之间的方向与名次变化。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("slope-chart"),
+    whenToUse:
+      "Comparing the same set of items between two moments, especially who overtook whom. Use `bar-chart` when each moment is read on its own.",
+    whenToUseZh:
+      "比较同一组项目在两个时点的变化，尤其是谁反超了谁。每个时点独立阅读时用 bar-chart。",
+  },
+  {
+    name: "gauge",
+    title: "Gauge",
+    description:
+      "Gauge: a 270 degree arc that fills to the current value, with threshold bands, a rolling center percentage, and a range label.",
+    descriptionZh:
+      "仪表盘：270° 圆弧填充到当前值，带阈值色带、中心滚动百分比与区间标签。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("gauge"),
+    whenToUse:
+      "A single bounded reading against a known maximum, such as disk usage or a health score. Use `progress` for task completion; use `metric-card` when no range is defined.",
+    whenToUseZh:
+      "单个有界读数与已知上限比较，例如磁盘占用或健康分。任务进度用 progress；没有区间定义时用 metric-card。",
+  },
+  {
+    name: "activity-heatmap",
+    title: "Activity Heatmap",
+    description:
+      "Activity heatmap: a year of daily activity as a weekday grid, with month labels, an intensity legend, hover details, and date selection.",
+    descriptionZh:
+      "活动热力图：以星期网格呈现全年每日活动，带月份标签、强度图例、悬停详情与日期选择。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("activity-heatmap"),
+    whenToUse:
+      "Daily contribution or activity across a long range, where streaks and gaps are the story. Use `bar-chart` when a short period needs exact values.",
+    whenToUseZh:
+      "较长时间里的每日贡献或活动，连续记录与空档本身就是信息。短周期需要精确数值时用 bar-chart。",
+  },
+  {
+    name: "animated-counter",
+    title: "Animated Counter",
+    description:
+      "Animated counter: a number whose digits roll column by column when the value changes, optionally starting when it scrolls into view.",
+    descriptionZh:
+      "动态计数器：数值变化时逐位滚动，可选在进入视口时开始滚动。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("animated-counter"),
+    whenToUse:
+      "A single headline figure that updates in place, such as a fund total or a live count. Use `metric-ticker` for several readouts in a strip.",
+    whenToUseZh:
+      "原地更新的单个头条数字，例如筹款总额或实时计数。一条包含多个读数时用 metric-ticker。",
+  },
+  {
+    name: "ridgeline",
+    title: "Ridgeline",
+    description:
+      "Ridgeline: overlapping density curves, one per category, that lift on hover with a median marker and a shared value axis.",
+    descriptionZh:
+      "山脊图：每个分类一条重叠的密度曲线，悬停时抬起并显示中位数标记，共用一条数值轴。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("ridgeline"),
+    whenToUse:
+      "Comparing the distribution of many categories at once, such as latency by region. Use `bar-chart` when only the average or total matters.",
+    whenToUseZh:
+      "一次性比较多个分类的分布，例如各地区延迟。只关心均值或总量时用 bar-chart。",
+  },
+  {
+    name: "treemap",
+    title: "Treemap",
+    description:
+      "Treemap: nested rectangles sized by value, with a breadcrumb, drill-down by click or keyboard, and an optional color metric.",
+    descriptionZh:
+      "树图：按数值缩放的嵌套矩形，带面包屑，点击或键盘下钻，可选着色指标。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("treemap"),
+    whenToUse:
+      "Hierarchical composition where area should track value across many items. Use `donut-chart` for a flat handful of categories.",
+    whenToUseZh:
+      "层级构成，面积需要对应众多项目的数值。扁平且分类很少时用 donut-chart。",
+  },
+  {
+    name: "split-bar",
+    title: "Split Bar",
+    description:
+      "Split bar: one full-width strip divided by segment, with hover expansion, inline or guided labels, a crossfading readout, and a legend that can switch segments off.",
+    descriptionZh:
+      "分段条：一条全宽横条按分段划分，悬停扩张，内嵌或引导标签，读数交叉淡入，图例可关闭分段。",
+    type: "registry:ui",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/chart-primitives"],
+    files: ui("split-bar"),
+    whenToUse:
+      "The composition of one total where segments must stay comparable at a glance, such as a budget split. Use `donut-chart` when shape matters more than width.",
+    whenToUseZh:
+      "一个总量中各分段需要一眼可比，例如预算分配。更看重形状而非宽度时用 donut-chart。",
   },
 ];
 

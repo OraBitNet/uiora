@@ -1,0 +1,135 @@
+.figure {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.canvas {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  border-radius: var(--radius-sm);
+  touch-action: pan-y;
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.axis {
+  stroke: var(--border);
+  stroke-width: 1;
+}
+
+.tick {
+  fill: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.ridge {
+  fill: color-mix(
+    in oklab,
+    var(--series-1) var(--ridge-tint, 55%),
+    var(--surface)
+  );
+  stroke: var(--series-1);
+  stroke-width: 1.25;
+  stroke-linejoin: round;
+}
+
+.step {
+  fill: color-mix(
+    in oklab,
+    var(--series-1) var(--ridge-tint, 55%),
+    var(--surface)
+  );
+  opacity: 0.9;
+}
+
+.lifted {
+  fill: color-mix(in oklab, var(--series-1) 36%, var(--surface));
+  stroke: var(--series-1);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+  filter: drop-shadow(
+    0 6px 10px color-mix(in oklab, var(--foreground) 16%, transparent)
+  );
+}
+
+.halfShadow {
+  fill: color-mix(in oklab, var(--series-1) 24%, transparent);
+}
+
+.median {
+  stroke: var(--series-1);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.cursor {
+  stroke: var(--text-muted);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+  opacity: 0.75;
+}
+
+.labels {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  width: calc(var(--gutter) - var(--space-2));
+}
+
+.label {
+  position: absolute;
+  inset-inline: 0;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  height: 1.5em;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-tight);
+  text-align: end;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.label[data-active] {
+  color: var(--foreground);
+}
+
+.tipLabel {
+  margin-block-end: var(--space-1);
+  color: var(--text-muted);
+}
+
+.tipValue {
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.tipMeta {
+  color: var(--text-secondary);
+}
+
+.empty {
+  display: grid;
+  place-items: center;
+  min-height: 140px;
+  padding: var(--space-4);
+  border: 1px dashed var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
