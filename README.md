@@ -6,6 +6,8 @@
   </picture>
 </p>
 
+<p align="center"><b>中文</b> · <a href="./README.en.md">English</a></p>
+
 <p align="center">
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111111?style=flat-square"></a>
   <a href="https://registry.orabit.net"><img alt="shadcn registry: @uiora" src="https://img.shields.io/badge/shadcn%20registry-%40uiora-111111?style=flat-square"></a>
