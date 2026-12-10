@@ -1,0 +1,9 @@
+# Cloudflare Pages 头配置
+# ---------------------------------------------------------------------------
+# public/r/*.json 由 CLI（npx shadcn add <url>）与 uiora-web 的 fetch:registry 读取。
+# 允许跨域，并把边缘缓存压到 60s：发布后一分钟内即可拿到新产物，同时挡住回源压力。
+
+/r/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Cache-Control: public, max-age=60
