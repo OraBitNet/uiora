@@ -76,4 +76,41 @@ for (const item of registry) {
   );
 }
 
+// uiora-web 不再检出本仓库，只从线上产物构建。registry.ts（类型、category、
+// whenToUse）不是 shadcn item，单独随产物发布，供站点还原成 TS 源码。
+await writeFile(
+  path.join(OUT, "registry-meta.json"),
+  `${JSON.stringify(
+    {
+      generatedAt: new Date().toISOString(),
+      itemNames: registry.map((item) => item.name),
+      registrySource: await readFile(path.join(REGISTRY_ROOT, "registry.ts"), "utf8"),
+    },
+    null,
+    2,
+  )}\n`,
+);
+
+// 静态托管把 public/r 映射到站点根，因此这份文件即 registry.orabit.net/llms.txt。
+await writeFile(
+  path.join(OUT, "llms.txt"),
+  [
+    "# uiora registry",
+    "",
+    "> uiora 是以 shadcn registry 分发的 React 组件库。每个组件地址返回完整的 registry item JSON，",
+    "> 可直接用 `npx shadcn@latest add <url>` 安装。",
+    "",
+    "- 索引: https://registry.orabit.net/r/registry.json",
+    "- 文档: https://ui.orabit.net",
+    "",
+    "## Components",
+    "",
+    ...registry.map(
+      (item) =>
+        `- [${item.title}](https://registry.orabit.net/r/${item.name}.json): ${item.description}`,
+    ),
+    "",
+  ].join("\n"),
+);
+
 console.log(`Registry built: ${registry.length} items → public/r`);

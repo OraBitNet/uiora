@@ -33,7 +33,8 @@ npm run typecheck        # tsc --noEmit（覆盖 registry/ 下全部源码）
 npm run lint             # Biome lint
 npm run check:registry   # 注册表声明与实际文件是否一致
 npm run check:install    # 安装冒烟：按 target 复制并验证 import
-npm run check            # 以上四项串联，提交前必须通过
+npm run check:validate  # 构建产物并执行 shadcn registry validate
+npm run check            # 以上串联，提交前必须通过
 npm run registry:build   # 生成静态 registry JSON 到 public/r
 npm run registry:clean   # 删除 public/r
 ```
@@ -214,7 +215,7 @@ target: `components/uiora/${name}/${name}.tsx`
 1. 新建 `registry/uiora/<name>/<name>.tsx` 与 `<name>.module.css`，只使用相对 import 与 token。
 2. 在 `registry/registry.ts` 增加条目：分类、中文描述、`dependencies`、`registryDependencies: ["@uiora/cx"]`、`files`、`whenToUse`。
 3. 运行 `npm run check`，确认 registry 与安装冒烟都通过。
-4. 切换到 uiora-web：`npm run sync:registry`，补 `content/props.ts`、`content/a11y.ts`、`examples.tsx`，运行 `npm run check` 与 `npm run dev`。
+4. 切换到 uiora-web：`npm run fetch:registry`，补 `content/props.ts`、`content/a11y.ts`、`examples.tsx`，运行 `npm run check` 与 `npm run dev`。
 5. 在 uiora-web 中检查 `/components/<name>` 与 `/r/<name>.json` 均正常。
 6. 手动走一遍：深色模式、390px 宽度、键盘 Tab 焦点、disabled / loading / 错误态。
 

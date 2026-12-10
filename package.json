@@ -23,7 +23,8 @@
     "registry:clean": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-registry.mjs --clean",
     "check:registry": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-registry.mjs",
     "check:install": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-install.mjs",
-    "check": "npm run typecheck && npm run lint && npm run check:registry && npm run check:install"
+    "check:validate": "npm run registry:build && shadcn registry validate ./public/r/registry.json",
+    "check": "npm run typecheck && npm run lint && npm run check:registry && npm run check:install && npm run check:validate"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
@@ -42,6 +43,7 @@
     "motion": "^15.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
+    "shadcn": "^4.24.1",
     "typescript": "^7.0.2"
   },
   "dependencies": {
