@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" width="1280" height="360" role="img" aria-label="uiora — React components on semantic tokens, installed with shadcn">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fcfcfd"/>
+      <stop offset="1" stop-color="#f3f1fb"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.82" cy="0.18" r="0.75">
+      <stop offset="0" stop-color="#7747ff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#7747ff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="1.5" cy="1.5" r="1.2" fill="#1b1b22" fill-opacity="0.05"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="360" fill="url(#bg)"/>
+  <rect width="1280" height="360" fill="url(#dots)"/>
+  <rect width="1280" height="360" fill="url(#glow)"/>
+
+  <text x="88" y="168" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="100" font-weight="700" fill="#16161a" letter-spacing="-4">uiora</text>
+
+  <text x="92" y="224" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#45455a">React components on semantic tokens.</text>
+  <text x="92" y="262" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif" font-size="25" font-weight="500" fill="#45455a">Install with shadcn. You own the source.</text>
+
+  <g font-family="ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Consolas, monospace" font-size="15" fill="#8a8a97">
+    <text x="92" y="314">101 components · 8 accents · light · dark · reduced motion</text>
+  </g>
+
+  <g transform="translate(820 108)">
+    <circle cx="0" cy="0" r="30" fill="#3b3b3b"/>
+    <circle cx="92" cy="0" r="30" fill="#7747ff"/>
+    <circle cx="184" cy="0" r="30" fill="#0562ef"/>
+    <circle cx="276" cy="0" r="30" fill="#0db879"/>
+    <circle cx="0" cy="92" r="30" fill="#f3ad20"/>
+    <circle cx="92" cy="92" r="30" fill="#f48120"/>
+    <circle cx="184" cy="92" r="30" fill="#f15f55"/>
+    <circle cx="276" cy="92" r="30" fill="#ed4e9d"/>
+  </g>
+</svg>
