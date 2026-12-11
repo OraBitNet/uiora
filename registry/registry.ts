@@ -42,7 +42,9 @@ export interface RegistryItem {
     | "进度"
     | "图表"
     | "头像"
-    | "表格";
+    | "表格"
+    | "活动"
+    | "媒体";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -2206,6 +2208,108 @@ export const registry: RegistryItem[] = [
       "Inspecting an API response or config object inside a panel, where users need to expand, search, and copy values. Use `code-block` for source code; use `tree-view` for content that is not JSON.",
     whenToUseZh:
       "在面板里查看接口响应或配置对象，需要展开、搜索与复制取值。源码用 code-block；非 JSON 的内容用 tree-view。",
+  },
+  {
+    name: "timeline",
+    title: "Timeline",
+    description:
+      "Activity feed grouped by day, newest first, with sticky date labels, inline expandable detail, avatars or icons, and relative plus absolute times.",
+    descriptionZh:
+      "按天分组、最新在上的活动流，日期标签吸附滚动区，详情原地展开，行内显示头像或图标、相对时间与完整时间。",
+    type: "registry:ui",
+    category: "活动",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("timeline"),
+    whenToUse:
+      "Showing who changed what over time on a project, ticket, or order, where the newest entry matters most. Use `comment-thread` when entries are replies people write to each other.",
+    whenToUseZh:
+      "展示项目、工单或订单上随时间发生的变更，最新一条最重要。条目是人与人之间的回复时用 comment-thread。",
+  },
+  {
+    name: "comment-thread",
+    title: "Comment Thread",
+    description:
+      "Nested comments with collapsible replies, reactions and rolling counts, in-place edit and delete, `@` mention suggestions, a composer, and a Resolve state that folds the thread into a chip.",
+    descriptionZh:
+      "嵌套评论：回复可折叠，表情反应计数滚动更新，就地编辑与删除，输入 `@` 出现人物候选，带 composer，Resolve 后整帖折叠为 chip。",
+    type: "registry:ui",
+    category: "活动",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("comment-thread"),
+    whenToUse:
+      "Discussion attached to a document, design, or issue, where threads are resolved rather than endless. Use `chat-thread` for realtime messaging; use `timeline` for system activity.",
+    whenToUseZh:
+      "附在文档、设计稿或 issue 上的讨论，需要把线程标记为已解决。实时聊天用 chat-thread；系统动态用 timeline。",
+  },
+  {
+    name: "chat-thread",
+    title: "Chat Thread",
+    description:
+      "Messaging thread with grouped messages, date separators, reactions, read receipts, typing indicator, image and file attachments, a jump-to-latest pill, and a composer that sends on Enter.",
+    descriptionZh:
+      "聊天线程：消息分组、日期分隔、表情反应、已读回执、正在输入、图片与文件附件、回到最新气泡，composer 按 Enter 发送。",
+    type: "registry:ui",
+    category: "活动",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("chat-thread"),
+    whenToUse:
+      "Realtime one-to-one or small-group conversation inside a product. Use `comment-thread` for threaded discussion on an object; use `timeline` for read-only activity.",
+    whenToUseZh:
+      "产品内的实时单聊或小群聊。对象上的可回复讨论用 comment-thread；只读动态用 timeline。",
+  },
+  {
+    name: "image-compare",
+    title: "Image Compare",
+    description:
+      "Two stacked media layers with a draggable divider, horizontal or vertical orientation, spring settling, edge resistance, and a focusable slider handle for the keyboard.",
+    descriptionZh:
+      "两层媒体叠放，分隔条可拖拽，支持水平与垂直方向，松手后弹簧落位、到边有橡皮筋，手柄可聚焦并用键盘控制。",
+    type: "registry:ui",
+    category: "媒体",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("image-compare"),
+    whenToUse:
+      "Comparing a before and after pair such as a raw photo and its grade, or an old and new design. Use `carousel` to browse unrelated slides.",
+    whenToUseZh:
+      "比较前后成对的画面，例如原片与调色、旧版与新版设计。浏览互不相关的多张内容用 carousel。",
+  },
+  {
+    name: "carousel",
+    title: "Carousel",
+    description:
+      "Slide track where each child is a slide, with drag and flick, arrow keys, dots, optional autoplay that pauses on hover, focus, and drag, and a neighbour peeking in to hint at more.",
+    descriptionZh:
+      "子节点即 slide 的轨道，支持拖拽与甩动、方向键、圆点与箭头，可选自动播放在悬停、聚焦、拖动时暂停，邻页露出提示还有内容。",
+    type: "registry:ui",
+    category: "媒体",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("carousel"),
+    whenToUse:
+      "Browsing a small set of images or products side by side inside a page. Use `card-stack` when the user must decide on each item; use `image-compare` for a paired before and after.",
+    whenToUseZh:
+      "在页面内横向浏览少量图片或商品。需要逐张做决定时用 card-stack；成对比较前后用 image-compare。",
+  },
+  {
+    name: "card-stack",
+    title: "Card Stack",
+    description:
+      "Card deck that decides one card at a time through drag and flick, arrow keys, or buttons, with swipe-out animation, undo, and a shallow peek of the cards behind.",
+    descriptionZh:
+      "一次决策一张的卡堆：拖拽甩出、方向键或按钮决策，带动画甩出与撤销，后层卡片露出浅浅边缘。",
+    type: "registry:ui",
+    category: "媒体",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("card-stack"),
+    whenToUse:
+      "Sorting a queue of candidates such as shortlisting photos or triaging places, where each card needs a quick left or right call. Use `carousel` when the user only browses.",
+    whenToUseZh:
+      "筛选一批候选，例如挑选照片或初步筛选地点，每张只需要快速左或右的决定。只浏览时用 carousel。",
   },
 ];
 
