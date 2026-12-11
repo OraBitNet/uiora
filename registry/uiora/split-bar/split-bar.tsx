@@ -9,7 +9,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import {
   RollingNumber,
   VisuallyHidden,
@@ -69,8 +69,8 @@ function textWidth(text: string, size: number, weight = 500): number {
 }
 
 const GUIDE_WIDTH = 18;
-const GUIDE_HEIGHT = 8;
-const GUIDE_TEMPLATE = `M0 0 C0 5 ${GUIDE_WIDTH} 3 ${GUIDE_WIDTH} ${GUIDE_HEIGHT}`;
+const GUIDE_HEIGHT = 15;
+const GUIDE_TEMPLATE = `M0 0 C0 10 ${GUIDE_WIDTH} 6 ${GUIDE_WIDTH} ${GUIDE_HEIGHT}`;
 
 export function SplitBar({
   segments,
@@ -128,6 +128,10 @@ export function SplitBar({
   const digits = format?.maximumFractionDigits ?? 1;
   const formatValue = (value: number) => formatNumber(value, locale, format);
   const shareText = (share: number) => formatShare(share, locale, digits);
+  const shareFormat: Intl.NumberFormatOptions = {
+    style: "percent",
+    maximumFractionDigits: digits,
+  };
 
   const activeIndex = activeId
     ? visible.findIndex((segment) => segment.id === activeId)
@@ -135,24 +139,15 @@ export function SplitBar({
   const active = activeIndex >= 0 ? visible[activeIndex] : null;
   const activeShare = activeIndex >= 0 ? shares[activeIndex] : 0;
 
+  // Arc borrows six percent of every other segment for the one under the pointer,
+  // so hovering never changes the total width.
   const widened = (() => {
     if (!active) return shares;
-    const share = shares[activeIndex];
-    const others = 1 - share;
+    const others = 1 - shares[activeIndex];
     if (others <= 0.0001) return shares;
-    const need =
-      textWidth(active.label, 12, 600) +
-      textWidth(shareText(share), 12, 600) +
-      22;
-    const target = Math.min(
-      0.82,
-      Math.max(share * 1.045, Math.min(0.55, need / layoutWidth)),
-    );
-    const extra = Math.min(target - share, others * 0.6);
-    if (extra <= 0) return shares;
-    const factor = (others - extra) / others;
+    const factor = 0.94;
     return shares.map((value, index) =>
-      index === activeIndex ? value + extra : value * factor,
+      index === activeIndex ? 1 - others * factor : value * factor,
     );
   })();
 
@@ -162,33 +157,35 @@ export function SplitBar({
     spans.push({ start: cursor, end: cursor + share });
     cursor += share;
   }
-  const gapPercent = Math.min(0.6, (2 / layoutWidth) * 100);
+
+  /** One pixel of breathing room on each interior edge, rounded like Arc's segments. */
   const clipFor = (span: { start: number; end: number }) => {
-    const left = Math.min(100, span.start * 100 + gapPercent / 2);
-    const right = Math.max(0, 100 - span.end * 100 + gapPercent / 2);
-    return `inset(0 ${right.toFixed(3)}% 0 ${left.toFixed(3)}%)`;
+    const left =
+      span.start > 0.0005
+        ? `calc(${(span.start * 100).toFixed(3)}% + 1px)`
+        : "0%";
+    const right =
+      span.end < 0.9995
+        ? `calc(${((1 - span.end) * 100).toFixed(3)}% + 1px)`
+        : "0%";
+    return `inset(0 ${right} 0 ${left} round 4px)`;
   };
 
   const decorations = visible.map((segment, index) => {
     const span = spans[index];
     const pixel = (span.end - span.start) * layoutWidth;
     const share = shareText(shares[index]);
-    const shareWidth = textWidth(share, 12, 600);
-    const nameWidth = textWidth(segment.label, 12, 600);
-    const showShare = pixel >= shareWidth + 18;
-    const showName = pixel >= shareWidth + nameWidth + 26;
-    const external = !showName;
-    const externalText = showShare
-      ? segment.label
-      : `${segment.label} ${share}`;
+    const shareWidth = textWidth(share, 12, 500);
+    const nameWidth = textWidth(segment.label, 12, 400);
+    const showName = pixel >= shareWidth + nameWidth + 34;
+    const showShare = pixel >= shareWidth + 24;
     return {
-      segment,
       share,
-      showShare,
-      showName,
-      external,
-      externalText,
+      shareWidth,
       nameWidth,
+      showName,
+      showShare,
+      external: !showShare,
     };
   });
 
@@ -198,22 +195,26 @@ export function SplitBar({
       const center = ((span.start + span.end) / 2) * layoutWidth;
       return {
         ...decoration,
+        segment: visible[index],
         center,
-        labelWidth: textWidth(decoration.externalText, 12, 500),
+        labelWidth: decoration.nameWidth + decoration.shareWidth + 8,
       };
     })
     .filter((decoration) => decoration.external);
 
-  let placedCursor = 0;
-  const placed = externals.map((item) => {
+  // Pack outside labels from the right edge so two narrow segments never overlap.
+  const placed = externals.map((item) => ({ ...item, x: item.center }));
+  let placedCursor = layoutWidth - 2;
+  for (let index = placed.length - 1; index >= 0; index -= 1) {
+    const item = placed[index];
     const half = item.labelWidth / 2;
-    let x = Math.max(item.center, placedCursor + half + 4);
-    placedCursor = x + half + 4;
-    const min = half + 2;
-    const max = Math.max(min, layoutWidth - half - 2);
-    x = Math.min(Math.max(x, min), max);
-    return { ...item, x };
-  });
+    const center = Math.max(
+      half + 2,
+      Math.min(item.center, placedCursor - half),
+    );
+    placed[index] = { ...item, x: center };
+    placedCursor = center - half - 4;
+  }
   const hasExternals = placed.length > 0;
 
   const ariaBase = label ?? (typeof title === "string" ? title : "分段条");
@@ -293,15 +294,12 @@ export function SplitBar({
     if (!box.width) return -1;
     const ratio = (clientX - box.left) / box.width;
     let running = 0;
-    for (let index = 0; index < widened.length; index += 1) {
-      running += widened[index];
+    for (let index = 0; index < shares.length; index += 1) {
+      running += shares[index];
       if (ratio <= running + 1e-6) return index;
     }
-    return widened.length - 1;
+    return shares.length - 1;
   };
-
-  const readoutName = active ? active.label : totalLabel;
-  const readoutValue = active ? active.value : visibleTotal;
 
   return (
     <figure
@@ -309,59 +307,51 @@ export function SplitBar({
       style={style}
       aria-label={ariaBase}
     >
-      {title ? <div className={styles.title}>{title}</div> : null}
-      {description ? (
-        <div className={styles.description}>{description}</div>
-      ) : null}
       {eligible.length === 0 ? (
         <div className={styles.empty}>暂无数据</div>
       ) : (
         <>
-          <div className={styles.readoutFrame} aria-hidden="true">
-            <AnimatePresence mode="popLayout" initial={false}>
-              <motion.div
-                key={active ? active.id : "__total"}
-                className={styles.readout}
-                initial={
-                  reduce
-                    ? false
-                    : {
-                        opacity: 0,
-                        y: 5,
-                        filter: `blur(${motionTokens.blur.subtle}px)`,
-                      }
-                }
-                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-                exit={
-                  reduce
-                    ? { opacity: 0 }
-                    : {
-                        opacity: 0,
-                        y: -5,
-                        filter: `blur(${motionTokens.blur.subtle}px)`,
-                      }
-                }
-                transition={
-                  reduce ? { duration: 0 } : chartSpring.snappy
-                }
-              >
-                <span className={styles.readoutName}>{readoutName}</span>
-                <RollingNumber
-                  className={styles.readoutValue}
-                  value={readoutValue}
-                  locale={locale}
-                  format={format}
+          <div className={styles.head}>
+            <div className={styles.heading}>
+              {title ? <span className={styles.title}>{title}</span> : null}
+              {description ? (
+                <span className={styles.description}>{description}</span>
+              ) : null}
+            </div>
+            <div className={styles.readout} aria-hidden="true">
+              {active ? (
+                <span
+                  className={styles.readoutSwatch}
+                  style={{
+                    background:
+                      segmentColors.get(active.id) ?? seriesColor(0),
+                  }}
                 />
-                {unit ? (
-                  <span className={styles.readoutUnit}>{unit}</span>
-                ) : null}
+              ) : null}
+              <span className={styles.readoutName}>
+                {active ? active.label : totalLabel}
+              </span>
+              <RollingNumber
+                className={styles.readoutShare}
+                value={active ? activeShare : visibleTotal}
+                locale={locale}
+                format={active ? shareFormat : format}
+              />
+              <span className={styles.readoutValue}>
                 {active ? (
-                  <span className={styles.readoutShare}>
-                    {shareText(activeShare)}
-                  </span>
-                ) : null}
-              </motion.div>
-            </AnimatePresence>
+                  <>
+                    <RollingNumber
+                      value={active.value}
+                      locale={locale}
+                      format={format}
+                    />
+                    {unit ? <span>{unit}</span> : null}
+                  </>
+                ) : (
+                  unit
+                )}
+              </span>
+            </div>
           </div>
           <div className={styles.barFrame}>
             <div
@@ -394,6 +384,7 @@ export function SplitBar({
               {visible.length ? (
                 visible.map((segment, index) => {
                   const decoration = decorations[index];
+                  const span = spans[index];
                   const colour =
                     segmentColors.get(segment.id) ?? seriesColor(index);
                   return (
@@ -408,30 +399,37 @@ export function SplitBar({
                         activeId && segment.id !== activeId ? "" : undefined
                       }
                       initial={false}
-                      animate={{ clipPath: clipFor(spans[index]) }}
+                      animate={{ clipPath: clipFor(span) }}
                       transition={
                         reduce ? { duration: 0 } : chartSpring.glide
                       }
-                      style={{ background: colour }}
+                      style={
+                        {
+                          "--segment-color": colour,
+                        } as CSSProperties
+                      }
                     >
+                      <motion.span
+                        className={styles.cap}
+                        initial={false}
+                        animate={{ x: span.end * layoutWidth - 4 }}
+                        transition={
+                          reduce ? { duration: 0 } : chartSpring.glide
+                        }
+                      />
                       <motion.div
-                        className={styles.segmentInner}
+                        className={styles.inside}
                         initial={false}
                         animate={{
-                          left: `${spans[index].start * 100}%`,
-                          width: `${(spans[index].end - spans[index].start) * 100}%`,
+                          x: span.start * layoutWidth + 10,
+                          opacity: decoration.showShare ? 1 : 0,
                         }}
                         transition={
                           reduce ? { duration: 0 } : chartSpring.glide
                         }
                       >
-                        {decoration.showShare ? (
-                          <span className={styles.segmentShare}>
-                            {decoration.share}
-                          </span>
-                        ) : null}
                         <motion.span
-                          className={styles.segmentName}
+                          className={styles.insideName}
                           initial={false}
                           animate={{
                             opacity: decoration.showName ? 1 : 0,
@@ -445,6 +443,14 @@ export function SplitBar({
                         >
                           {segment.label}
                         </motion.span>
+                        {decoration.showShare ? (
+                          <RollingNumber
+                            className={styles.insideShare}
+                            value={shares[index]}
+                            locale={locale}
+                            format={shareFormat}
+                          />
+                        ) : null}
                       </motion.div>
                     </motion.div>
                   );
@@ -453,51 +459,52 @@ export function SplitBar({
                 <span className={styles.emptyBarText}>暂无可见分段</span>
               )}
             </div>
-            <motion.div
-              className={styles.lane}
-              initial={false}
-              animate={{
-                height: hasExternals ? 28 : 0,
-                opacity: hasExternals ? 1 : 0,
-              }}
-              transition={reduce ? { duration: 0 } : chartSpring.morph}
-            >
-              <svg
-                className={styles.guides}
-                width={layoutWidth}
-                height={GUIDE_HEIGHT}
-                aria-hidden="true"
-              >
+            {hasExternals ? (
+              <div className={styles.lane}>
+                <svg
+                  className={styles.leaders}
+                  width={layoutWidth}
+                  height={GUIDE_HEIGHT}
+                  aria-hidden="true"
+                >
+                  {placed.map((item) => (
+                    <motion.g
+                      key={item.segment.id}
+                      initial={false}
+                      animate={{
+                        x: item.center,
+                        scaleX: (item.x - item.center) / GUIDE_WIDTH,
+                      }}
+                      transition={
+                        reduce ? { duration: 0 } : chartSpring.glide
+                      }
+                      style={{ transformOrigin: "0px 0px" }}
+                    >
+                      <path className={styles.leader} d={GUIDE_TEMPLATE} />
+                    </motion.g>
+                  ))}
+                </svg>
                 {placed.map((item) => (
-                  <motion.g
+                  <motion.span
                     key={item.segment.id}
+                    className={styles.outside}
+                    aria-hidden="true"
                     initial={false}
                     animate={{
-                      x: item.center,
-                      scaleX: (item.x - item.center) / GUIDE_WIDTH,
+                      x: item.x - item.labelWidth / 2,
                     }}
                     transition={
                       reduce ? { duration: 0 } : chartSpring.glide
                     }
-                    style={{ transformOrigin: "0px 0px" }}
                   >
-                    <path className={styles.guide} d={GUIDE_TEMPLATE} />
-                  </motion.g>
+                    <span className={styles.outsideName}>
+                      {item.segment.label}
+                    </span>
+                    <span className={styles.outsideShare}>{item.share}</span>
+                  </motion.span>
                 ))}
-              </svg>
-              {placed.map((item) => (
-                <motion.span
-                  key={item.segment.id}
-                  className={styles.externalLabel}
-                  aria-hidden="true"
-                  initial={false}
-                  animate={{ x: item.x, opacity: 1 }}
-                  transition={reduce ? { duration: 0 } : chartSpring.glide}
-                >
-                  {item.externalText}
-                </motion.span>
-              ))}
-            </motion.div>
+              </div>
+            ) : null}
           </div>
           {legend ? (
             <ul className={styles.legend}>
@@ -528,18 +535,14 @@ export function SplitBar({
                         duration: motionTokens.duration.considered,
                         ease: motionTokens.ease.inOut,
                       }}
+                      style={
+                        {
+                          "--segment-color": colour,
+                        } as CSSProperties
+                      }
                       onClick={() => toggleSegment(segment)}
                     >
-                      <span
-                        className={styles.swatch}
-                        aria-hidden="true"
-                        style={{
-                          background: off ? "transparent" : colour,
-                          boxShadow: off
-                            ? `inset 0 0 0 1.5px ${colour}`
-                            : undefined,
-                        }}
-                      />
+                      <span className={styles.swatch} aria-hidden="true" />
                       <span className={styles.legendLabel}>
                         {segment.label}
                       </span>
