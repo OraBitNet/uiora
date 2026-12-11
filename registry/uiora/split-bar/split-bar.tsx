@@ -3,6 +3,7 @@
 import {
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -98,12 +99,32 @@ export function SplitBar({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState({ text: "", nonce: 0 });
   const [shakeId, setShakeId] = useState<string | null>(null);
+  const outsideNodes = useRef(new Map<string, HTMLSpanElement>());
+  const [outsideWidths, setOutsideWidths] = useState<Record<string, number>>(
+    {},
+  );
 
   useEffect(() => {
     if (!shakeId) return;
     const timer = setTimeout(() => setShakeId(null), 420);
     return () => clearTimeout(timer);
   }, [shakeId]);
+
+  // Arc centres the leader on a box four pixels wider than the rendered text,
+  // so the measured label width — not a glyph estimate — drives the geometry.
+  useLayoutEffect(() => {
+    const next: Record<string, number> = {};
+    for (const [id, node] of outsideNodes.current) {
+      next[id] = node.offsetWidth;
+    }
+    setOutsideWidths((previous) => {
+      const keys = Object.keys(next);
+      const settled =
+        keys.length === Object.keys(previous).length &&
+        keys.every((key) => Math.abs((previous[key] ?? 0) - next[key]) < 0.5);
+      return settled ? previous : next;
+    });
+  });
 
   const eligible = segments.filter(
     (segment) => Number.isFinite(segment.value) && segment.value > 0,
@@ -195,7 +216,10 @@ export function SplitBar({
         ...decoration,
         segment: visible[index],
         center,
-        labelWidth: decoration.nameWidth + decoration.shareWidth + 12,
+        labelWidth:
+          outsideWidths[visible[index].id] !== undefined
+            ? outsideWidths[visible[index].id] + 4
+            : decoration.nameWidth + decoration.shareWidth + 12,
       };
     })
     .filter((decoration) => decoration.external);
@@ -211,7 +235,7 @@ export function SplitBar({
       Math.min(item.center, placedCursor - half),
     );
     placed[index] = { ...item, x: center };
-    placedCursor = center - half - 6;
+    placedCursor = center - half - 12;
   }
   const hasExternals = placed.length > 0;
 
@@ -490,6 +514,10 @@ export function SplitBar({
                     key={item.segment.id}
                     className={styles.outside}
                     aria-hidden="true"
+                    ref={(node) => {
+                      if (node) outsideNodes.current.set(item.segment.id, node);
+                      else outsideNodes.current.delete(item.segment.id);
+                    }}
                     initial={false}
                     animate={{
                       x: item.x - item.labelWidth / 2,
