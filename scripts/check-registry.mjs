@@ -64,6 +64,7 @@ const CATEGORIES = new Set([
   "进度",
   "图表",
   "头像",
+  "表格",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([

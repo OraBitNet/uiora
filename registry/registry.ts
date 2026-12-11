@@ -41,7 +41,8 @@ export interface RegistryItem {
     | "消息"
     | "进度"
     | "图表"
-    | "头像";
+    | "头像"
+    | "表格";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -2079,6 +2080,132 @@ export const registry: RegistryItem[] = [
       "The composition of one total where segments must stay comparable at a glance, such as a budget split. Use `donut-chart` when shape matters more than width.",
     whenToUseZh:
       "一个总量中各分段需要一眼可比，例如预算分配。更看重形状而非宽度时用 donut-chart。",
+  },
+  {
+    name: "sortable-data-table",
+    title: "Sortable Data Table",
+    description:
+      "Sortable table: header clicks sort with an arrow that rolls, rows glide to their new order, the count strip scrolls as selection changes, and rows fold into two lines on narrow screens.",
+    descriptionZh:
+      "可排序表格：点击表头排序，箭头滚动；行平滑滑到新顺序，选择数变化时计数条滚动；窄屏下每行折成两行。",
+    type: "registry:ui",
+    category: "表格",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("sortable-data-table"),
+    whenToUse:
+      "Comparing records across a few columns, with sorting and optional multi-select, up to a few hundred rows. Use `tree-table` when rows nest into a hierarchy; pair a plain table with `pagination` when the set is too large for one screen.",
+    whenToUseZh:
+      "在少量列之间比较记录，需要排序与可选的多选，行数在几百以内。行有层级嵌套时用 tree-table；数据量一屏放不下时配合 pagination 使用普通表格。",
+  },
+  {
+    name: "tree-table",
+    title: "Tree Table",
+    description:
+      "Tree table: expandable rows with per-level sorting, tri-state selection that cascades to children, lazy child loading with a retry row, a sticky header, and column priorities for narrow screens.",
+    descriptionZh:
+      "树形表格：可展开的行按层级排序，三态选择向下级联，子级懒加载失败可重试，表头固定，窄屏按优先级隐藏列。",
+    type: "registry:ui",
+    category: "表格",
+    dependencies: ["motion", "lucide-react", "@radix-ui/react-checkbox"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx", "@uiora/checkbox"],
+    files: ui("tree-table"),
+    whenToUse:
+      "Records that nest into a hierarchy and still need columns, such as folders with size and owner. Use `tree-view` when only names and nesting matter; use `sortable-data-table` when the list is flat.",
+    whenToUseZh:
+      "既有层级嵌套又需要列信息的记录，例如带大小与负责人的文件夹。只关心名称与层级时用 tree-view；列表是平面结构时用 sortable-data-table。",
+  },
+  {
+    name: "tree-view",
+    title: "Tree View",
+    description:
+      "Tree view: an expandable file tree where children unfold with a short stagger, the selection highlight glides between rows, and arrow keys move focus through the hierarchy.",
+    descriptionZh:
+      "树形视图：可展开的文件树，子级带轻微交错展开，选中高亮在行间滑行，方向键在层级中移动焦点。",
+    type: "registry:ui",
+    category: "表格",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("tree-view"),
+    whenToUse:
+      "Browsing nested content where only names matter, such as files, folders, or sections. Use `tree-table` when each row also needs columns; use `accordion` for one stack of sections rather than a hierarchy.",
+    whenToUseZh:
+      "浏览只关心名称的嵌套内容，例如文件、文件夹或章节。每行还需要列信息时用 tree-table；单层可堆叠的章节用 accordion。",
+  },
+  {
+    name: "reorderable-list",
+    title: "Reorderable List",
+    description:
+      "Reorderable list: drag the handle to move a row, the lifted row tilts with a shadow while others make space, position numbers roll, and arrow keys reorder without a pointer.",
+    descriptionZh:
+      "可排序列表：拖动把手移动行，抬起的行带阴影倾斜，其他行让位，位置数字滚动，方向键也能完成重排。",
+    type: "registry:ui",
+    category: "表格",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("reorderable-list"),
+    whenToUse:
+      "A short list whose order the user sets, such as playlist tracks, steps, or priorities. Use `sortable-data-table` when the order comes from a sortable column; use `stepper` when the sequence is fixed.",
+    whenToUseZh:
+      "顺序由用户决定的短列表，例如播放列表、步骤或优先级。顺序来自可排序列时用 sortable-data-table；顺序固定时用 stepper。",
+  },
+  {
+    name: "filter-toolbar",
+    title: "Filter Toolbar",
+    description:
+      "Filter toolbar: active filters as chips that spring in and out, a two-step menu that slides from field to value and flips when it would overflow, and a clear-all that appears only when filters exist.",
+    descriptionZh:
+      "筛选工具条：已选条件以 chip 弹簧进出，两步菜单从字段滑到取值，空间不足时翻转，清空按钮只在有筛选时出现。",
+    type: "registry:ui",
+    category: "表格",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("filter-toolbar"),
+    whenToUse:
+      "Narrowing a list by several fields at once, above a table or search result, with the active filters staying visible. Use `select` for one value; use `search-field` when a single keyword is enough.",
+    whenToUseZh:
+      "在表格或搜索结果上方按多个字段同时收窄列表，并让已选条件保持可见。只需要一个取值时用 select；一个关键词就够时用 search-field。",
+  },
+  {
+    name: "code-block",
+    title: "Code Block",
+    description:
+      "Code block: a filename header with language and copy, syntax coloring from theme tokens, long lines scrolling inside the block, and a spring that expands the block to full height.",
+    descriptionZh:
+      "代码块：头部显示文件名、语言与复制，主题 token 提供语法着色，长行在块内滚动，展开时高度以弹簧过渡。",
+    type: "registry:ui",
+    category: "表格",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/copy-button"],
+    files: ui("code-block"),
+    whenToUse:
+      "Showing a short snippet that readers may copy or expand, in docs and settings. Use `rich-text-editor` when the content must be edited; use `json-viewer` when the payload is structured data.",
+    whenToUseZh:
+      "在文档与设置页展示可复制、可展开的短代码片段。需要编辑内容时用 rich-text-editor；内容是结构化数据时用 json-viewer。",
+  },
+  {
+    name: "json-viewer",
+    title: "JSON Viewer",
+    description:
+      "JSON viewer: collapsible branches colored by type, search that expands matching paths and steps through hits, paged loading, value or path copying, and a 400-row fallback that skips row animation.",
+    descriptionZh:
+      "JSON 查看器：按类型着色的可折叠分支，搜索会自动展开命中路径并逐条跳转，分页加载，可复制值或路径，超过 400 行时跳过行动画。",
+    type: "registry:ui",
+    category: "表格",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: [
+      ...ui("json-viewer"),
+      {
+        path: "registry/uiora/lib/use-copy-feedback.ts",
+        target: "components/uiora/lib/use-copy-feedback.ts",
+        type: "registry:lib",
+      },
+    ],
+    whenToUse:
+      "Inspecting an API response or config object inside a panel, where users need to expand, search, and copy values. Use `code-block` for source code; use `tree-view` for content that is not JSON.",
+    whenToUseZh:
+      "在面板里查看接口响应或配置对象，需要展开、搜索与复制取值。源码用 code-block；非 JSON 的内容用 tree-view。",
   },
 ];
 

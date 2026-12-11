@@ -1,0 +1,26 @@
+/* 树形列表整体是一层面板；内边距同时给行内焦点环留出空间。 */
+.tree { display: block; width: 100%; min-width: 0; box-sizing: border-box; padding: var(--space-1) var(--space-2) var(--space-2); border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface); color: var(--foreground); overflow: hidden; }
+/* 行只在高度动画期间裁切（由 Motion 设置 overflow），选中底色因此能跨行滑行。 */
+.row { position: relative; display: flow-root; min-width: 0; height: 38px; }
+.item { position: relative; display: flex; width: 100%; min-width: 0; height: 36px; margin-top: 2px; align-items: center; gap: var(--space-2); padding: 0 var(--space-2); padding-inline-start: calc(var(--space-2) + (var(--tree-depth) - 1) * 18px); border: 0; border-radius: var(--radius-sm); background: transparent; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); line-height: 1; text-align: start; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+/* 选中只换颜色，加粗会让标签重新排版。 */
+.item[aria-selected="true"] { color: var(--foreground); }
+.selection { position: absolute; inset: 0; z-index: 0; border-radius: var(--radius-sm); background: var(--surface-muted); }
+/* 分支线对齐上一级 chevron 的中心。 */
+.branch { position: absolute; top: 4px; bottom: 4px; inset-inline-start: calc(14.5px + (var(--tree-depth) - 2) * 18px); z-index: 1; width: 1px; background: var(--border); transform-origin: top; pointer-events: none; }
+.disclosure, .icon, .label { position: relative; z-index: 1; }
+.disclosure { display: grid; width: 14px; height: 16px; flex: 0 0 14px; place-items: center; color: var(--text-muted); }
+.icon { display: grid; width: 16px; height: 16px; flex: 0 0 16px; place-items: center; color: var(--text-muted); transition: color var(--duration-fast) var(--ease-standard); }
+.folder { color: var(--text-secondary); }
+.item[aria-expanded="true"] .folder, .item[aria-selected="true"] .folder { color: var(--foreground); }
+.folderGlyph { position: absolute; inset: 0; display: grid; place-items: center; }
+/* 文件类型图标用语义 tone 上色，深色模式下 token 自己变亮，浅深两套都清晰。 */
+.file { color: var(--text-muted); }
+.typescript { color: color-mix(in oklab, var(--tone-sky) 78%, var(--foreground)); }
+.stylesheet { color: color-mix(in oklab, var(--tone-violet) 73%, var(--foreground)); }
+.markdown { color: color-mix(in oklab, var(--tone-green) 74%, var(--foreground)); }
+.json { color: color-mix(in oklab, var(--tone-amber) 78%, var(--foreground)); }
+/* 标签自带行高：行上是 1，而裁切盒会切掉 g 这类字母的下伸部分。 */
+.label { min-width: 0; overflow: hidden; line-height: 1.45; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) and (pointer: fine) { .item:not(:disabled):hover { background: var(--surface-muted); color: var(--foreground); } }
+@media (prefers-reduced-motion: reduce) { .item, .icon { transition: none; } }

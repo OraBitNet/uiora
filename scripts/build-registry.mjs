@@ -119,6 +119,7 @@ const CATEGORY_LABELS = {
   进度: "Progress",
   图表: "Charts",
   头像: "Identity",
+  表格: "Tables",
 };
 
 const presentCategories = [...new Set(registry.map((item) => item.category))];
