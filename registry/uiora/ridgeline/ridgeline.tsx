@@ -1,611 +1,357 @@
 "use client";
 
-import {
-  useMemo,
-  useRef,
-  useState,
-  type CSSProperties,
-  type KeyboardEvent,
-  type PointerEvent as ReactPointerEvent,
-} from "react";
-import { motion, useReducedMotion } from "motion/react";
-import {
-  ChartTooltip,
-  VisuallyHidden,
-  areaPath,
-  chartSpring,
-  formatCompact,
-  formatNumber,
-  kde,
-  linearScale,
-  niceTicks,
-  useElementWidth,
-  type Point,
-} from "../chart-primitives/chart-primitives";
+import { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore, type CSSProperties, type KeyboardEvent, type PointerEvent, type Ref } from "react";
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useSpring } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import styles from "./ridgeline.module.css";
 
-const SAMPLES = 96;
-const FALLBACK_WIDTH = 640;
-const LIFT = 6;
-
-interface RidgelineSeriesInput {
+export interface RidgelineSeries {
+  /** Stable identity. A ridge that survives a data change morphs into its new shape. */
   id: string;
   label: string;
-  values: readonly number[];
+  /** Raw observations. The ridge is a smoothed density of these values. */
+  values: number[];
 }
 
-interface RidgelineProps {
-  /** Distributions drawn top to bottom; each item is one raw observation set. */
-  series: readonly RidgelineSeriesInput[];
-  /** Accessible figure name and table caption. */
+/** Use a ridgeline to compare the shape of many distributions at once, such as daily temperatures by month or response times by region. */
+export interface RidgelineProps {
+  /** One ridge per series, drawn top to bottom. */
+  series: RidgelineSeries[];
+  /** What is measured, such as "Daily highs in Zurich". Names the chart for assistive technology. */
   label: string;
-  /** Appended to every reading unless `formatValue` is provided. */
+  /** Unit after each value, such as "°C". */
   unit?: string;
-  /** Overrides the default number + unit formatting. */
   formatValue?: (value: number) => string;
-  /** Shared axis domain; defaults to the combined range of all observations. */
-  domain?: readonly [number, number];
-  /** Ridge peak height, measured in row heights. */
+  /** Value range of the axis. Defaults to the data with a little room on each side. */
+  domain?: [number, number];
+  /** How far a ridge may rise into the rows above, in row heights. */
   overlap?: number;
-  /** Vertical distance between two ridge baselines, in pixels. */
+  /** Height of one row in pixels. */
   rowHeight?: number;
-  /** Gaussian kernel bandwidth; defaults to Silverman's rule per series. */
+  /** Smoothing in value units. Defaults to Silverman's rule per series. */
   bandwidth?: number;
-  /** Colours ridges by their median, from light to full series color. */
+  /** Shades each ridge by its median, from a light tint to the full first series color, and shows the scale under the axis. */
   tint?: boolean;
-  /** Controlled lifted ridge id. */
+  /** Controlled id of the lifted ridge. */
   active?: string | null;
   defaultActive?: string | null;
   onActiveChange?: (id: string | null) => void;
   emptyLabel?: string;
+  ref?: Ref<HTMLElement>;
   className?: string;
 }
 
-interface RidgeModel {
-  id: string;
-  label: string;
-  points: Point[];
-  sampleCount: number;
-  min: number;
-  max: number;
-  median: number;
-  q1: number;
-  q3: number;
-  tint: number;
-  maxDensity: number;
-}
+type Stats = { q1: number; median: number; q3: number; min: number; max: number; n: number; sorted: number[] };
+type Shape = { xs: number[]; ys: number[]; row: number; q1: number; median: number; q3: number };
 
-function quantile(sorted: readonly number[], position: number): number {
-  if (sorted.length === 0) return Number.NaN;
-  const index = (sorted.length - 1) * position;
-  const base = Math.floor(index);
-  const rest = index - base;
-  const next = sorted[Math.min(base + 1, sorted.length - 1)];
-  return sorted[base] + (next - sorted[base]) * rest;
-}
+const { spring } = motionTokens;
+const physical = ({ visualDuration, bounce }: { visualDuration: number; bounce: number }, restDelta = .0005) => { const root = (2 * Math.PI) / (visualDuration * 1.2); return { type: "spring" as const, stiffness: root * root, damping: 2 * (1 - bounce) * root, restDelta, restSpeed: restDelta * 2 }; };
+const morph = physical(spring.morph);
+// motion: chart draw-in on first view; the ridges roll in slower than interface motion on purpose.
+const reveal = physical({ visualDuration: 1, bounce: 0 });
+const glide = physical(spring.snappy, .01);
+const follow = { stiffness: glide.stiffness, damping: glide.damping, restDelta: .01 };
+const SAMPLES = 96, AXIS = 28, TIP = 14, LIFT = 6;
+const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
+const percent = new Intl.NumberFormat("en-US", { style: "percent", maximumFractionDigits: 0 });
+const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
-function densityAt(points: readonly Point[], value: number): number {
-  if (points.length === 0) return 0;
-  if (value <= points[0][0]) return points[0][1];
-  const last = points[points.length - 1];
-  if (value >= last[0]) return last[1];
-  for (let index = 1; index < points.length; index += 1) {
-    const previous = points[index - 1];
-    const current = points[index];
-    if (value <= current[0]) {
-      const span = current[0] - previous[0];
-      const ratio = span === 0 ? 0 : (value - previous[0]) / span;
-      return previous[1] + (current[1] - previous[1]) * ratio;
-    }
+function quantile(sorted: number[], q: number) {
+  if (!sorted.length) return 0;
+  const at = (sorted.length - 1) * q, low = Math.floor(at), high = Math.ceil(at);
+  return sorted[low]! + (sorted[high]! - sorted[low]!) * (at - low);
+}
+function statsOf(values: number[]): Stats {
+  const sorted = values.filter(Number.isFinite).sort((a, b) => a - b);
+  return { sorted, n: sorted.length, min: sorted[0] ?? 0, max: sorted[sorted.length - 1] ?? 0, q1: quantile(sorted, .25), median: quantile(sorted, .5), q3: quantile(sorted, .75) };
+}
+function silverman(stats: Stats) {
+  if (stats.n < 2) return 1;
+  const mean = stats.sorted.reduce((sum, value) => sum + value, 0) / stats.n;
+  const sd = Math.sqrt(stats.sorted.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (stats.n - 1));
+  const spread = Math.min(sd, (stats.q3 - stats.q1) / 1.34 || sd);
+  return Math.max(1e-6, .9 * (spread || 1) * Math.pow(stats.n, -.2));
+}
+function niceStep(span: number, count: number) {
+  const raw = span / Math.max(1, count) || 1, power = Math.pow(10, Math.floor(Math.log10(raw))), unit = raw / power;
+  return (unit >= 5 ? 5 : unit >= 2 ? 2 : 1) * power;
+}
+/** Samples a Gaussian kernel density across the domain. */
+function density(stats: Stats, lo: number, hi: number, bandwidth: number) {
+  const xs: number[] = [], ys: number[] = [];
+  const norm = 1 / (Math.max(1, stats.n) * bandwidth * Math.sqrt(2 * Math.PI));
+  for (let i = 0; i < SAMPLES; i++) {
+    const x = lo + ((hi - lo) * i) / (SAMPLES - 1);
+    let sum = 0;
+    for (const value of stats.sorted) { const u = (x - value) / bandwidth; if (u > -5 && u < 5) sum += Math.exp(-.5 * u * u); }
+    xs.push(x); ys.push(sum * norm);
   }
-  return last[1];
+  return { xs, ys };
+}
+const heightAt = (shape: Shape, x: number) => {
+  const { xs, ys } = shape;
+  if (x <= xs[0]! || x >= xs[xs.length - 1]!) return 0;
+  let i = 1;
+  while (i < xs.length - 1 && xs[i]! < x) i++;
+  const t = (x - xs[i - 1]!) / (xs[i]! - xs[i - 1]! || 1);
+  return mix(ys[i - 1]!, ys[i]!, t);
+};
+
+const subscribeNothing = () => () => {};
+function useReducedMotionSafe() {
+  const hydrated = useSyncExternalStore(subscribeNothing, () => true, () => false);
+  return !!useReducedMotion() && hydrated;
 }
 
-/** KDE ridges over a shared grid; recomputed only when data, bandwidth, or domain change. */
-export function Ridgeline({
-  series,
-  label,
-  unit = "",
-  formatValue,
-  domain,
-  overlap = 2.4,
-  rowHeight = 30,
-  bandwidth,
-  tint = true,
-  active,
-  defaultActive = null,
-  onActiveChange,
-  emptyLabel = "暂无数据",
-  className,
-}: RidgelineProps) {
-  const reduce = !!useReducedMotion();
-  const canvasRef = useRef<HTMLDivElement>(null);
-  const width = useElementWidth(canvasRef, FALLBACK_WIDTH);
-  const [internalActive, setInternalActive] = useState<string | null>(
-    defaultActive,
-  );
-  const activeId = active !== undefined ? active : internalActive;
-  const [cursor, setCursor] = useState<{
-    sample: number;
-    x: number;
-    y: number;
-  } | null>(null);
+export function Ridgeline({ series, label, unit = "", formatValue, domain, overlap = 2.4, rowHeight = 30, bandwidth, tint = true, active, defaultActive = null, onActiveChange, emptyLabel = "No data yet", ref, className }: RidgelineProps) {
+  const reduced = useReducedMotionSafe();
+  const figure = useRef<HTMLElement>(null);
+  const plot = useRef<HTMLDivElement>(null);
+  const tip = useRef<HTMLDivElement>(null);
+  const fills = useRef(new Map<string, SVGPathElement>());
+  const lines = useRef(new Map<string, SVGPathElement>());
+  const medians = useRef(new Map<string, SVGLineElement>());
+  const lifted = useRef<{ fill: SVGPathElement | null; band: SVGPathElement | null; line: SVGPathElement | null; median: SVGLineElement | null; group: SVGGElement | null }>({ fill: null, band: null, line: null, median: null, group: null });
+  const tickRefs = useRef(new Map<number, HTMLDivElement>());
+  const cross = useRef<HTMLDivElement>(null);
+  useImperativeHandle(ref, () => figure.current as HTMLElement);
+  const inView = useInView(figure, { once: true, amount: .3 });
+  // A true minus sign keeps negative values tight and lined up with the tabular digits.
+  const format = (value: number) => formatValue ? formatValue(value) : `${grouped.format(value).replace("-", "\u2212")}${unit}`;
 
-  const format = (value: number): string => {
-    if (!Number.isFinite(value)) return "—";
-    if (formatValue) return formatValue(value);
-    return `${formatNumber(value)}${unit ? ` ${unit}` : ""}`;
-  };
+  const [width, setWidth] = useState(0);
+  useLayoutEffect(() => {
+    const node = plot.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => setWidth(node.clientWidth));
+    observer.observe(node);
+    setWidth(node.clientWidth);
+    return () => observer.disconnect();
+  }, []);
 
+  // Targets: one density per series on a shared domain, scaled so the tallest peak of all rises `overlap` rows.
+  const signature = JSON.stringify([series, domain, bandwidth]);
   const model = useMemo(() => {
-    const cleaned = series
-      .map((item) => ({
-        ...item,
-        values: item.values.filter((value) => Number.isFinite(value)),
-      }))
-      .filter((item) => item.values.length > 0);
+    const stats = series.map(entry => statsOf(entry.values));
+    const widths = stats.map(entry => bandwidth ?? silverman(entry));
+    const filled = stats.map((entry, index) => ({ entry, room: 2.5 * widths[index]! })).filter(({ entry }) => entry.n);
+    let lo = domain?.[0] ?? Math.min(...filled.map(({ entry, room }) => entry.min - room));
+    let hi = domain?.[1] ?? Math.max(...filled.map(({ entry, room }) => entry.max + room));
+    if (!Number.isFinite(lo) || !Number.isFinite(hi) || lo === hi) { lo = 0; hi = 1; }
+    if (!domain) { const step = niceStep(hi - lo, 5); lo = Math.floor(lo / step) * step; hi = Math.ceil(hi / step) * step; }
+    const curves = stats.map((entry, index) => entry.n ? density(entry, lo, hi, widths[index]!) : { xs: Array.from({ length: SAMPLES }, (_, i) => lo + ((hi - lo) * i) / (SAMPLES - 1)), ys: new Array(SAMPLES).fill(0) });
+    const peak = Math.max(1e-9, ...curves.flatMap(curve => curve.ys));
+    const shapes = new Map<string, Shape>(series.map((entry, index) => { const curve = curves[index]!, stat = stats[index]!; return [entry.id, { xs: curve.xs, ys: curve.ys.map(y => y / peak), row: index, q1: stat.q1, median: stat.median, q3: stat.q3 }]; }));
+    return { stats: new Map(series.map((entry, index) => [entry.id, stats[index]!])), shapes, lo, hi };
+  }, [signature]); // eslint-disable-line react-hooks/exhaustive-deps
 
-    if (cleaned.length === 0) {
-      return { ridges: [] as RidgeModel[], domain: [0, 1] as const };
+  const [ownActive, setOwnActive] = useState<string | null>(defaultActive);
+  const current = active !== undefined ? active : ownActive;
+  const setCurrent = (id: string | null) => { if (active === undefined) setOwnActive(id); if (id !== current) onActiveChange?.(id); };
+  const [cursor, setCursor] = useState<{ value: number; pointerY: number | null } | null>(null);
+
+  const narrow = width > 0 && width < 420;
+  const gutter = narrow ? 36 : 52;
+  const top = Math.ceil((overlap - 1) * rowHeight) + LIFT + 8;
+  const height = top + series.length * rowHeight + AXIS;
+  const plotWidth = Math.max(40, width - gutter - 4);
+  const baselineOf = (row: number) => top + (row + 1) * rowHeight;
+
+  // Drawn geometry lives outside React; a spring interpolates it from what is on screen to the new targets.
+  const drawn = useRef({ shapes: new Map<string, Shape>(), lo: 0, hi: 1 });
+  const live = useRef({ gutter, plotWidth, rowHeight, overlap, top, current });
+  useLayoutEffect(() => { live.current = { gutter, plotWidth, rowHeight, overlap, top, current }; });
+  const xOf = (value: number) => { const d = drawn.current, L = live.current; return L.gutter + ((value - d.lo) / (d.hi - d.lo || 1)) * L.plotWidth; };
+
+  const paint = () => {
+    const d = drawn.current, L = live.current;
+    const sx = (value: number) => L.gutter + ((value - d.lo) / (d.hi - d.lo || 1)) * L.plotWidth;
+    const lift = L.rowHeight * L.overlap;
+    const curvePath = (shape: Shape, closed: boolean, from = -Infinity, to = Infinity) => {
+      const base = L.top + (shape.row + 1) * L.rowHeight;
+      const points: string[] = [];
+      const push = (x: number, y: number) => points.push(`${sx(x).toFixed(2)},${(base - y * lift).toFixed(2)}`);
+      if (from > -Infinity) push(from, heightAt(shape, from));
+      shape.xs.forEach((x, i) => { if (x > from && x < to) push(x, shape.ys[i]!); });
+      if (to < Infinity) push(to, heightAt(shape, to));
+      if (!points.length) return "";
+      const first = from > -Infinity ? from : shape.xs[0]!, last = to < Infinity ? to : shape.xs[shape.xs.length - 1]!;
+      return closed ? `M${sx(first).toFixed(2)},${base}L${points.join("L")}L${sx(last).toFixed(2)},${base}Z` : `M${points.join("L")}`;
+    };
+    for (const [id, shape] of d.shapes) {
+      const fill = fills.current.get(id), line = lines.current.get(id), median = medians.current.get(id);
+      fill?.setAttribute("d", curvePath(shape, true));
+      line?.setAttribute("d", curvePath(shape, false));
+      if (median) { const x = sx(shape.median), base = L.top + (shape.row + 1) * L.rowHeight; median.setAttribute("x1", x.toFixed(2)); median.setAttribute("x2", x.toFixed(2)); median.setAttribute("y1", String(base)); median.setAttribute("y2", (base - heightAt(shape, shape.median) * lift).toFixed(2)); }
     }
+    const shape = L.current ? d.shapes.get(L.current) : undefined, lens = lifted.current;
+    if (shape && lens.fill && lens.line && lens.band && lens.median) {
+      lens.fill.setAttribute("d", curvePath(shape, true));
+      lens.line.setAttribute("d", curvePath(shape, false));
+      lens.band.setAttribute("d", curvePath(shape, true, shape.q1, shape.q3));
+      const x = sx(shape.median), base = L.top + (shape.row + 1) * L.rowHeight;
+      lens.median.setAttribute("x1", x.toFixed(2)); lens.median.setAttribute("x2", x.toFixed(2)); lens.median.setAttribute("y1", String(base)); lens.median.setAttribute("y2", (base - heightAt(shape, shape.median) * lift).toFixed(2));
+    }
+    for (const [value, tick] of tickRefs.current) tick.style.transform = `translate3d(${sx(value).toFixed(2)}px, 0, 0)`;
+  };
+  const paintRef = useRef(paint);
+  useLayoutEffect(() => { paintRef.current = paint; });
 
-    let dataMin = Number.POSITIVE_INFINITY;
-    let dataMax = Number.NEGATIVE_INFINITY;
-    for (const item of cleaned) {
-      for (const value of item.values) {
-        if (value < dataMin) dataMin = value;
-        if (value > dataMax) dataMax = value;
+  const shown = inView || reduced;
+  useEffect(() => {
+    if (!shown) return;
+    const d = drawn.current;
+    const first = d.shapes.size === 0;
+    const from = new Map<string, Shape>();
+    for (const [id, target] of model.shapes) {
+      const now = d.shapes.get(id);
+      from.set(id, now ? { ...now, xs: [...now.xs], ys: [...now.ys] } : { ...target, ys: target.ys.map(() => 0), q1: target.median, q3: target.median });
+    }
+    const fromLo = first ? model.lo : d.lo, fromHi = first ? model.hi : d.hi;
+    const finish = () => { d.shapes = new Map([...model.shapes].map(([id, shape]) => [id, { ...shape }])); d.lo = model.lo; d.hi = model.hi; paintRef.current(); };
+    if (reduced) { finish(); return; }
+    d.shapes = new Map([...from].map(([id, shape]) => [id, { ...shape, xs: [...shape.xs], ys: [...shape.ys] }]));
+    const controls = animate(0, 1, { ...(first ? reveal : morph), onUpdate: t => {
+      d.lo = mix(fromLo, model.lo, t); d.hi = mix(fromHi, model.hi, t);
+      for (const [id, to] of model.shapes) {
+        const f = from.get(id)!, out = d.shapes.get(id)!;
+        // Stagger the reveal a little from the top row down, so the ridges roll in like a wave.
+        const local = first ? clamp((t - to.row * .025) / (1 - Math.min(.5, model.shapes.size * .025)), 0, 1) : t;
+        for (let i = 0; i < SAMPLES; i++) { out.xs[i] = mix(f.xs[i]!, to.xs[i]!, local); out.ys[i] = mix(f.ys[i]!, to.ys[i]!, local); }
+        out.row = mix(f.row, to.row, local); out.q1 = mix(f.q1, to.q1, local); out.median = mix(f.median, to.median, local); out.q3 = mix(f.q3, to.q3, local);
       }
+      paintRef.current();
+    }, onComplete: finish });
+    return () => controls.stop();
+  }, [shown, model, reduced]);
+  useLayoutEffect(() => { paintRef.current(); });
+
+  // Axis ticks for the target domain; their positions follow the drawn domain every frame.
+  const tickCount = Math.max(2, Math.floor(plotWidth / 72));
+  const step = niceStep(model.hi - model.lo, tickCount);
+  const ticks: number[] = [];
+  for (let value = Math.ceil(model.lo / step) * step; value <= model.hi + 1e-9; value += step) ticks.push(Math.round(value * 1e6) / 1e6 || 0);
+
+  const activeStats = current ? model.stats.get(current) : undefined;
+  const activeSeries = current ? series.find(entry => entry.id === current) : undefined;
+  const reading = cursor && activeStats ? { value: cursor.value, below: activeStats.n ? activeStats.sorted.filter(value => value <= cursor.value).length / activeStats.n : 0 } : null;
+  // The tooltip keeps its last content while it fades out, so it never collapses to an empty box on leave.
+  const [held, setHeld] = useState<{ id: string; value: number | null } | null>(null);
+  if (current && (held?.id !== current || held.value !== (reading?.value ?? null))) setHeld({ id: current, value: reading?.value ?? null });
+  const tipSeries = held ? series.find(entry => entry.id === held.id) : undefined;
+  const tipStats = held ? model.stats.get(held.id) : undefined;
+  const tipBelow = held && held.value !== null && tipStats?.n ? tipStats.sorted.filter(value => value <= held.value!).length / tipStats.n : 0;
+
+  // The tooltip trails the pointer or the keyboard cursor and stays inside the chart.
+  const tipX = useMotionValue(0), tipY = useMotionValue(0);
+  const tipSpringX = useSpring(tipX, follow), tipSpringY = useSpring(tipY, follow);
+  const wasOn = useRef(false);
+  useLayoutEffect(() => {
+    const bubble = tip.current, shape = current ? model.shapes.get(current) : undefined;
+    if (cross.current) cross.current.style.transform = `translate3d(${reading ? xOf(reading.value).toFixed(2) : 0}px, 0, 0)`;
+    if (!bubble || !shape || !width) { wasOn.current = false; return; }
+    const tw = bubble.offsetWidth, th = bubble.offsetHeight;
+    const ax = reading ? xOf(reading.value) : xOf(shape.median);
+    const ay = cursor?.pointerY ?? baselineOf(shape.row) - heightAt(shape, shape.median) * rowHeight * overlap - LIFT;
+    let left = ax + TIP;
+    if (left + tw > width) left = ax - TIP - tw;
+    let y = ay - th - TIP;
+    if (y < 0) y = ay + TIP;
+    tipX.set(clamp(left, 0, Math.max(0, width - tw))); tipY.set(clamp(y, 0, Math.max(0, height - th)));
+    // A keyboard cursor (no pointerY) lands the tooltip instantly; only the pointer gets the trail.
+    if (!wasOn.current || reduced || cursor?.pointerY === null) { tipSpringX.jump(tipX.get()); tipSpringY.jump(tipY.get()); }
+    wasOn.current = true;
+  });
+
+  const valueAt = (x: number) => { const d = drawn.current; return d.lo + clamp((x - gutter) / plotWidth, 0, 1) * (d.hi - d.lo); };
+  const pick = (x: number, y: number) => {
+    const value = valueAt(x), lift = rowHeight * overlap;
+    let best: Shape | null = null, bestId: string | null = null;
+    for (const [id, shape] of drawn.current.shapes) {
+      const base = baselineOf(shape.row), h = heightAt(shape, value) * lift;
+      if (y <= base + 2 && y >= base - h - 4 && (!best || shape.row > best.row)) { best = shape; bestId = id; }
     }
-
-    let start = domain?.[0] ?? dataMin;
-    let end = domain?.[1] ?? dataMax;
-    if (!Number.isFinite(start) || !Number.isFinite(end)) {
-      start = 0;
-      end = 1;
-    }
-    if (end <= start) {
-      const padding = Math.abs(start) > 0 ? Math.abs(start) * 0.1 : 1;
-      start -= padding;
-      end += padding;
-    }
-
-    const ridges: RidgeModel[] = cleaned.map((item) => {
-      const sorted = [...item.values].sort((a, b) => a - b);
-      const points = kde(item.values, bandwidth, SAMPLES, [start, end]);
-      return {
-        id: item.id,
-        label: item.label,
-        points,
-        sampleCount: item.values.length,
-        min: sorted[0],
-        max: sorted[sorted.length - 1],
-        median: quantile(sorted, 0.5),
-        q1: quantile(sorted, 0.25),
-        q3: quantile(sorted, 0.75),
-        tint: 0,
-        maxDensity: points.reduce((peak, point) => Math.max(peak, point[1]), 1e-9),
-      };
-    });
-
-    const medians = ridges.map((ridge) => ridge.median);
-    const low = Math.min(...medians);
-    const high = Math.max(...medians);
-    const span = high - low || 1;
-    for (const ridge of ridges) {
-      ridge.tint = (ridge.median - low) / span;
-    }
-
-    return { ridges, domain: [start, end] as const };
-  }, [series, bandwidth, domain?.[0], domain?.[1]]);
-
-  const gutter = width < 440 ? 64 : 92;
-  const plotLeft = gutter;
-  const plotRight = Math.max(plotLeft + 20, width - 12);
-  const plotWidth = Math.max(20, plotRight - plotLeft);
-  const step = rowHeight;
-  const amplitude = rowHeight * overlap;
-  const firstBaseline = LIFT + 2 + amplitude;
-
-  const layout = useMemo(() => {
-    if (model.ridges.length === 0) return [];
-    const x = linearScale(model.domain, [plotLeft, plotRight]);
-    return model.ridges.map((ridge, index) => {
-      const baseline = firstBaseline + index * step;
-      const upper = ridge.points.map(
-        ([value, density]) =>
-          [
-            x(value),
-            baseline - (density / ridge.maxDensity) * amplitude,
-          ] as Point,
-      );
-      const half = ridge.points
-        .filter(([value]) => value >= ridge.q1 && value <= ridge.q3)
-        .map(
-          ([value, density]) =>
-            [
-              x(value),
-              baseline - (density / ridge.maxDensity) * amplitude,
-            ] as Point,
-        );
-      const medianDensity = densityAt(ridge.points, ridge.median);
-      return {
-        ...ridge,
-        index,
-        baseline,
-        upper,
-        path: areaPath(upper, baseline, "smooth"),
-        halfPath:
-          half.length > 1 ? areaPath(half, baseline, "smooth") : "",
-        medianX: x(ridge.median),
-        medianY: baseline - (medianDensity / ridge.maxDensity) * amplitude,
-        q1X: x(ridge.q1),
-        q3X: x(ridge.q3),
-      };
-    });
-  }, [model, plotLeft, plotRight, firstBaseline, step, amplitude]);
-
-  const rows = layout.length;
-  const plotHeight = rows === 0 ? 0 : firstBaseline + (rows - 1) * step;
-  const stripTop = plotHeight + 12;
-  const stripHeight = rows * 4;
-  const tickY = stripTop + stripHeight + 13;
-  const svgHeight = tickY + 7;
-
-  const activeRidge =
-    rows > 0 ? (layout.find((ridge) => ridge.id === activeId) ?? null) : null;
-
-  const xTicks = useMemo(() => {
-    if (rows === 0) return [];
-    const count = width < 400 ? 3 : width < 560 ? 4 : 5;
-    return niceTicks(model.domain[0], model.domain[1], count);
-  }, [model, width, rows]);
-
-  const tickScale = linearScale(model.domain, [plotLeft, plotRight]);
-  const tickLabel = (value: number): string =>
-    formatValue
-      ? formatValue(value)
-      : `${formatCompact(value)}${unit ? ` ${unit}` : ""}`;
-
-  const tintStrength = (fraction: number): number =>
-    Math.round(tint ? 22 + 78 * fraction : 62);
-
-  const readValue = cursor
-    ? model.domain[0] +
-      ((model.domain[1] - model.domain[0]) * cursor.sample) / (SAMPLES - 1)
-    : null;
-
-  const xForSample = (sample: number): number =>
-    plotLeft + (plotWidth * sample) / (SAMPLES - 1);
-
-  const yForSample = (ridge: (typeof layout)[number], sample: number): number => {
-    const value =
-      model.domain[0] +
-      ((model.domain[1] - model.domain[0]) * sample) / (SAMPLES - 1);
-    const density = densityAt(ridge.points, value);
-    return ridge.baseline - (density / ridge.maxDensity) * amplitude;
+    if (!bestId) { const row = clamp(Math.floor((y - top) / rowHeight), 0, series.length - 1); bestId = series[row]?.id ?? null; }
+    return { id: bestId, value };
+  };
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const rect = event.currentTarget.getBoundingClientRect(), x = event.clientX - rect.left, y = event.clientY - rect.top;
+    if (x < gutter - 8 || y > height - AXIS + 4) { if (event.pointerType === "mouse") { setCurrent(null); setCursor(null); } return; }
+    const hit = pick(x, y);
+    setCurrent(hit.id);
+    setCursor({ value: hit.value, pointerY: y });
+  };
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = current ? series.findIndex(entry => entry.id === current) : -1;
+    const stats = (id: string | undefined) => id ? model.stats.get(id) : undefined;
+    const choose = (index: number) => { event.preventDefault(); const next = series[clamp(index, 0, series.length - 1)]; if (!next) return; setCurrent(next.id); setCursor({ value: cursor?.value ?? stats(next.id)?.median ?? model.lo, pointerY: null }); };
+    const nudge = (direction: number) => { event.preventDefault(); if (!current) { choose(0); return; } const base = cursor?.value ?? stats(current)?.median ?? model.lo; const next = clamp((Math.round(base / step) + direction) * step, model.lo, model.hi); setCursor({ value: next, pointerY: null }); };
+    if (event.key === "ArrowDown") choose(at + 1);
+    else if (event.key === "ArrowUp") choose(at < 0 ? 0 : at - 1);
+    else if (event.key === "Home") choose(0);
+    else if (event.key === "End") choose(series.length - 1);
+    else if (event.key === "ArrowRight") nudge(1);
+    else if (event.key === "ArrowLeft") nudge(-1);
+    else if (event.key === "Escape" && current) { event.preventDefault(); setCurrent(null); setCursor(null); }
   };
 
-  const commitActive = (id: string | null): void => {
-    if (active === undefined) setInternalActive(id);
-    onActiveChange?.(id);
-  };
+  const empty = !series.length || series.every(entry => !entry.values.length);
+  /** Ridge tone: one hue, the first series color, from a light tint (low median) to full strength (high median), so the scale never passes through a muddy middle. */
+  const toneOf = (t: number) => `color-mix(in oklab, var(--series-1) ${Math.round(38 + clamp(t, 0, 1) * 62)}%, var(--surface))`;
+  const ridgeColor = (value: number) => tint ? toneOf((value - model.lo) / (model.hi - model.lo || 1)) : "var(--series-1)";
+  const describe = (entry: RidgelineSeries) => { const s = model.stats.get(entry.id)!; return `${entry.label}: median ${format(s.median)}, middle half ${format(s.q1)} to ${format(s.q3)}, range ${format(s.min)} to ${format(s.max)}, ${s.n} values`; };
 
-  const readPointer = (event: ReactPointerEvent<HTMLDivElement>): void => {
-    if (rows === 0) return;
-    const rect = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - rect.left;
-    const y = event.clientY - rect.top;
-    if (x < plotLeft - 8 || x > plotRight + 8 || y > plotHeight + 8) {
-      if (event.pointerType === "mouse") {
-        commitActive(null);
-        setCursor(null);
-      }
-      return;
-    }
-    const sample = Math.round(
-      ((Math.min(Math.max(x, plotLeft), plotRight) - plotLeft) / plotWidth) *
-        (SAMPLES - 1),
-    );
-    const rowIndex = Math.max(
-      0,
-      Math.min(rows - 1, Math.round((y - firstBaseline) / step)),
-    );
-    const row = layout[rowIndex];
-    if (!row) return;
-    if (activeId !== row.id) commitActive(row.id);
-    setCursor({ sample, x, y: Math.max(LIFT, y - 6) });
-  };
-
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>): void => {
-    if (rows === 0) return;
-    const currentRow = activeRidge ? activeRidge.index : -1;
-    const sample = cursor ? cursor.sample : SAMPLES - 1;
-    let rowIndex = currentRow;
-    let nextSample = sample;
-    let clear = false;
-    switch (event.key) {
-      case "ArrowUp":
-        rowIndex = currentRow <= 0 ? 0 : currentRow - 1;
-        break;
-      case "ArrowDown":
-        rowIndex =
-          currentRow < 0 ? 0 : Math.min(rows - 1, currentRow + 1);
-        break;
-      case "PageUp":
-        rowIndex = Math.max(0, currentRow < 0 ? 0 : currentRow - 5);
-        break;
-      case "PageDown":
-        rowIndex = Math.min(
-          rows - 1,
-          currentRow < 0 ? 0 : currentRow + 5,
-        );
-        break;
-      case "ArrowLeft":
-        nextSample = Math.max(0, sample - 1);
-        break;
-      case "ArrowRight":
-        nextSample = Math.min(SAMPLES - 1, sample + 1);
-        break;
-      case "Home":
-        nextSample = 0;
-        break;
-      case "End":
-        nextSample = SAMPLES - 1;
-        break;
-      case "Escape":
-        clear = true;
-        break;
-      default:
-        return;
-    }
-    event.preventDefault();
-    if (clear) {
-      commitActive(null);
-      setCursor(null);
-      return;
-    }
-    const row = layout[Math.max(rowIndex, 0)];
-    if (!row) return;
-    if (!activeRidge || activeRidge.id !== row.id) commitActive(row.id);
-    setCursor({
-      sample: nextSample,
-      x: xForSample(nextSample),
-      y: Math.max(LIFT, yForSample(row, nextSample) - 8),
-    });
-  };
-
-  const announcement = activeRidge
-    ? `${activeRidge.label}：中位数 ${format(activeRidge.median)}，中间半区 ${format(activeRidge.q1)} 至 ${format(activeRidge.q3)}，范围 ${format(activeRidge.min)} 至 ${format(activeRidge.max)}，样本 ${activeRidge.sampleCount} 个${
-        readValue !== null ? `；当前 ${format(readValue)}` : ""
-      }`
-    : "";
-
-  const summary =
-    rows === 0
-      ? `${label}。${emptyLabel}`
-      : `${label}。${rows} 条分布。中位数越高颜色越深。使用上下方向键切换山脊，左右方向键沿线读数。`;
-
-  const tooltipX = cursor
-    ? Math.max(70, Math.min(width - 70, cursor.x))
-    : 0;
-
-  return (
-    <figure
-      className={[styles.figure, className].filter(Boolean).join(" ")}
-      aria-label={label}
-    >
-      <div
-        ref={canvasRef}
-        className={styles.canvas}
-        tabIndex={0}
-        role="group"
-        aria-roledescription="山脊图"
-        aria-label={`${label}。使用上下方向键切换山脊，左右方向键沿线读数，Home 与 End 跳到两端，Esc 收起。`}
-        onKeyDown={handleKeyDown}
-        onPointerMove={readPointer}
-        onPointerDown={readPointer}
-        onPointerLeave={(event) => {
-          if (event.pointerType === "mouse") {
-            commitActive(null);
-            setCursor(null);
-          }
-        }}
-        style={{ "--gutter": `${gutter}px` } as CSSProperties}
-      >
-        {rows === 0 ? (
-          <div className={styles.empty}>{emptyLabel}</div>
-        ) : (
-          <>
-            <svg
-              className={styles.svg}
-              width={width}
-              height={svgHeight}
-              viewBox={`0 0 ${width} ${svgHeight}`}
-              aria-hidden="true"
-            >
-              <line
-                className={styles.axis}
-                x1={plotLeft}
-                x2={plotRight}
-                y1={plotHeight}
-                y2={plotHeight}
-              />
-              {xTicks.map((value) => (
-                <text
-                  key={value}
-                  className={styles.tick}
-                  x={tickScale(value)}
-                  y={tickY}
-                  textAnchor="middle"
-                >
-                  {tickLabel(value)}
-                </text>
-              ))}
-              {[...layout].reverse().map((ridge) => (
-                <motion.path
-                  key={ridge.id}
-                  className={styles.ridge}
-                  d={ridge.path}
-                  style={
-                    {
-                      "--ridge-tint": `${tintStrength(ridge.tint)}%`,
-                    } as CSSProperties
-                  }
-                  initial={
-                    reduce ? false : { opacity: 0, y: 8, d: ridge.path }
-                  }
-                  animate={{ opacity: 1, y: 0, d: ridge.path }}
-                  transition={
-                    reduce
-                      ? { duration: 0 }
-                      : {
-                          d: chartSpring.morph,
-                          opacity: {
-                            duration: motionTokens.duration.standard,
-                            delay: ridge.index * motionTokens.stagger.item,
-                          },
-                          y: {
-                            ...chartSpring.gentle,
-                            delay: ridge.index * motionTokens.stagger.item,
-                          },
-                        }
-                  }
-                />
-              ))}
-              {layout.map((ridge) => (
-                <rect
-                  key={`step-${ridge.id}`}
-                  className={styles.step}
-                  x={ridge.q1X}
-                  y={stripTop + ridge.index * 4}
-                  width={Math.max(1, ridge.q3X - ridge.q1X)}
-                  height={3}
-                  style={
-                    {
-                      "--ridge-tint": `${tintStrength(ridge.tint)}%`,
-                    } as CSSProperties
-                  }
-                />
-              ))}
-              {activeRidge ? (
-                <motion.g
-                  key={activeRidge.id}
-                  initial={reduce ? false : { y: 0, opacity: 0 }}
-                  animate={{ y: -LIFT, opacity: 1 }}
-                  transition={
-                    reduce ? { duration: 0 } : chartSpring.snappy
-                  }
-                >
-                  <path
-                    className={styles.lifted}
-                    d={activeRidge.path}
-                  />
-                  {activeRidge.halfPath ? (
-                    <path
-                      className={styles.halfShadow}
-                      d={activeRidge.halfPath}
-                    />
-                  ) : null}
-                  <line
-                    className={styles.median}
-                    x1={activeRidge.medianX}
-                    x2={activeRidge.medianX}
-                    y1={activeRidge.medianY}
-                    y2={activeRidge.baseline}
-                  />
-                </motion.g>
-              ) : null}
-              {cursor && activeRidge ? (
-                <line
-                  className={styles.cursor}
-                  x1={xForSample(cursor.sample)}
-                  x2={xForSample(cursor.sample)}
-                  y1={LIFT + 2}
-                  y2={plotHeight}
-                />
-              ) : null}
-            </svg>
-            <div className={styles.labels} aria-hidden="true">
-              {layout.map((ridge) => (
-                <span
-                  key={ridge.id}
-                  className={styles.label}
-                  data-active={
-                    activeRidge && activeRidge.id === ridge.id
-                      ? ""
-                      : undefined
-                  }
-                  style={{ top: ridge.baseline - 17 }}
-                >
-                  {ridge.label}
-                </span>
-              ))}
-            </div>
-            {cursor && activeRidge ? (
-              <ChartTooltip
-                x={tooltipX}
-                y={cursor.y}
-                visible
-                placement={cursor.y < 56 ? "bottom" : "top"}
-              >
-                <div className={styles.tipLabel}>{activeRidge.label}</div>
-                <div className={styles.tipValue}>
-                  {readValue !== null ? format(readValue) : "—"}
-                </div>
-                <div className={styles.tipMeta}>
-                  中位数 {format(activeRidge.median)}
-                </div>
-              </ChartTooltip>
-            ) : null}
-          </>
-        )}
-        <VisuallyHidden>
-          <p>{summary}</p>
-          <span aria-live="polite">{announcement}</span>
-          <table>
-            <caption>{`${label} 分布统计`}</caption>
-            <thead>
-              <tr>
-                <th scope="col">序列</th>
-                <th scope="col">中位数</th>
-                <th scope="col">下四分位</th>
-                <th scope="col">上四分位</th>
-                <th scope="col">最小值</th>
-                <th scope="col">最大值</th>
-                <th scope="col">样本数</th>
-              </tr>
-            </thead>
-            <tbody>
-              {series.map((item) => {
-                const ridge = layout.find(
-                  (entry) => entry.id === item.id,
-                );
-                if (!ridge) {
-                  return (
-                    <tr key={item.id}>
-                      <th scope="row">{item.label}</th>
-                      <td colSpan={6}>暂无数据</td>
-                    </tr>
-                  );
-                }
-                return (
-                  <tr key={item.id}>
-                    <th scope="row">{item.label}</th>
-                    <td>{format(ridge.median)}</td>
-                    <td>{format(ridge.q1)}</td>
-                    <td>{format(ridge.q3)}</td>
-                    <td>{format(ridge.min)}</td>
-                    <td>{format(ridge.max)}</td>
-                    <td>{ridge.sampleCount}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </VisuallyHidden>
+  return <figure ref={figure} className={[styles.figure, className].filter(Boolean).join(" ")} aria-label={label}>
+    <div ref={plot} className={styles.plot} style={{ height }} data-active={current ? true : undefined} data-cursor={reading ? true : undefined} role="group" tabIndex={empty ? -1 : 0} aria-roledescription="ridgeline chart"
+      aria-label={`${label}. Up and down arrows choose a ridge, left and right arrows move along the values.`}
+      onPointerMove={onPointerMove} onPointerDown={onPointerMove} onPointerLeave={event => { if (event.pointerType === "mouse") { setCurrent(null); setCursor(null); } }} onKeyDown={onKeyDown} onBlur={() => { setCurrent(null); setCursor(null); }}>
+      <div className={styles.ticks} aria-hidden="true" style={{ height: height - AXIS + 22 }}>
+        {ticks.map(value => <div key={value} ref={element => { if (element) tickRefs.current.set(value, element); else tickRefs.current.delete(value); }} className={styles.tick} style={{ top: top - rowHeight * .5 }}>
+          <span className={styles.tickLabel}>{format(value)}</span>
+        </div>)}
       </div>
-    </figure>
-  );
+      <div ref={cross} className={styles.crosshair} style={{ top: top - rowHeight * .5, height: height - AXIS - top + rowHeight * .5 }} aria-hidden="true" />
+      <svg className={styles.svg} width={width || undefined} height={height} viewBox={`0 0 ${Math.max(1, width)} ${height}`} aria-hidden="true" focusable="false">
+        {series.map(entry => <g key={entry.id} className={styles.ridge} data-dim={current !== null && current !== entry.id || undefined} data-lifted={current === entry.id || undefined} style={{ "--ridge": ridgeColor(model.stats.get(entry.id)?.median ?? model.lo) } as CSSProperties}>
+          <path ref={element => { if (element) fills.current.set(entry.id, element); else fills.current.delete(entry.id); }} className={styles.fill} />
+          <line ref={element => { if (element) medians.current.set(entry.id, element); else medians.current.delete(entry.id); }} className={styles.median} />
+          <path ref={element => { if (element) lines.current.set(entry.id, element); else lines.current.delete(entry.id); }} className={styles.line} />
+        </g>)}
+        <g ref={element => { lifted.current.group = element; }} className={styles.lens} data-on={current ? true : undefined} style={tipStats ? { "--ridge": ridgeColor(tipStats.median) } as CSSProperties : undefined}>
+          <path ref={element => { lifted.current.fill = element; }} className={styles.lensFill} />
+          <path ref={element => { lifted.current.band = element; }} className={styles.lensBand} />
+          <line ref={element => { lifted.current.median = element; }} className={styles.lensMedian} />
+          <path ref={element => { lifted.current.line = element; }} className={styles.lensLine} />
+        </g>
+      </svg>
+      <div className={styles.labels} aria-hidden="true">
+        {series.map((entry, index) => <span key={entry.id} className={styles.rowLabel} data-active={current === entry.id || undefined} style={{ top: baselineOf(index) - 18, width: gutter - 10 }}>{entry.label}</span>)}
+      </div>
+      {empty && <p className={styles.message}>{emptyLabel}</p>}
+      <motion.div ref={tip} className={styles.tooltip} style={{ x: reduced ? tipX : tipSpringX, y: reduced ? tipY : tipSpringY }} aria-hidden="true">
+        {tipSeries && tipStats && <>
+          <p className={styles.tipTitle}>{tipSeries.label}</p>
+          <p className={styles.tipValue}><span className={styles.tipKey}>Median</span><span>{format(tipStats.median)}</span></p>
+          <p className={styles.tipRow}><span className={styles.tipKey}>Middle half</span><span>{format(tipStats.q1)} to {format(tipStats.q3)}</span></p>
+          <p className={styles.tipRow}><span className={styles.tipKey}>Range</span><span>{format(tipStats.min)} to {format(tipStats.max)}</span></p>
+          {held?.value != null && <p className={styles.tipNote}>{percent.format(tipBelow)} at or below {format(held.value)}</p>}
+        </>}
+      </motion.div>
+    </div>
+    {tint && !empty && <div className={styles.scale} aria-hidden="true">
+      <span className={styles.scaleLabel}>Median</span>
+      <span>{format(model.lo)}</span>
+      <span className={styles.steps}>{[0, .25, .5, .75, 1].map(step => <span key={step} className={styles.step} style={{ "--ridge": toneOf(step) } as CSSProperties} />)}</span>
+      <span>{format(model.hi)}</span>
+    </div>}
+    <p className={styles.srOnly} aria-live="polite" aria-atomic="true">{activeSeries ? `${describe(activeSeries)}${reading ? `. ${percent.format(reading.below)} at or below ${format(reading.value)}` : ""}` : ""}</p>
+    {!empty && <div className={styles.srOnly}><table>
+      <caption>{label}</caption>
+      <thead><tr><th scope="col">Series</th><th scope="col">Median</th><th scope="col">First quartile</th><th scope="col">Third quartile</th><th scope="col">Lowest</th><th scope="col">Highest</th><th scope="col">Count</th></tr></thead>
+      <tbody>{series.map(entry => { const s = model.stats.get(entry.id)!; return <tr key={entry.id}><th scope="row">{entry.label}</th><td>{format(s.median)}</td><td>{format(s.q1)}</td><td>{format(s.q3)}</td><td>{format(s.min)}</td><td>{format(s.max)}</td><td>{s.n}</td></tr>; })}</tbody>
+    </table></div>}
+  </figure>;
 }
+
+

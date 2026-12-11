@@ -1,298 +1,61 @@
-.root {
-  display: block;
-  min-width: 0;
-  margin: 0;
-  color: var(--foreground);
-  font-family: var(--font-body);
-  letter-spacing: var(--tracking-body);
-  line-height: var(--leading-body);
-}
+.figure { display: grid; min-width: 0; gap: var(--space-4); margin: 0; color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
-  padding: 0;
-  margin: 0 0 var(--space-3);
-  list-style: none;
-}
+/* Series toggles: a plain line swatch beside each name. A hidden series keeps its place, its swatch empties and its name steps back. */
+.legend { display: flex; flex-wrap: wrap; gap: 2px 4px; min-width: 0; margin-inline: -8px; }
+.toggle { display: inline-flex; min-height: 32px; align-items: center; gap: 8px; padding: 0 10px 0 8px; border: 0; border-radius: var(--radius-pill); background: transparent; color: var(--text-secondary); cursor: pointer; font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); -webkit-tap-highlight-color: transparent; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), transform var(--duration-instant) var(--ease-standard); }
+.toggle:active { transform: scale(.97); }
+.toggle[aria-pressed="false"] { color: var(--text-muted); }
+.toggleLabel { white-space: nowrap; transition: opacity var(--duration-fast) var(--ease-standard); }
+.toggle[aria-pressed="false"] .toggleLabel { opacity: .72; text-decoration: line-through; text-decoration-color: color-mix(in oklab, currentColor 55%, transparent); }
+.swatch { position: relative; width: 14px; height: 10px; flex: none; }
+.swatch::before { position: absolute; top: 50%; left: 0; width: 100%; height: 2.5px; border-radius: 2px; background: var(--series); content: ""; transform: translateY(-50%) scaleX(1); transform-origin: left; transition: transform var(--duration-standard) var(--ease-spring), opacity var(--duration-fast) var(--ease-standard); }
+.swatch[data-dashed]::before { background: repeating-linear-gradient(to right, var(--series) 0 4px, transparent 4px 7px); }
+.toggle[aria-pressed="false"] .swatch::before { opacity: .45; transform: translateY(-50%) scaleX(.35); }
+@media (hover: hover) and (pointer: fine) { .toggle:hover { background: color-mix(in oklab, var(--foreground) 5%, transparent); color: var(--foreground); } }
 
-.legendButton {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 3px 10px 3px 8px;
-  border: 1px solid var(--border);
-  border-radius: var(--radius-pill);
-  background: var(--surface);
-  color: var(--text-secondary);
-  font: inherit;
-  font-size: var(--text-xs);
-  line-height: 1.4;
-  cursor: pointer;
-  transition:
-    color var(--duration-fast) var(--ease-standard),
-    border-color var(--duration-fast) var(--ease-standard),
-    background-color var(--duration-fast) var(--ease-standard);
-}
+/* Plot, right-hand value axis, and the date axis beneath. */
+.chart { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 48px; grid-template-rows: auto 26px; min-width: 0; }
+.plot { position: relative; grid-area: 1 / 1; min-width: 0; outline: none; touch-action: pan-y; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+.svg { display: block; overflow: visible; }
+.grid { stroke: var(--border); stroke-width: 1; shape-rendering: crispEdges; }
+.baseline { stroke: var(--border-strong); stroke-width: 1; shape-rendering: crispEdges; }
+.crosshair { stroke: var(--border-strong); stroke-width: 1; shape-rendering: crispEdges; opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); }
+.chart[data-scrubbing] .crosshair { opacity: 1; }
 
-.legendButton[data-on="false"] {
-  color: var(--text-muted);
-  background: transparent;
-}
+.series { transition: opacity var(--duration-standard) var(--ease-standard); }
+.chart[data-loading] .series { opacity: .32; animation: breathe 1.4s var(--ease-in-out) infinite alternate; }
+.line { fill: none; stroke: var(--series); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke var(--duration-standard) var(--ease-standard); }
+.line[data-dashed] { stroke-dasharray: 4 5; stroke-width: 1.75; }
+.area { fill: color-mix(in oklab, var(--series) 9%, transparent); stroke: none; }
+.dot { fill: var(--series); stroke: var(--surface); stroke-width: 2; opacity: 0; transition: opacity var(--duration-instant) var(--ease-standard); }
+.chart[data-scrubbing] .dot:not([data-hidden]) { opacity: 1; }
 
-.legendButton[data-on="false"] .swatch {
-  background: transparent;
-  box-shadow: inset 0 0 0 1.5px var(--swatch);
-}
+/* The tooltip floats over the plot, so it is the one layer here with a shadow. Springs carry its position; opacity and a small scale bring it in. */
+.tooltip { position: absolute; top: 0; left: 0; z-index: 1; display: grid; min-width: 140px; max-width: min(220px, 100%); gap: 4px; padding: 10px 12px; border: 1px solid var(--border); border-radius: 14px; background: var(--surface-raised); box-shadow: var(--shadow-floating); opacity: 0; pointer-events: none; scale: .96; transition: opacity var(--duration-fast) var(--ease-standard), scale var(--duration-fast) var(--ease-standard); }
+.chart[data-scrubbing] .tooltip { opacity: 1; scale: 1; }
+.tipTitle { margin: 0 0 2px; color: var(--text-secondary); font-size: var(--text-xs); line-height: var(--leading-body); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.tipRow { display: flex; min-width: 0; align-items: center; gap: 8px; margin: 0; font-size: var(--text-sm); line-height: var(--leading-body); }
+.tipSwatch { width: 10px; height: 2.5px; flex: none; border-radius: 2px; background: var(--series); }
+.tipSwatch[data-dashed] { background: repeating-linear-gradient(to right, var(--series) 0 3px, transparent 3px 5px); }
+.tipName { min-width: 0; flex: 1; overflow: hidden; color: var(--text-secondary); text-overflow: ellipsis; white-space: nowrap; }
+.tipValue { flex: none; margin-left: 8px; color: var(--foreground); font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
 
-@media (hover: hover) and (pointer: fine) {
-  .legendButton:hover {
-    border-color: var(--border-strong);
-    color: var(--foreground);
-  }
-}
+.message { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; color: var(--text-muted); font-size: var(--text-sm); pointer-events: none; }
+/* First load with nothing to keep on screen: a calm band that breathes where the lines will be. */
+.skeleton { position: absolute; inset: 30% 0 25%; border-radius: 12px; background: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--foreground) 5%, transparent)); animation: breathe 1.4s var(--ease-in-out) infinite alternate; }
 
-.swatch {
-  width: 9px;
-  height: 9px;
-  flex: none;
-  border-radius: var(--radius-pill);
-  background: var(--swatch);
-  box-shadow: 0 0 0 1.5px var(--swatch);
-}
+.gutter { position: relative; grid-area: 1 / 2; min-width: 0; }
+.tick { position: absolute; top: 0; left: 10px; display: block; height: 0; white-space: nowrap; pointer-events: none; }
+.tickText { display: block; transform: translateY(-50%); color: var(--text-muted); font-size: var(--text-xs); line-height: 1; font-variant-numeric: tabular-nums; }
 
-.legendLabel {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
+.axis { position: relative; grid-area: 2 / 1; min-width: 0; }
+.axisLabel { position: absolute; top: 8px; color: var(--text-muted); font-size: var(--text-xs); line-height: 1; white-space: nowrap; font-variant-numeric: tabular-nums; }
 
-.legendDash {
-  display: inline-block;
-  width: 12px;
-  height: 0;
-  margin: 0 1px 3px 4px;
-  border-top: 1.5px dashed currentColor;
-  vertical-align: middle;
-  opacity: 0.8;
-}
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
 
-.canvas {
-  position: relative;
-  display: flex;
-  align-items: stretch;
-  min-width: 0;
-  transition: opacity var(--duration-standard) var(--ease-standard);
-}
-
-.canvas[data-loading="true"] {
-  opacity: 0.5;
-}
-
-.plot {
-  position: relative;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.svg {
-  display: block;
-  width: 100%;
-  overflow: visible;
-  touch-action: pan-y;
-}
-
-.slider {
-  position: absolute;
-  inset: 0;
-  cursor: crosshair;
-  outline: none;
-  touch-action: pan-y;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.slider:focus-visible {
-  border-radius: var(--radius-sm);
-  outline: var(--focus-outline-width) solid var(--focus-outline);
-  outline-offset: var(--focus-outline-offset);
-}
-
-.gridLine {
-  stroke: var(--border-subtle);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.axisLabel {
-  fill: var(--text-muted);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.baseline {
-  stroke: var(--border);
-  stroke-width: 1;
-  vector-effect: non-scaling-stroke;
-}
-
-.area {
-  fill: color-mix(in oklab, var(--series) 14%, transparent);
-  stroke: none;
-}
-
-.tooltipBody {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-}
-
-.tooltipHead {
-  color: var(--foreground);
-  font-size: var(--text-xs);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.tooltipRow {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--text-xs);
-}
-
-.tooltipName {
-  color: var(--text-secondary);
-  white-space: nowrap;
-}
-
-.tooltipValue {
-  color: var(--foreground);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.line {
-  fill: none;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  vector-effect: non-scaling-stroke;
-}
-
-.line[data-dashed="true"] {
-  stroke-dasharray: 5 4;
-}
-
-.crosshair {
-  stroke: var(--border-strong);
-  stroke-width: 1;
-  stroke-dasharray: 3 3;
-  vector-effect: non-scaling-stroke;
-}
-
-.activeDot {
-  stroke: var(--surface);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.singleDot {
-  stroke: var(--surface);
-  stroke-width: 2;
-  vector-effect: non-scaling-stroke;
-}
-
-.rail {
-  display: flex;
-  flex: 0 0 48px;
-  flex-direction: column;
-  justify-content: center;
-  gap: var(--space-2);
-  padding-left: var(--space-1);
-  min-width: 0;
-}
-
-.railRow {
-  display: grid;
-  grid-template-columns: 8px minmax(0, 1fr);
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-
-.railRow[data-hidden="true"] {
-  opacity: 0.32;
-}
-
-.railDot {
-  width: 7px;
-  height: 7px;
-  border-radius: var(--radius-pill);
-  background: var(--rail);
-}
-
-.railValue {
-  overflow: hidden;
-  color: var(--text-secondary);
-  font-size: var(--text-xs);
-  font-variant-numeric: tabular-nums;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.railValue[data-active="true"] {
-  color: var(--foreground);
-}
-
-.empty {
-  display: grid;
-  align-items: center;
-  justify-items: center;
-  color: var(--text-muted);
-  font-size: var(--text-sm);
-  text-align: center;
-}
-
-.visuallyHidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.dataTable {
-  border-collapse: collapse;
-  font-size: var(--text-xs);
-}
-
-.dataTable th,
-.dataTable td {
-  padding: 2px 8px 2px 0;
-  text-align: left;
-  vertical-align: top;
-}
-
-.dataTable th {
-  color: var(--text-secondary);
-  font-weight: 500;
-}
-
-.caps {
-  color: var(--text-muted);
-  text-transform: uppercase;
-  font-size: var(--text-xs);
-  letter-spacing: 0.04em;
-}
-
+@keyframes breathe { from { opacity: .22; } to { opacity: .45; } }
 @media (prefers-reduced-motion: reduce) {
-  .canvas,
-  .legendButton {
-    transition-duration: 0.01ms;
-  }
+  .toggle, .swatch::before, .line, .tooltip, .crosshair, .dot, .series { transition: none; }
+  .chart[data-loading] .series, .skeleton { animation: none; }
 }
+

@@ -72,6 +72,8 @@ const IMPORTANT_ALLOWLIST = new Set([
   "registry/uiora/dialog/dialog.module.css",
   "registry/uiora/drawer/drawer.module.css",
   "registry/uiora/bottom-sheet/bottom-sheet.module.css",
+  "registry/uiora/streamgraph/streamgraph.module.css",
+  "registry/uiora/waffle-chart/waffle-chart.module.css",
 ]);
 const HEX_ALLOWLIST = new Set(["registry/uiora/foundation.css"]);
 const RESOLVE_SUFFIXES = [
