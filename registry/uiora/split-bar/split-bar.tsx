@@ -68,9 +68,7 @@ function textWidth(text: string, size: number, weight = 500): number {
   return estimate;
 }
 
-const GUIDE_WIDTH = 18;
 const GUIDE_HEIGHT = 15;
-const GUIDE_TEMPLATE = `M0 0 C0 10 ${GUIDE_WIDTH} 6 ${GUIDE_WIDTH} ${GUIDE_HEIGHT}`;
 
 export function SplitBar({
   segments,
@@ -197,14 +195,14 @@ export function SplitBar({
         ...decoration,
         segment: visible[index],
         center,
-        labelWidth: decoration.nameWidth + decoration.shareWidth + 8,
+        labelWidth: decoration.nameWidth + decoration.shareWidth + 12,
       };
     })
     .filter((decoration) => decoration.external);
 
   // Pack outside labels from the right edge so two narrow segments never overlap.
   const placed = externals.map((item) => ({ ...item, x: item.center }));
-  let placedCursor = layoutWidth - 2;
+  let placedCursor = layoutWidth;
   for (let index = placed.length - 1; index >= 0; index -= 1) {
     const item = placed[index];
     const half = item.labelWidth / 2;
@@ -213,7 +211,7 @@ export function SplitBar({
       Math.min(item.center, placedCursor - half),
     );
     placed[index] = { ...item, x: center };
-    placedCursor = center - half - 4;
+    placedCursor = center - half - 6;
   }
   const hasExternals = placed.length > 0;
 
@@ -385,6 +383,7 @@ export function SplitBar({
                 visible.map((segment, index) => {
                   const decoration = decorations[index];
                   const span = spans[index];
+                  const isLast = index === visible.length - 1;
                   const colour =
                     segmentColors.get(segment.id) ?? seriesColor(index);
                   return (
@@ -412,7 +411,12 @@ export function SplitBar({
                       <motion.span
                         className={styles.cap}
                         initial={false}
-                        animate={{ x: span.end * layoutWidth - 4 }}
+                        animate={{
+                          x: isLast
+                            ? layoutWidth - 3
+                            : span.end * layoutWidth - 4,
+                          opacity: 1,
+                        }}
                         transition={
                           reduce ? { duration: 0 } : chartSpring.glide
                         }
@@ -468,20 +472,17 @@ export function SplitBar({
                   aria-hidden="true"
                 >
                   {placed.map((item) => (
-                    <motion.g
+                    <motion.path
                       key={item.segment.id}
+                      className={styles.leader}
                       initial={false}
                       animate={{
-                        x: item.center,
-                        scaleX: (item.x - item.center) / GUIDE_WIDTH,
+                        d: `M${item.center} 0 C${item.center} 10 ${item.x} 6 ${item.x} ${GUIDE_HEIGHT}`,
                       }}
                       transition={
                         reduce ? { duration: 0 } : chartSpring.glide
                       }
-                      style={{ transformOrigin: "0px 0px" }}
-                    >
-                      <path className={styles.leader} d={GUIDE_TEMPLATE} />
-                    </motion.g>
+                    />
                   ))}
                 </svg>
                 {placed.map((item) => (
