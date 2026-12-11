@@ -1852,7 +1852,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("line-chart"),
     whenToUse:
       "Comparing one to four series over ordered time, where the shape of change matters more than individual values. Use `bar-chart` for discrete period totals; use `sparkline` when there is no room for axes or labels.",
@@ -1869,7 +1869,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("bar-chart"),
     whenToUse:
       "Period totals where each bucket is a whole unit, such as daily active minutes. Use `line-chart` for continuous change across many points; use `split-bar` for the composition of a single total.",
@@ -1886,7 +1886,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("sparkline"),
     whenToUse:
       "A small trend beside a KPI value inside a card, table row, or toolbar. Use `line-chart` when axes, multiple series, or reading across time are needed.",
@@ -1903,7 +1903,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("donut-chart"),
     whenToUse:
       "The composition of a total across a handful of categories. Use `waffle-chart` when countable units matter more than proportion; use `split-bar` when the total should read as one horizontal strip.",
@@ -1920,7 +1920,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("streamgraph"),
     whenToUse:
       "How several categories rise and fall together across many periods, where the overall silhouette matters. Use `line-chart` when exact values at each date need to be compared.",
@@ -1937,7 +1937,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("brush-chart"),
     whenToUse:
       "Exploring a long series where people need to zoom into a window and read the selected dates. Use `line-chart` when the whole range fits and no window selection is needed.",
@@ -1954,7 +1954,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("waffle-chart"),
     whenToUse:
       "Part-to-whole with countable units, such as a ten by ten grid of one hundred. Use `donut-chart` for proportional composition with fewer categories.",
@@ -1971,7 +1971,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("slope-chart"),
     whenToUse:
       "Comparing the same set of items between two moments, especially who overtook whom. Use `bar-chart` when each moment is read on its own.",
@@ -1988,7 +1988,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("gauge"),
     whenToUse:
       "A single bounded reading against a known maximum, such as disk usage or a health score. Use `progress` for task completion; use `metric-card` when no range is defined.",
@@ -2005,7 +2005,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("activity-heatmap"),
     whenToUse:
       "Daily contribution or activity across a long range, where streaks and gaps are the story. Use `bar-chart` when a short period needs exact values.",
@@ -2022,7 +2022,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("animated-counter"),
     whenToUse:
       "A single headline figure that updates in place, such as a fund total or a live count. Use `metric-ticker` for several readouts in a strip.",
@@ -2039,7 +2039,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("ridgeline"),
     whenToUse:
       "Comparing the distribution of many categories at once, such as latency by region. Use `bar-chart` when only the average or total matters.",
@@ -2056,7 +2056,7 @@ export const registry: RegistryItem[] = [
     type: "registry:ui",
     category: "图表",
     dependencies: ["motion"],
-    registryDependencies: ["@uiora/chart-primitives"],
+    registryDependencies: ["@uiora/motion-tokens"],
     files: ui("treemap"),
     whenToUse:
       "Hierarchical composition where area should track value across many items. Use `donut-chart` for a flat handful of categories.",

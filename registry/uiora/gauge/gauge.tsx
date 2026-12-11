@@ -1,194 +1,106 @@
 "use client";
 
-import { useRef, type CSSProperties } from "react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import {
-  arcPath,
-  chartSpring,
-  RollingNumber,
-  useElementWidth,
-  VisuallyHidden,
-} from "../chart-primitives/chart-primitives";
+import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, animate, motion, useInView, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type Variants } from "motion/react";
+import { motionTokens } from "../lib/motion-tokens";
 import styles from "./gauge.module.css";
 
 type GaugeTone = "accent" | "success" | "warning" | "danger";
+/** A band that starts at `from`: the highest band the value reaches sets the tone and names the state, so it never rests on color alone. */
+export interface GaugeThreshold { from: number; tone: GaugeTone; label: string; }
+export interface GaugeProps { value: number; min?: number; max?: number; label: string; detail?: string; tone?: GaugeTone; thresholds?: GaugeThreshold[]; }
 
-interface GaugeThreshold {
-  /** Lower bound of the zone on the same scale as `value`. */
-  from: number;
-  tone: GaugeTone;
-  /** Zone name shown when the value lands inside it. */
-  label: string;
+/** Copy enters from the side the value moved toward: a rise comes up from below, a fall drops from above. */
+const rise: Variants = { hidden: (direction: number) => ({ opacity: 0, y: `${.3 * direction}em`, filter: `blur(${motionTokens.blur.soft}px)` }), shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] } }, gone: (direction: number) => ({ opacity: 0, y: `${-.3 * direction}em`, filter: `blur(${motionTokens.blur.subtle}px)`, transition: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] } }) };
+// Same keys as `rise` so the settled style is identical whichever branch renders on the server.
+const fade: Variants = { hidden: { opacity: 0, y: 0, filter: "blur(0px)" }, shown: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } }, gone: { opacity: 0, y: 0, filter: "blur(0px)", transition: { duration: motionTokens.duration.instant } } };
+/** The first fill is slower and never overshoots, like a ring closing when the view opens. */
+const reveal = { ...motionTokens.spring.smooth, visualDuration: motionTokens.duration.considered * 1.6 };
+
+/** New copy rises in while the old copy leaves, popped out of flow so the line never holds both. */
+function Swap({ text, direction = 1 }: { text: string; direction?: number }) {
+  const reduceMotion = !!useReducedMotion();
+  return <span className={styles.swap}><AnimatePresence mode="popLayout" initial={false} custom={direction}><motion.span key={text} className={styles.text} custom={direction} variants={reduceMotion ? fade : rise} initial="hidden" animate="shown" exit="gone">{text}</motion.span></AnimatePresence></span>;
 }
 
-export interface GaugeProps {
-  /** Current reading, on the `min`–`max` scale. */
-  value: number;
-  /** Lower end of the scale. */
-  min?: number;
-  /** Upper end of the scale. */
-  max?: number;
-  /** Accessible name and centre caption. */
-  label: string;
-  /** Secondary line under the dial, such as a threshold or target. */
-  detail?: string;
-  /** Colour used when no threshold is hit. */
-  tone?: GaugeTone;
-  /** Zones drawn on the track and matched against the value. */
-  thresholds?: readonly GaugeThreshold[];
-  className?: string;
+/** A 270 degree ring open at the bottom, drawn clockwise from its lower left end. Redrawn from the sweep every frame so the round cap stays exact. */
+const radius = 42, start = -135, span = 270;
+function arcFor(sweep: number) {
+  const end = start + span * Math.min(1, Math.max(0, sweep));
+  const at = (angle: number) => `${(50 + radius * Math.sin((angle * Math.PI) / 180)).toFixed(3)} ${(50 - radius * Math.cos((angle * Math.PI) / 180)).toFixed(3)}`;
+  return `M ${at(start)} A ${radius} ${radius} 0 ${end - start > 180 ? 1 : 0} 1 ${at(end)}`;
 }
+const track = arcFor(1);
 
-/** 270° dial opening at the bottom, measured clockwise from twelve o'clock. */
-const START = -Math.PI * 0.75;
-const SWEEP = Math.PI * 1.5;
+export function Gauge({ value, min = 0, max = 100, label, detail, tone = "accent", thresholds }: GaugeProps) {
+  const safeMax = max > min ? max : min + 1;
+  const percentage = Math.min(1, Math.max(0, (value - min) / (safeMax - min)));
+  const displayValue = Math.round(percentage * 100);
+  const bands = [...thresholds ?? []].sort((a, b) => a.from - b.from);
+  const bandAt = (at: number) => bands.filter(threshold => at >= threshold.from - 1e-6).pop();
+  const band = bandAt(value);
+  const ref = useRef<HTMLElement>(null);
+  const sizer = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: .5 });
+  const reduceMotion = !!useReducedMotion();
+  const sweep = useMotionValue(0);
+  const count = useMotionValue(0);
+  const digitsWidth = useMotionValue<number | "auto">("auto");
+  const [filled, setFilled] = useState(false);
+  const [live, setLive] = useState(band);
+  const path = useTransform(sweep, arcFor);
+  // The cap fades in over the first sliver instead of popping in as a dot.
+  const arcOpacity = useTransform(sweep, current => Math.min(1, Math.max(0, current / .02)));
+  const digits = useTransform(count, current => String(Math.round(Math.min(100, Math.max(0, current)))));
+  const [moved, setMoved] = useState({ value: displayValue, direction: 1 });
+  if (moved.value !== displayValue) setMoved({ value: displayValue, direction: displayValue < moved.value ? -1 : 1 });
 
-const TONE_COLOR: Record<GaugeTone, string> = {
-  accent: "var(--accent)",
-  success: "var(--success)",
-  warning: "var(--warning)",
-  danger: "var(--danger)",
-};
+  // The ring fills once it is seen, then springs to each new value with a little life; the count follows without overshooting.
+  useEffect(() => {
+    // Reduced motion lands on the value at once; the state appears a frame later, after hydration has matched the server.
+    if (reduceMotion) { sweep.jump(percentage); count.jump(percentage * 100); const frame = requestAnimationFrame(() => setFilled(true)); return () => cancelAnimationFrame(frame); }
+    if (!inView) return;
+    const arc = animate(sweep, percentage, filled ? motionTokens.spring.morph : reveal);
+    const number = animate(count, percentage * 100, { ...(filled ? motionTokens.spring.smooth : reveal), onComplete: () => setFilled(true) });
+    return () => { arc.stop(); number.stop(); };
+  }, [count, filled, inView, percentage, reduceMotion, sweep]);
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
-}
+  // The state arrives as the first fill lands. After that it follows the number on screen, so the color and label change exactly as the count crosses a threshold.
+  useMotionValueEvent(count, "change", current => {
+    const next = bandAt(min + (current / 100) * (safeMax - min));
+    const changed = next?.from !== live?.from || next?.label !== live?.label;
+    if (filled) { if (changed) setLive(next); }
+    else if (inView && Math.abs(current - percentage * 100) < 1) { if (changed) setLive(next); setFilled(true); }
+  });
+  const shown = reduceMotion || !filled ? band : live;
+  const activeTone = shown?.tone ?? tone;
 
-function arcLine(cx: number, cy: number, radius: number, start: number, end: number): string {
-  const x1 = cx + radius * Math.sin(start);
-  const y1 = cy - radius * Math.cos(start);
-  const x2 = cx + radius * Math.sin(end);
-  const y2 = cy - radius * Math.cos(end);
-  const large = end - start > Math.PI ? 1 : 0;
-  return `M${x1.toFixed(2)} ${y1.toFixed(2)} A${radius.toFixed(2)} ${radius.toFixed(
-    2,
-  )} 0 ${large} 1 ${x2.toFixed(2)} ${y2.toFixed(2)}`;
-}
-
-export function Gauge({
-  value,
-  min = 0,
-  max = 100,
-  label,
-  detail,
-  tone = "accent",
-  thresholds,
-  className,
-}: GaugeProps) {
-  const reduce = !!useReducedMotion();
-  const ringRef = useRef<HTMLDivElement>(null);
-  const inView = useInView(ringRef, { amount: 0.5, once: true });
-
-  const size = Math.max(64, useElementWidth(ringRef, 176));
-  const center = size / 2;
-  const thickness = Math.max(8, Math.min(14, size * 0.07));
-  const outer = Math.max(6, center - 6);
-  const inner = Math.max(0, outer - thickness);
-  const arcRadius = inner + thickness / 2;
-
-  const span = max - min;
-  const safe = Number.isFinite(value) ? value : min;
-  const reading = span > 0 ? clamp(safe, min, max) : min;
-  const ratio = span > 0 ? (reading - min) / span : 0;
-  const percent = ratio * 100;
-  const percentText = `${Math.round(percent)}%`;
-
-  const sorted = [...(thresholds ?? [])]
-    .filter((entry) => Number.isFinite(entry.from))
-    .sort((a, b) => a.from - b.from);
-
-  const zones: { from: number; to: number; tone: GaugeTone }[] = [];
-  if (span > 0 && sorted.length > 0) {
-    const first = sorted.length ? clamp(sorted[0].from, min, max) : max;
-    if (first > min) zones.push({ from: min, to: first, tone });
-    sorted.forEach((entry, index) => {
-      const from = clamp(entry.from, min, max);
-      const next = index + 1 < sorted.length ? clamp(sorted[index + 1].from, min, max) : max;
-      if (next > from) zones.push({ from, to: next, tone: entry.tone });
+  // Digits are right aligned in a box sized to the target number, so the ones column never jumps while counting and the group recentres on a spring.
+  useEffect(() => {
+    const node = sizer.current;
+    if (!node || typeof ResizeObserver === "undefined") return;
+    let measured: string | null = null;
+    const observer = new ResizeObserver(([entry]) => {
+      if (!entry) return;
+      const next = entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth;
+      if (measured !== null && measured !== node.textContent && !reduceMotion) animate(digitsWidth, next, motionTokens.spring.smooth);
+      else digitsWidth.jump(next);
+      measured = node.textContent;
     });
-  }
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [digitsWidth, reduceMotion]);
 
-  const matched = sorted.filter((entry) => entry.from <= reading).at(-1);
-  const activeTone = matched?.tone ?? tone;
-  const zoneLabel = matched?.label;
-
-  const angleFor = (item: number) =>
-    span > 0 ? START + clamp((item - min) / span, 0, 1) * SWEEP : START;
-  const arcLength = 2 * Math.PI * arcRadius * 0.75;
-  const valuePath = arcLine(center, center, arcRadius, START, START + SWEEP);
-
-  return (
-    <figure
-      className={[styles.gauge, className].filter(Boolean).join(" ")}
-      aria-label={label}
-    >
-      <div
-        className={styles.ring}
-        ref={ringRef}
-        role="meter"
-        aria-label={label}
-        aria-valuemin={min}
-        aria-valuemax={max}
-        aria-valuenow={reading}
-        aria-valuetext={`${percentText}${zoneLabel ? `，${zoneLabel}` : ""}`}
-      >
-        <svg
-          className={styles.svg}
-          width={size}
-          height={size}
-          viewBox={`0 0 ${size} ${size}`}
-          aria-hidden="true"
-        >
-          <path
-            className={styles.track}
-            d={arcPath(center, center, outer, inner, START, START + SWEEP)}
-          />
-          {zones.map((zone, index) => (
-            <path
-              key={`${index}-${zone.from}-${zone.to}`}
-              className={styles.band}
-              d={arcPath(center, center, outer, inner, angleFor(zone.from), angleFor(zone.to))}
-              style={{ "--band": TONE_COLOR[zone.tone] } as CSSProperties}
-            />
-          ))}
-          <motion.path
-            className={styles.value}
-            d={valuePath}
-            strokeWidth={Math.max(3, thickness * 0.34)}
-            strokeDasharray={`${arcLength.toFixed(2)} ${arcLength.toFixed(2)}`}
-            initial={{ strokeDashoffset: arcLength }}
-            animate={{
-              strokeDashoffset: inView || reduce ? arcLength * (1 - ratio) : arcLength,
-              opacity: ratio > 0 ? 1 : 0,
-            }}
-            transition={reduce ? { duration: 0 } : chartSpring.glide}
-            style={{ stroke: TONE_COLOR[activeTone] }}
-          />
-        </svg>
-        <div className={styles.center} aria-hidden="true">
-          <span className={styles.percent}>
-            <RollingNumber value={percent} format={{ maximumFractionDigits: 0 }} />
-          </span>
-          <span className={styles.centerLabel}>{label}</span>
-        </div>
+  return <figure ref={ref} className={[styles.figure, styles[activeTone]].join(" ")} aria-label={`${label}: ${value} of ${safeMax}${band ? `, ${band.label}` : ""}`}>
+    <div className={styles.visual} role="meter" aria-label={label} aria-valuemin={min} aria-valuemax={safeMax} aria-valuenow={Math.min(safeMax, Math.max(min, value))} aria-valuetext={`${displayValue}%${band ? `, ${band.label}` : ""}`}>
+      <svg viewBox="0 0 100 90" aria-hidden="true" focusable="false"><path className={styles.track} d={track} /><motion.path className={styles.arc} d={path} style={{ opacity: arcOpacity }} /></svg>
+      <div className={styles.readout} aria-hidden="true">
+        <span className={styles.number}><motion.span className={styles.digits} style={{ width: digitsWidth }}>{digits}</motion.span><span className={styles.unit}>%</span><span ref={sizer} className={styles.sizer}>{displayValue}</span></span>
+        {thresholds && <span className={styles.status}><Swap text={filled ? shown?.label ?? "" : ""} direction={moved.direction} /></span>}
       </div>
-      <VisuallyHidden>
-        <p>
-          {label}：{percentText}
-          {zoneLabel ? `，${zoneLabel}` : ""}
-          {detail ? `，${detail}` : ""}
-        </p>
-      </VisuallyHidden>
-      {(detail || zoneLabel) && (
-        <figcaption className={styles.meta}>
-          {detail && <span className={styles.detail}>{detail}</span>}
-          {zoneLabel && (
-            <span className={styles.zone} data-tone={activeTone}>
-              {zoneLabel}
-            </span>
-          )}
-        </figcaption>
-      )}
-    </figure>
-  );
+    </div>
+    <figcaption><strong><Swap text={label} /></strong>{detail && <span className={styles.detail}><Swap text={detail} direction={moved.direction} /></span>}</figcaption>
+  </figure>;
 }
+
+
