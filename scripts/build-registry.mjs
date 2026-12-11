@@ -120,6 +120,8 @@ const CATEGORY_LABELS = {
   图表: "Charts",
   头像: "Identity",
   表格: "Tables",
+  活动: "Activity",
+  媒体: "Media",
 };
 
 const presentCategories = [...new Set(registry.map((item) => item.category))];
