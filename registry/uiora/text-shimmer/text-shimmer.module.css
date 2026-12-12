@@ -1,0 +1,11 @@
+/* The band is the current text color; the resting base leans toward muted text. Override with --text-shimmer-highlight and --text-shimmer-base. */
+.shimmer { --ts-highlight: var(--text-shimmer-highlight, currentColor); --ts-base: var(--text-shimmer-base, color-mix(in oklab, currentColor 12%, var(--text-muted))); }
+.stage { position: relative; display: inline-block; max-width: 100%; }
+/* The sweep arrives as the --shimmer-image custom property, so the later rules below can drop it by plain cascade order. */
+.label { display: inline-block; max-width: 100%; background-image: var(--shimmer-image); background-repeat: no-repeat; -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+/* While the line springs to a new width the label keeps its own line, so it never rewraps mid morph. */
+.stage[data-sizing] .label { max-width: none; white-space: nowrap; }
+.label::selection { -webkit-text-fill-color: currentColor; }
+/* Without color-mix the gradient cannot be painted, so the text falls back to a solid fill. */
+@supports not (color: color-mix(in oklab, red, blue)) { .label { background-image: none; -webkit-text-fill-color: currentColor; } }
+@media (forced-colors: active) { .label { background-image: none; -webkit-text-fill-color: currentColor; } }

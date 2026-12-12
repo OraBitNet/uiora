@@ -67,6 +67,7 @@ const CATEGORIES = new Set([
   "表格",
   "活动",
   "媒体",
+  "文本效果",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([
