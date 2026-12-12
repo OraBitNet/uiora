@@ -44,7 +44,8 @@ export interface RegistryItem {
     | "头像"
     | "表格"
     | "活动"
-    | "媒体";
+    | "媒体"
+    | "文本效果";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -2310,6 +2311,89 @@ export const registry: RegistryItem[] = [
       "Sorting a queue of candidates such as shortlisting photos or triaging places, where each card needs a quick left or right call. Use `carousel` when the user only browses.",
     whenToUseZh:
       "筛选一批候选，例如挑选照片或初步筛选地点，每张只需要快速左或右的决定。只浏览时用 carousel。",
+  },
+  {
+    name: "in-view-title",
+    title: "In-view Title",
+    description:
+      "A section title that reveals itself once it scrolls into view, with word, line, blur, tracking, and wipe reveal styles.",
+    descriptionZh:
+      "滚动进入视口时自我揭示的区块标题，支持逐词、整行、模糊、字距与柔边擦除五种揭示样式。",
+    type: "registry:ui",
+    category: "文本效果",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("in-view-title"),
+    whenToUse:
+      "Section headings that animate once as they scroll into view. Use `text-reveal` for above-the-fold hero copy and `text-shimmer` for status lines.",
+    whenToUseZh:
+      "滚动进入视口时播放一次的区块标题。首屏大标题用 text-reveal，状态行用 text-shimmer。",
+  },
+  {
+    name: "text-reveal",
+    title: "Text Reveal",
+    description:
+      "Reveals a headline once on mount: each word rises out of its own clip and sharpens from a soft blur, in pure CSS on first paint.",
+    descriptionZh:
+      "挂载时逐词揭示标题：每个词从裁剪区升起并由柔模糊变清晰，纯 CSS 在首帧即开始。",
+    type: "registry:ui",
+    category: "文本效果",
+    dependencies: [],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("text-reveal"),
+    whenToUse:
+      "Above-the-fold hero headlines that animate on page load. For titles further down the page use `in-view-title`.",
+    whenToUseZh: "首屏、随页面加载动画的标题。页面更下方的标题用 in-view-title。",
+  },
+  {
+    name: "text-morph",
+    title: "Text Morph",
+    description:
+      "Morphs one short label into the next in place: shared letters glide, new ones sharpen in, removed ones blur away, and the width springs to fit.",
+    descriptionZh:
+      "把一个短标签就地逐字符形变到下一个状态：共享字符滑动、新字符锐化进入、消失字符模糊退出，宽度弹簧跟随。",
+    type: "registry:ui",
+    category: "文本效果",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens"],
+    files: ui("text-morph"),
+    whenToUse:
+      "Short status labels that change a few letters at a time, such as Follow and Following, or a button label without the rest of the button; keep it to one line.",
+    whenToUseZh:
+      "几个字符变化的短状态标签，如 Follow 与 Following，或只需要标签形变的按钮；保持单行。",
+  },
+  {
+    name: "text-shimmer",
+    title: "Text Shimmer",
+    description:
+      "A calm light sweep across a short status line to show ongoing work, settling to solid when the work finishes.",
+    descriptionZh: "在短状态行上扫过一道柔和光带表示进行中，结束时过渡为实色。",
+    type: "registry:ui",
+    category: "文本效果",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("text-shimmer"),
+    whenToUse:
+      "AI thinking or loading labels such as Generating summary. Use `skeleton` for content placeholders and `progress` for measurable progress.",
+    whenToUseZh:
+      "AI 思考或加载标签，如 Generating summary。内容占位用 skeleton，可度量进度用 progress。",
+  },
+  {
+    name: "wave-text",
+    title: "Wave Text",
+    description:
+      "Letters ride a springy travelling wave on hover or in view, with wave, bounce, and scatter variants.",
+    descriptionZh:
+      "悬停或进入视口时，字母沿着弹簧般的行进波起伏，提供 wave、bounce 与 scatter 三种形状。",
+    type: "registry:ui",
+    category: "文本效果",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("wave-text"),
+    whenToUse:
+      "Section titles, hero lines, and wordmarks that should feel alive on hover, plus celebration moments where `play()` fires after a success. Use `text-shimmer` for ongoing work; avoid it on body copy or long headings.",
+    whenToUseZh:
+      "悬停时应该显得有活力的区块标题、首屏标题与字标，以及成功后调用 play() 的庆祝时刻。进行中的工作用 text-shimmer；正文与长标题不要用。",
   },
 ];
 

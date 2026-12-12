@@ -1,0 +1,76 @@
+/* A short measure keeps the lines close to a headline length, and balance avoids a lone word on the last line. */
+.reveal {
+  max-width: 24ch;
+  margin: 0;
+  overflow: visible;
+  color: var(--foreground);
+  text-wrap: balance;
+}
+
+/* Each explicit line is its own block, so a break in the source becomes a real line without relying on a <br>. */
+.line {
+  display: block;
+}
+
+/* The clip hides the rise below the line through a feathered bottom edge, so a blurred word surfaces softly instead of being cut by a hard line.
+   Padding with matching negative margins leaves room for descenders and the blur without changing layout; the feather sits below the descenders, so resting words are never dimmed. */
+.clip {
+  display: inline-block;
+  vertical-align: top;
+  padding: 0.1em 0.16em 0.24em;
+  margin: -0.1em -0.16em -0.24em;
+  mask-image: linear-gradient(black calc(100% - 0.18em), transparent);
+}
+
+/* Three tracks: the rise settles longest, the fade finishes first, and the blur clears between them.
+   Backwards fill holds the hidden start through each word's delay, then lets go at the end, so resting words keep no transform or filter layer and render as crisp as plain text. */
+.word {
+  display: inline-block;
+  animation:
+    rise var(--duration-spring) var(--ease-enter) var(--reveal-delay, 0s) backwards,
+    fade var(--duration-slow) var(--ease-standard) var(--reveal-delay, 0s) backwards,
+    focus var(--duration-considered) var(--ease-enter) var(--reveal-delay, 0s) backwards;
+}
+
+/* Visually hidden copy that keeps a paragraph readable as one sentence instead of a run of separate words. */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+  user-select: none;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(0.62em);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes focus {
+  from {
+    filter: blur(var(--reveal-blur, 4px));
+  }
+}
+
+/* Reduced motion drops the rise, the blur, and the feathered mask, leaving a short fade so the text still appears rather than snapping in. */
+@media (prefers-reduced-motion: reduce) {
+  .clip {
+    mask-image: none;
+  }
+
+  .word {
+    animation: fade var(--duration-fast) var(--ease-standard) backwards;
+  }
+}

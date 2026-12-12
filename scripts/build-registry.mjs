@@ -122,6 +122,7 @@ const CATEGORY_LABELS = {
   表格: "Tables",
   活动: "Activity",
   媒体: "Media",
+  文本效果: "Text effects",
 };
 
 const presentCategories = [...new Set(registry.map((item) => item.category))];
