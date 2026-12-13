@@ -70,12 +70,12 @@
     0 3px 10px oklch(0% 0 0 / 0.045);
 
   /* Motion -------------------------------------------------------------- */
-  --duration-fast: 150ms;
+  --duration-fast: 160ms;
   --duration-base: 200ms;
   --duration-slow: 320ms;
   --duration-instant: 100ms;
-  --duration-standard: 200ms;
-  --duration-considered: 360ms;
+  --duration-standard: 240ms;
+  --duration-considered: 480ms;
   --duration-spring: 440ms;
   --ease-out: cubic-bezier(0.22, 0.8, 0.24, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);

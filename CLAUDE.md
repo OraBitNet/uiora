@@ -33,9 +33,11 @@ npm run typecheck        # tsc --noEmit（覆盖 registry/ 下全部源码）
 npm run lint             # Biome lint
 npm run check:registry   # 注册表声明与实际文件是否一致
 npm run check:install    # 安装冒烟：按 target 复制并验证 import
+npm run check:artifacts  # 公开产物断言：只含 free、catalog 无源码、manifest 哈希一致
 npm run check:validate  # 构建产物并执行 shadcn registry validate
 npm run check            # 以上串联，提交前必须通过
-npm run registry:build   # 生成静态 registry JSON 到 public/r
+npm run registry:build   # 生成静态 registry JSON 到 public/r（含版本目录与 changelog）
+npm run preview:build    # 生成预编译预览产物到 public/preview
 npm run registry:clean   # 删除 public/r
 ```
 
@@ -161,7 +163,10 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 | `title` | 展示名，如 `Button` |
 | `description` | 一句英文，说明它做什么；分发产物默认字段，AI 客户端直接读取 |
 | `descriptionZh` | 上面对应的一句中文，只供文档站展示 |
-| `type` | `registry:ui` / `registry:file` / `registry:lib` |
+| `type` | `registry:ui` / `registry:block` / `registry:file` / `registry:lib` |
+| `kind` | 交付形态：`component` / `special` / `block` / `screen`，缺省 `component`；与 `category` 正交 |
+| `tier` | 授权层级：`free` / `pro`，缺省 `free`；公开产物只允许 `free` |
+| `sampleData` | `block` / `screen` 必填，列出示例数据文件，避免安装后空白 |
 | `category` | 只能是 `基础`、`选择`、`选择器`、`滑块`、`开关`、`文本输入`、`编辑`、`按钮`、`手势`、`菜单`、`导航`、`进度`、`卡片`、`表格` |
 | `dependencies` | 源码实际 import 的 npm 包，如 `@radix-ui/react-slot`、`lucide-react` |
 | `registryDependencies` | 其他 registry 项，组件通常包含 `@uiora/cx`；`foundation` 不在这里声明，由用户主动安装一次 |
@@ -172,9 +177,18 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 文件路径约定：
 
 ```ts
+// component
 path:   `registry/uiora/${name}/${name}.tsx`
 target: `components/uiora/${name}/${name}.tsx`
+
+// special / block / screen
+path:   `registry/uiora/${kind}/${name}/${name}.tsx`
+target: `components/uiora/${kind}/${name}/${name}.tsx`
 ```
+
+依赖只能单向：`component(0) → special(1) → block(2) → screen(3)`，禁止引用更高层级，禁止循环依赖。`blocks` / `screens` / `special` / `lib` 是保留目录名。
+
+产物结构（`npm run registry:build`）：`public/r/<name>.json` 指向最新，`public/r/<version>/<name>.json` 是不可变快照，另有 `registry.json`、`catalog.json`（无源码）、`manifest.json`（含文件哈希）、`changelog.json`。`npm run preview:build` 生成 `public/preview/`，供文档站按需加载，站点不再编译组件源码。
 
 **新增文件（例如 hooks、子组件、额外的 css）时，必须同步加入该 item 的 `files`，否则用户安装后缺文件。** `scripts/build-registry.mjs` 会按 `files[].path` 读取源码并把 `content` 内联进 `public/r/<name>.json`；uiora-web 的 `/r/[name]` 接口读取同一份声明与源码，两处的数据结构必须保持一致。
 

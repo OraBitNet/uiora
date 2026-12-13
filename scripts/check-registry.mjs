@@ -31,8 +31,13 @@ const exists = async (file) => {
 };
 
 let registry;
+let KIND_LEVEL;
+let RESERVED_NAMES;
+let kindOf;
 try {
-  ({ registry } = await import("../registry/registry.ts"));
+  ({ registry, KIND_LEVEL, RESERVED_NAMES, kindOf } = await import(
+    "../registry/registry.ts"
+  ));
 } catch (error) {
   console.error(
     "无法加载 registry/registry.ts：此脚本需要 Node 22.18+（原生 TypeScript 类型擦除）。",
@@ -43,8 +48,15 @@ try {
 const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CJK = /[\u4e00-\u9fff]/;
 const PACKAGE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
-const ITEM_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
+const ITEM_TYPES = new Set([
+  "registry:ui",
+  "registry:block",
+  "registry:file",
+  "registry:lib",
+]);
 const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
+const KINDS = new Set(["component", "special", "block", "screen"]);
+const TIERS = new Set(["free", "pro"]);
 const CATEGORIES = new Set([
   "基础",
   "选择",
@@ -124,13 +136,33 @@ for (const item of registry) {
   if (!NAME.test(item.name)) {
     fail(`${where}: name 必须是全小写，多词用 kebab-case`);
   }
-  if (item.name === "registry") {
-    fail(`${where}: registry 是索引路由的保留名`);
+  if (RESERVED_NAMES.has(item.name)) {
+    fail(`${where}: ${item.name} 是目录/路由保留名`);
   }
   if (names.has(item.name)) {
-    fail(`${where}: name 重复`);
+    fail(`${where}: name 重复（name 必须在所有 kind 间全局唯一）`);
   }
   names.add(item.name);
+
+  const kind = kindOf(item);
+  if (item.kind !== undefined && !KINDS.has(item.kind)) {
+    fail(`${where}: kind 非法（应为 component / special / block / screen）`);
+  }
+  if (item.tier !== undefined && !TIERS.has(item.tier)) {
+    fail(`${where}: tier 非法（应为 free / pro）`);
+  }
+  if (kind === "block" && item.type !== "registry:block") {
+    fail(`${where}: block 的 type 必须是 registry:block`);
+  }
+  if (kind !== "block" && item.type === "registry:block") {
+    fail(`${where}: 只有 kind:block 可以使用 registry:block`);
+  }
+  if ((kind === "block" || kind === "screen") && (item.registryDependencies ?? []).length < 2) {
+    fail(`${where}: ${kind} 至少需要 2 个 registryDependencies（组合自既有条目）`);
+  }
+  if ((kind === "block" || kind === "screen") && !(item.sampleData ?? []).length) {
+    fail(`${where}: ${kind} 必须提供 sampleData，否则安装后是空白`);
+  }
 
   if (!item.title?.trim()) fail(`${where}: 缺少 title`);
   if (!item.description?.trim()) fail(`${where}: 缺少 description`);
@@ -231,13 +263,67 @@ for (const item of registry) {
   }
 
   if (item.type === "registry:ui") {
-    const tsx = `registry/uiora/${item.name}/${item.name}.tsx`;
-    const css = `registry/uiora/${item.name}/${item.name}.module.css`;
+    const dir =
+      kind === "component"
+        ? `registry/uiora/${item.name}`
+        : `registry/uiora/${kind}/${item.name}`;
+    const tsx = `${dir}/${item.name}.tsx`;
+    const css = `${dir}/${item.name}.module.css`;
     const paths = new Set(item.files.map((file) => file.path));
     if (!paths.has(tsx)) fail(`${where}: files 缺少 ${tsx}`);
     if (!paths.has(css)) fail(`${where}: files 缺少 ${css}`);
   }
 }
+
+// 依赖只能向下：低层级可以引用同层级或更低层级，不能引用更高层级。
+const byName = new Map(registry.map((item) => [item.name, item]));
+for (const item of registry) {
+  const fromKind = kindOf(item);
+  const fromLevel = KIND_LEVEL[fromKind];
+  if (!Number.isInteger(fromLevel)) continue;
+  for (const dependency of item.registryDependencies ?? []) {
+    const target = byName.get(dependency.replace(/^@uiora\//, ""));
+    if (!target) continue;
+    const toKind = kindOf(target);
+    const toLevel = KIND_LEVEL[toKind];
+    if (Number.isInteger(toLevel) && toLevel > fromLevel) {
+      fail(
+        `${item.name}: 依赖层级越界，${fromKind} 不能依赖 ${toKind}（${dependency}）`,
+      );
+    }
+  }
+}
+
+// 环检测：DFS 三色标记，失败时输出完整环路。
+const visitState = new Map();
+const stack = [];
+const reportedCycles = new Set();
+
+function walkDependencies(name) {
+  const state = visitState.get(name) ?? 0;
+  if (state === 2) return;
+  if (state === 1) {
+    const start = stack.indexOf(name);
+    const cycle = [...stack.slice(start), name];
+    const key = [...cycle].sort().join("→");
+    if (!reportedCycles.has(key)) {
+      reportedCycles.add(key);
+      fail(`检测到循环依赖：${cycle.join(" → ")}`);
+    }
+    return;
+  }
+  visitState.set(name, 1);
+  stack.push(name);
+  const item = byName.get(name);
+  for (const dependency of item?.registryDependencies ?? []) {
+    const target = dependency.replace(/^@uiora\//, "");
+    if (byName.has(target)) walkDependencies(target);
+  }
+  stack.pop();
+  visitState.set(name, 2);
+}
+
+for (const item of registry) walkDependencies(item.name);
 
 if (problems.length > 0) {
   console.error(

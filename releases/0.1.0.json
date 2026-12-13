@@ -1,0 +1,34 @@
+{
+  "version": "0.1.0",
+  "date": "2026-12-13",
+  "summary": "平台化改造的基线版本：注册表引入 kind 与 tier，产物支持版本钉定。",
+  "changes": [
+    {
+      "item": "foundation",
+      "kind": "component",
+      "tier": "free",
+      "type": "changed",
+      "title": "注册表新增 kind 与 tier 字段",
+      "body": "条目现在声明交付形态与授权层级；公开产物只允许 free。",
+      "action": "none"
+    },
+    {
+      "item": "form-field",
+      "kind": "component",
+      "tier": "free",
+      "type": "added",
+      "title": "新增 Form field 组件",
+      "body": "带标签、描述与错误提示的表单字段外壳。",
+      "action": "none"
+    },
+    {
+      "item": "text-shimmer",
+      "kind": "component",
+      "tier": "free",
+      "type": "added",
+      "title": "新增文本效果组件族",
+      "body": "包含 in-view-title、text-reveal、text-morph、text-shimmer 与 wave-text。",
+      "action": "none"
+    }
+  ]
+}

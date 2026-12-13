@@ -8,6 +8,29 @@
 
 export type RegistryFileType = "registry:ui" | "registry:file" | "registry:lib";
 
+/** 交付形态，与 category（主题分类）正交。 */
+export type RegistryKind = "component" | "special" | "block" | "screen";
+
+/** 授权层级：free 进公开产物，pro 只进私有仓库产物。 */
+export type RegistryTier = "free" | "pro";
+
+/** 依赖只能从低层级引用高层级，数值越大越复合。 */
+export const KIND_LEVEL: Record<RegistryKind, number> = {
+  component: 0,
+  special: 1,
+  block: 2,
+  screen: 3,
+};
+
+/** 目录与 URL 的保留名，任何条目都不能占用。 */
+export const RESERVED_NAMES = new Set([
+  "registry",
+  "lib",
+  "special",
+  "blocks",
+  "screens",
+]);
+
 export interface RegistryFile {
   /** Path inside this repository. */
   path: string;
@@ -22,7 +45,13 @@ export interface RegistryItem {
   description: string;
   /** Chinese copy used by the docs site. */
   descriptionZh?: string;
-  type: "registry:ui" | "registry:file" | "registry:lib";
+  type: "registry:ui" | "registry:block" | "registry:file" | "registry:lib";
+  /** 交付形态，缺省为 component。 */
+  kind?: RegistryKind;
+  /** 授权层级，缺省为 free。 */
+  tier?: RegistryTier;
+  /** block / screen 的示例数据文件，保证安装后不是空白。 */
+  sampleData?: string[];
   category:
     | "基础"
     | "选择"
@@ -2416,6 +2445,24 @@ export const registry: RegistryItem[] = [
 
 export function getRegistryItem(name: string): RegistryItem | undefined {
   return registry.find((item) => item.name === name);
+}
+
+/** 读取 kind，未声明时视为 component。 */
+export function kindOf(item: RegistryItem): RegistryKind {
+  return item.kind ?? "component";
+}
+
+/** 读取 tier，未声明时视为 free。 */
+export function tierOf(item: RegistryItem): RegistryTier {
+  return item.tier ?? "free";
+}
+
+/** 组件目录名：component 保持在 uiora/<name>，其余按 kind 分段。 */
+export function itemDirOf(item: RegistryItem): string {
+  const kind = kindOf(item);
+  return kind === "component"
+    ? `registry/uiora/${item.name}`
+    : `registry/uiora/${kind}/${item.name}`;
 }
 
 export const componentItems = registry.filter(

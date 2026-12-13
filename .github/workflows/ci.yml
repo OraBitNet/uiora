@@ -40,6 +40,10 @@ jobs:
       - name: Build registry
         run: npm run registry:build
 
+      # Pro 边界的最后一道闸门：公开产物只允许 free，且 catalog 不含源码。
+      - name: Verify public artifacts
+        run: npm run check:artifacts
+
       # registry.orabit.net 是 Cloudflare Pages（Direct Upload）项目 uiora-registry。
       # 只有 main 的推送部署；PR 只跑校验，避免用别人的提交覆盖产物。
       # 仓库需配置 CLOUDFLARE_API_TOKEN 与 CLOUDFLARE_ACCOUNT_ID 两个 secrets；

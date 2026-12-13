@@ -3,6 +3,7 @@
 
 # generated registry output
 /public/r
+/public/preview
 /public/llms.txt
 
 # TypeScript

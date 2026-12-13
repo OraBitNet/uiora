@@ -4,7 +4,9 @@
     "includes": [
       "**/*.{js,mjs,cjs,jsx,ts,tsx,mts,cts}",
       "!**/node_modules",
-      "!**/.next"
+      "!**/.next",
+      "!**/public/r",
+      "!**/public/preview"
     ]
   },
   "formatter": {
