@@ -40,6 +40,10 @@ jobs:
       - name: Build registry
         run: npm run registry:build
 
+      # 站点通过 registry.orabit.net/preview 加载演示，预览包必须随 public 一起发布。
+      - name: Build preview bundles
+        run: npm run preview:build
+
       # Pro 边界的最后一道闸门：公开产物只允许 free，且 catalog 不含源码。
       - name: Verify public artifacts
         run: npm run check:artifacts

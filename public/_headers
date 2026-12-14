@@ -7,3 +7,9 @@
   Access-Control-Allow-Origin: *
   Access-Control-Allow-Methods: GET, HEAD, OPTIONS
   Cache-Control: public, max-age=60
+
+# 预编译预览包由文档站动态 import，跨域读取需要 CORS；产物带内容哈希，长缓存。
+/preview/*
+  Access-Control-Allow-Origin: *
+  Access-Control-Allow-Methods: GET, HEAD, OPTIONS
+  Cache-Control: public, max-age=31536000, immutable
