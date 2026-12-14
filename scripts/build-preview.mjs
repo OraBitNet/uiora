@@ -2,14 +2,15 @@
  * 构建预编译预览产物
  * ---------------------------------------------------------------------------
  * 站点不再持有组件源码，预览改为加载这里产出的独立 ESM 包。每个条目生成一个
- * 包装入口，导出 `mount(root, props)`；站点只需动态 import 后调用 mount。
+ * 包装入口，导出 `mount(root, props)` 与 `mountNamed(root, name, props)`；站点
+ * 动态 import 后按导出名挂载，多导出模块（如 SwipeActionsRow）也能单独取用。
  *
  *   npm run preview:build   # 生成 public/preview/<name>.js + <name>.css + index.json
  *
  * 只构建 free 条目：Pro 的预览若需要公开，应从私有仓库单独发布到预览目录，
  * 但源码仍只经授权通道发放。
  */
-import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { build } from "esbuild";
 import { registry, kindOf, tierOf } from "../registry/registry.ts";
@@ -19,6 +20,14 @@ const OUT = path.join(ROOT, "public", "preview");
 const ENTRIES = path.join(ROOT, ".preview-entries");
 const packageJson = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
 const VERSION = process.env.UIORA_VERSION ?? packageJson.version;
+
+async function exists(file) {
+  try {
+    return (await stat(file)).isFile();
+  } catch {
+    return false;
+  }
+}
 
 function pascalCase(name) {
   return name
@@ -38,6 +47,9 @@ for (const item of registry) {
     kind: kindOf(item),
     entry: tsx.path,
     exportName: pascalCase(item.name),
+    demo: await exists(path.join(ROOT, "preview", "demos", `${item.name}.tsx`))
+      ? `preview/demos/${item.name}.tsx`
+      : null,
   });
 }
 
@@ -57,24 +69,70 @@ for (const item of items) {
     .relative(ENTRIES, path.join(ROOT, item.entry))
     .split(path.sep)
     .join("/");
+  const demoRelative = item.demo
+    ? path.relative(ENTRIES, path.join(ROOT, item.demo)).split(path.sep).join("/")
+    : null;
   const source = `import { createElement } from "react";
 import { createRoot } from "react-dom/client";
 import * as Mod from ${JSON.stringify(relative)};
+${demoRelative ? `import * as Demos from ${JSON.stringify(demoRelative)};` : ""}
 
-export function mount(root, props = {}) {
-  const Component =
+/** 模块导出的名字，站点用它校验 wrapper 与产物是否对得上。 */
+export const names = Object.keys(Mod);
+${demoRelative ? "export const demoNames = Object.keys(Demos);" : ""}
+
+function resolve(name) {
+  if (name && Mod[name]) return Mod[name];
+  return (
     Mod[${JSON.stringify(item.exportName)}] ??
     Object.values(Mod).find(
       (value) =>
         typeof value === "function" ||
         (value && typeof value === "object" && "$$typeof" in value),
-    );
-  if (!Component) throw new Error("Preview component not found: ${item.name}");
+    )
+  );
+}
+
+/** 一个 root 一个实例，更新时复用同一个组件类型，内部状态不丢。 */
+function render(root, Component, props) {
   const instance = createRoot(root);
   instance.render(createElement(Component, props));
-  return () => instance.unmount();
+  return {
+    update(next) {
+      instance.render(createElement(Component, next));
+    },
+    unmount() {
+      instance.unmount();
+    },
+  };
 }
-`;
+
+/**
+ * 在 root 上挂载指定导出，返回可更新/卸载的句柄。属性原样透传，站点那边
+ * 传进来的回调、children、ref 都不需要序列化。
+ */
+export function mountNamed(root, name, props = {}) {
+  const Component = resolve(name);
+  if (!Component) throw new Error("Preview component not found: ${item.name}/" + name);
+  return render(root, Component, props);
+}
+
+export function mount(root, props = {}) {
+  const handle = mountNamed(root, ${JSON.stringify(item.exportName)}, props);
+  return () => handle.unmount();
+}
+${
+  demoRelative
+    ? `
+/** 演示同样是预编译产物：站点只给容器，组合与样式都留在包里。 */
+export function mountDemo(root, name, props = {}) {
+  const Component = Demos[name];
+  if (!Component) throw new Error("Preview demo not found: ${item.name}/" + name);
+  return render(root, Component, props);
+}
+`
+    : ""
+}`;
   await writeFile(path.join(ENTRIES, `${item.name}.tsx`), source);
 }
 
@@ -140,6 +198,7 @@ for (const item of items) {
     entry: output.file,
     css: output.css,
     exportName: item.exportName,
+    demo: Boolean(item.demo),
   };
 }
 
