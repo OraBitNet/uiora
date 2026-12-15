@@ -2441,6 +2441,40 @@ export const registry: RegistryItem[] = [
     whenToUseZh:
       "悬停时应该显得有活力的区块标题、首屏标题与字标，以及成功后调用 play() 的庆祝时刻。进行中的工作用 text-shimmer；正文与长标题不要用。",
   },
+  {
+    name: "feature-grid",
+    title: "Feature Grid",
+    description:
+      "A responsive three-column feature section with an eyebrow, headline, feature cards, and a primary action.",
+    descriptionZh:
+      "响应式三栏特性区，包含眉题、标题、特性卡片与主操作按钮。",
+    type: "registry:block",
+    kind: "block",
+    category: "卡片",
+    registryDependencies: ["@uiora/badge", "@uiora/button"],
+    files: [
+      {
+        path: "registry/uiora/blocks/feature-grid/feature-grid.tsx",
+        target: "components/uiora/blocks/feature-grid/feature-grid.tsx",
+        type: "registry:ui",
+      },
+      {
+        path: "registry/uiora/blocks/feature-grid/feature-grid.module.css",
+        target: "components/uiora/blocks/feature-grid/feature-grid.module.css",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/blocks/feature-grid/feature-grid.data.ts",
+        target: "components/uiora/blocks/feature-grid/feature-grid.data.ts",
+        type: "registry:file",
+      },
+    ],
+    sampleData: ["registry/uiora/blocks/feature-grid/feature-grid.data.ts"],
+    whenToUse:
+      "Marketing or product landing pages that need a complete feature section. Use `card` for a single item; use `feature-grid` when the section already has its own headline and action.",
+    whenToUseZh:
+      "营销页或产品落地页需要完整特性区时使用。单个条目用 card；当区块自带标题与操作时用 feature-grid。",
+  },
 ];
 
 export function getRegistryItem(name: string): RegistryItem | undefined {
