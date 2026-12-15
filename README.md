@@ -290,7 +290,7 @@ npm run check:install
 | 仓库 | 职责 |
 | --- | --- |
 | uiora（本仓库） | 组件源码、token、注册表声明与分发内容校验 |
-| [uiora-web](https://github.com/OraBitNet/uiora-web) | 文档站、示例、Props 表与 `/r/[name]` 分发接口 |
+| [uiora-web](https://github.com/OraBitNet/uiora-web) | 文档站、示例、Props 表与 `/r` 分发入口 |
 
 ## 贡献
 

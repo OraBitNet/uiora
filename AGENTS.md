@@ -5,7 +5,8 @@ restates what an agent needs at the point of action.
 
 - `registry/registry.ts` is the single source of truth for the component list,
   categories, dependencies, file targets, and `whenToUse`. Sidebar, overview,
-  detail pages, and `/r/[name]` all derive from it. Never create a parallel list.
+  detail pages, and the `/r` distribution entry all derive from it. Never create
+  a parallel list.
 - Registry source uses relative imports (`../lib/cx`), never `@/`. Style only with
   semantic tokens from `foundation.css`: no hex, no arbitrary font sizes, no
   gradients, no `0.3s ease`; mix colors with `color-mix(in oklab, ...)`, not

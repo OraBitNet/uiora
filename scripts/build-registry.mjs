@@ -1,7 +1,7 @@
 /**
  * 生成静态 registry JSON
  * ---------------------------------------------------------------------------
- * 开发环境由 app/r/[name]/route.ts 动态响应；生产构建前把同一份数据写入
+ * free 条目由 Nginx 从 registry.orabit.net 分发；构建前把同一份数据写入
  * public/r，让静态托管和 `npx shadcn add <url>` 也能拿到完整内容。
  *
  *   npm run registry:build   # 生成 public/r/*.json 与版本目录
@@ -23,6 +23,7 @@ import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { registry, kindOf, tierOf } from "../registry/registry.ts";
+import { extractSignature } from "./lib/signatures.mjs";
 
 const ROOT = process.cwd();
 const PUBLIC = path.join(ROOT, "public");
@@ -121,6 +122,7 @@ await mkdir(OUT, { recursive: true });
 await mkdir(VERSION_DIR, { recursive: true });
 
 const items = [];
+const signatures = {};
 for (const item of registry) {
   const files = await inlineFiles(item);
   const payload = {
@@ -150,6 +152,8 @@ for (const item of registry) {
       sha256,
     })),
   });
+
+  signatures[item.name] = extractSignature(files, item.name);
 }
 
 const index = {
@@ -176,6 +180,16 @@ const manifest = {
 };
 await writeJson(path.join(OUT, "manifest.json"), manifest);
 await writeJson(path.join(VERSION_DIR, "manifest.json"), manifest);
+
+// Props 签名快照：发布时固化，供 diff-release 对比删除字段与类型收窄。
+const signaturePayload = {
+  name: "uiora",
+  version: VERSION,
+  generatedAt: new Date().toISOString(),
+  items: signatures,
+};
+await writeJson(path.join(OUT, "signatures.json"), signaturePayload);
+await writeJson(path.join(VERSION_DIR, "signatures.json"), signaturePayload);
 
 // Changelog 的唯一事实来源是 releases/<version>.json，随产物发布给站点消费。
 const releasesDir = path.join(ROOT, "releases");
