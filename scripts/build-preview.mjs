@@ -38,7 +38,7 @@ function pascalCase(name) {
 
 const items = [];
 for (const item of registry) {
-  if (item.type !== "registry:ui") continue;
+  if (item.type !== "registry:ui" && item.type !== "registry:block") continue;
   if (tierOf(item) === "pro") continue;
   const tsx = item.files.find((file) => file.path.endsWith(".tsx"));
   if (!tsx) continue;
