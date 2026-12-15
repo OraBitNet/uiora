@@ -10,7 +10,7 @@ uiora 是一套开源 React 组件库，以 **shadcn registry** 的形式分发�
 - `registry/registry.ts` 中的分发声明（name、文件清单、依赖、分类、建议）
 - 校验与打包脚本
 
-文档站（组件页、Props、示例、安装指南）与 `/r/[name]` 分发接口在独立仓库 **uiora-web**，不在本仓库。用户执行 `npx shadcn@latest add @uiora/button` 时，由文档站把 `registry/uiora/button/` 下的文件内容内联返回，并复制到用户项目的 `components/uiora/button/`。因此 **库源码是会被用户直接拥有和修改的代码**，不是内部实现。
+文档站（组件页、Props、示例、安装指南）与 `/r` 分发入口在独立仓库 **uiora-web**，不在本仓库。用户执行 `npx shadcn@latest add @uiora/button` 时，由发布在 `registry.orabit.net` 的产物把 `registry/uiora/button/` 下的文件内容内联返回，并复制到用户项目的 `components/uiora/button/`。因此 **库源码是会被用户直接拥有和修改的代码**，不是内部实现。
 
 技术栈：
 
@@ -36,8 +36,9 @@ npm run check:install    # 安装冒烟：按 target 复制并验证 import
 npm run check:artifacts  # 公开产物断言：只含 free、catalog 无源码、manifest 哈希一致
 npm run check:validate  # 构建产物并执行 shadcn registry validate
 npm run check            # 以上串联，提交前必须通过
-npm run registry:build   # 生成静态 registry JSON 到 public/r（含版本目录与 changelog）
+npm run registry:build   # 生成静态 registry JSON 到 public/r（含版本目录、签名与 changelog）
 npm run preview:build    # 生成预编译预览产物到 public/preview
+npm run release:diff     # 对比两个版本产物，生成 releases/<version>.draft.json
 npm run registry:clean   # 删除 public/r
 ```
 
@@ -67,7 +68,7 @@ public/r/                 构建产物，已 gitignore
 
 写任何代码前先接受这四条：
 
-1. **`registry/registry.ts` 是唯一事实来源。** 新增或修改组件时，元数据、文件清单、依赖、分类、`whenToUse` 都写在这里。文档站的侧边栏、组件总览、详情页与 `/r/[name]` 都从它派生，不要另建平行配置。
+1. **`registry/registry.ts` 是唯一事实来源。** 新增或修改组件时，元数据、文件清单、依赖、分类、`whenToUse` 都写在这里。文档站的侧边栏、组件总览、详情页与 `/r` 分发入口都从它派生，不要另建平行配置。
 2. **本仓库不承载站点。** 任何展示、文案、示例、路由、样式类名都不属于这里。站点改动去 uiora-web 提交；本仓库只保证“用户拿到什么”。
 3. **组件只消费语义 token。** 颜色、字号、间距、圆角、动效一律引用 `foundation.css` 中的变量，禁止十六进制颜色、禁止任意字号、禁止渐变。改外观先改 token。
 4. **没有构建魔法。** 样式就是 CSS Modules，类名拼接就是 `cx`。不要引入 Tailwind、CSS-in-JS、`tailwind-merge`、`class-variance-authority` 等新方案。
@@ -188,9 +189,9 @@ target: `components/uiora/${kind}/${name}/${name}.tsx`
 
 依赖只能单向：`component(0) → special(1) → block(2) → screen(3)`，禁止引用更高层级，禁止循环依赖。`blocks` / `screens` / `special` / `lib` 是保留目录名。
 
-产物结构（`npm run registry:build`）：`public/r/<name>.json` 指向最新，`public/r/<version>/<name>.json` 是不可变快照，另有 `registry.json`、`catalog.json`（无源码）、`manifest.json`（含文件哈希）、`changelog.json`。`npm run preview:build` 生成 `public/preview/`，供文档站按需加载，站点不再编译组件源码。
+产物结构（`npm run registry:build`）：`public/r/<name>.json` 指向最新，`public/r/<version>/<name>.json` 是不可变快照，另有 `registry.json`、`catalog.json`（无源码）、`manifest.json`（含文件哈希）、`signatures.json`（Props 签名快照）、`changelog.json`。`npm run preview:build` 生成 `public/preview/`，供文档站按需加载，站点不再编译组件源码。
 
-**新增文件（例如 hooks、子组件、额外的 css）时，必须同步加入该 item 的 `files`，否则用户安装后缺文件。** `scripts/build-registry.mjs` 会按 `files[].path` 读取源码并把 `content` 内联进 `public/r/<name>.json`；uiora-web 的 `/r/[name]` 接口读取同一份声明与源码，两处的数据结构必须保持一致。
+**新增文件（例如 hooks、子组件、额外的 css）时，必须同步加入该 item 的 `files`，否则用户安装后缺文件。** `scripts/build-registry.mjs` 会按 `files[].path` 读取源码并把 `content` 内联进 `public/r/<name>.json`；uiora-web 的 `/r` 分发入口直接消费这份产物，两处的数据结构必须保持一致。
 
 `npm run check:registry` 会校验文件是否存在、`target` 是否与安装路径对应、源码是否使用 `@/`、依赖是否声明、组件样式是否出现十六进制色 / `!important` / `color-mix(in oklch)`，以及 registry:ui 是否齐备 tsx 与 module.css。`foundation.css` 是 token 定义处，允许十六进制；两个水合/浮层保护文件允许 `!important`。`npm run check:install` 会按 `target` 复制到临时目录，验证安装后的 import 仍可解析。调整注册表规则时同步更新这些脚本。
 

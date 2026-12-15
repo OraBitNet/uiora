@@ -16,7 +16,7 @@
 | 仓库 | 负责 |
 | --- | --- |
 | uiora（本仓库） | 组件源码、CSS Modules、设计 token、`registry.ts` 声明与分发校验 |
-| [uiora-web](https://github.com/OraBitNet/uiora-web) | 文档站、示例、Props 表、可访问性说明与 `/r/[name]` 接口 |
+| [uiora-web](https://github.com/OraBitNet/uiora-web) | 文档站、示例、Props 表、可访问性说明与 `/r` 分发入口 |
 
 本仓库没有开发服务器。要预览组件，需要同时检出两个仓库，并在 uiora-web 中执行 `npm run sync:registry` 后再 `npm run dev`。
 
