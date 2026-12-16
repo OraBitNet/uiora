@@ -6,5 +6,5 @@
 import { LoginImmersive } from "../../registry/uiora/blocks/login-immersive/login-immersive";
 
 export function Default() {
-  return <LoginImmersive fullScreen />;
+  return <LoginImmersive />;
 }

@@ -6,5 +6,5 @@
 import { LoginCentered } from "../../registry/uiora/blocks/login-centered/login-centered";
 
 export function Default() {
-  return <LoginCentered fullScreen />;
+  return <LoginCentered />;
 }

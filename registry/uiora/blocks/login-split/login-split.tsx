@@ -15,8 +15,6 @@ export interface LoginSplitAccount {
 export type LoginSplitMethod = "Password" | "Google" | "Apple" | "GitHub";
 
 export interface LoginSplitProps {
-  /** Fill the viewport when the screen is used as a page. */
-  fullScreen?: boolean;
   /** Called once the simulated sign in finishes. */
   onSignIn?: (account: LoginSplitAccount, method: LoginSplitMethod) => void;
   /** The password the simulated account accepts. */
@@ -152,7 +150,6 @@ function Avatar({ account }: { account: LoginSplitAccount }) {
 }
 
 export function LoginSplit({
-  fullScreen = false,
   onSignIn,
   demoPassword = "uiora-demo",
   links,
@@ -265,7 +262,7 @@ export function LoginSplit({
   }
 
   return (
-    <section className={[styles.root, fullScreen ? styles.fullScreen : "", className].filter(Boolean).join(" ")} data-full-screen={fullScreen ? "" : undefined} aria-label="Sign in to Uiora">
+    <section className={[styles.root, className].filter(Boolean).join(" ")} aria-label="Sign in to Uiora">
       <div className={styles.layout}>
         <div className={styles.formSide}>
           <header className={styles.topBar}>

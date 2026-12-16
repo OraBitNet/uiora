@@ -1,6 +1,5 @@
-/* The screen fills its container like a viewport. Bars share one height, so the stage center and the ring center stay the same point. */
-.screen { --bar: 64px; container: login-centered / inline-size; position: relative; isolation: isolate; display: grid; grid-template-rows: var(--bar) minmax(0, 1fr) var(--bar); width: 100%; min-width: 0; min-height: 640px; justify-self: stretch; align-self: stretch; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--background); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
-.fullScreen { min-height: 100dvh; border: 0; border-radius: 0; }
+/* The screen is the page itself; bars share one height, so the stage center and the ring center stay the same point. */
+.screen { --bar: 64px; container: login-centered / inline-size; position: relative; isolation: isolate; display: grid; grid-template-rows: var(--bar) minmax(0, 1fr) var(--bar); width: 100%; min-width: 0; min-height: 100dvh; justify-self: stretch; align-self: stretch; overflow: hidden; background: var(--background); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
 
 /* Quiet line backdrop. The mask only fades the outer rings into the canvas; nothing here is filled. */
 .backdrop { position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, oklch(0% 0 0) 38%, transparent 100%); mask-image: radial-gradient(ellipse 72% 78% at 50% 50%, oklch(0% 0 0) 38%, transparent 100%); }
