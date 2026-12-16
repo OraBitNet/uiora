@@ -1,0 +1,87 @@
+.root { container: login-split / inline-size; position: relative; width: 100%; min-width: 0; min-height: 640px; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--background); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.root[data-full-screen] { min-height: 100dvh; border: 0; border-radius: 0; }
+.layout { display: grid; min-height: inherit; grid-template-columns: minmax(0, 1fr); }
+.formSide { display: grid; min-width: 0; min-height: 600px; grid-template-rows: auto 1fr auto; }
+.root[data-full-screen] .formSide { min-height: 100dvh; }
+.topBar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding: var(--space-5) var(--space-5) 0; }
+.brand { display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--text-base); font-weight: 500; letter-spacing: var(--tracking-body); line-height: 1; }
+.brand svg { flex: 0 0 auto; color: var(--accent); }
+.signUp { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); white-space: nowrap; }
+.signUp .textLink { color: var(--foreground); font-weight: 500; }
+.main { display: grid; min-width: 0; align-content: center; justify-items: center; padding: var(--space-10) var(--space-5); }
+.viewport { width: calc(100% + var(--space-6)); max-width: calc(22.5rem + var(--space-6)); margin-inline: calc(var(--space-3) * -1); overflow: hidden; }
+.track { position: relative; }
+.step { display: grid; min-width: 0; padding: var(--space-2) var(--space-3); }
+.heading { display: grid; justify-items: start; gap: var(--space-2); margin-bottom: var(--space-6); }
+.heading h2 { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); font-weight: 400; letter-spacing: var(--tracking-display); line-height: var(--leading-display); text-wrap: balance; }
+.heading p { margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: var(--leading-body); text-wrap: pretty; overflow-wrap: anywhere; }
+.form { display: grid; gap: var(--space-4); }
+.fieldGroup { display: grid; min-width: 0; gap: var(--space-2); }
+.label { color: var(--foreground); font-size: var(--text-sm); font-weight: 500; line-height: var(--leading-body); }
+.labelRow { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3); }
+.input { box-sizing: border-box; width: 100%; min-height: var(--control-height-md); border: 1px solid var(--border); border-radius: var(--radius-control); padding: 0 var(--space-4); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-field); letter-spacing: var(--tracking-body); outline: none; transition: border-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
+.input::placeholder { color: var(--text-muted); }
+.input:hover:not(:focus, [aria-invalid="true"], :read-only) { border-color: var(--border-strong); }
+.input:focus-visible { border-color: var(--foreground); box-shadow: 0 0 0 3px var(--accent-subtle); }
+.input[aria-invalid="true"] { border-color: var(--danger); }
+.input:read-only { color: var(--text-secondary); }
+.passwordShell { position: relative; min-width: 0; }
+.passwordShell .input { padding-right: 44px; }
+.reveal { position: absolute; top: 50%; right: 6px; display: grid; width: 32px; height: 32px; place-items: center; border: 0; border-radius: var(--radius-pill); background: none; color: var(--text-muted); cursor: pointer; transform: translateY(-50%); transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.reveal:hover { color: var(--foreground); background: var(--surface-muted); }
+.error { margin: 0; color: var(--danger); font-size: var(--text-xs); line-height: var(--leading-body); }
+.hint { margin: 0; color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.primary, .secondary { display: inline-flex; min-height: var(--control-height-md); align-items: center; justify-content: center; gap: var(--space-2); border: 1px solid var(--foreground); border-radius: var(--radius-control); padding: 0 var(--space-4); font: inherit; font-size: var(--text-sm); font-weight: 500; line-height: 1; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard), opacity var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+.primary { background: var(--foreground); color: var(--background); }
+.primary:hover { opacity: .88; }
+.primary:active, .secondary:active { transform: scale(.985); }
+.secondary { border-color: var(--border); background: var(--surface); color: var(--foreground); }
+.secondary:hover { background: var(--surface-muted); }
+.spinner { animation: spin 1s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.divider { display: flex; align-items: center; gap: var(--space-3); margin: var(--space-5) 0; color: var(--text-muted); font-size: var(--text-xs); line-height: 1; }
+.divider::before, .divider::after { flex: 1; height: 1px; background: var(--border); content: ""; }
+.providers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-2); }
+.providerButton { display: inline-flex; min-width: 0; min-height: var(--control-height-md); align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--border); border-radius: var(--radius-control); padding: 0 var(--space-2); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); font-weight: 500; line-height: 1; cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
+.providerButton:hover { border-color: var(--border-strong); background: var(--surface-muted); }
+.providerMark { flex: 0 0 auto; }
+.chip { display: inline-flex; max-width: 100%; min-height: var(--control-height-sm); align-items: center; gap: var(--space-2); justify-self: start; margin-bottom: var(--space-5); border: 1px solid var(--border); border-radius: var(--radius-pill); padding: 3px var(--space-3) 3px 3px; background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); cursor: pointer; transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+.chip:hover { border-color: var(--border-strong); background: var(--surface-muted); }
+.chip:active { transform: scale(.98); }
+.chip > svg { flex: 0 0 auto; color: var(--text-muted); }
+.chipEmail { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.avatar { display: grid; width: 26px; height: 26px; flex: 0 0 auto; place-items: center; overflow: hidden; border-radius: var(--radius-pill); background: var(--surface-muted); color: var(--text-secondary); font-size: var(--text-xs); font-weight: 500; }
+.avatar img { width: 100%; height: 100%; object-fit: cover; }
+.forgot { border: 0; border-radius: var(--radius-sm); padding: 0; background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); line-height: var(--leading-body); cursor: pointer; transition: color var(--duration-fast) var(--ease-standard); }
+.forgot:hover { color: var(--foreground); }
+.doneMark { display: grid; width: 44px; height: 44px; place-items: center; margin-bottom: var(--space-6); border: 1px solid color-mix(in oklab, var(--success) 32%, var(--surface)); border-radius: var(--radius-pill); background: var(--success-subtle); color: var(--success); }
+.details { display: grid; margin: 0 0 var(--space-6); border-top: 1px solid var(--border); padding: 0; }
+.details div { display: flex; justify-content: space-between; gap: var(--space-4); border-bottom: 1px solid var(--border); padding: var(--space-3) 0; font-size: var(--text-sm); line-height: var(--leading-body); }
+.details dt { color: var(--text-secondary); }
+.details dd { margin: 0; text-align: right; }
+.footer { position: relative; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-5); padding: 0 var(--space-5) var(--space-5); color: var(--text-muted); font-size: var(--text-xs); line-height: var(--leading-body); }
+.status { position: relative; display: block; min-width: 0; flex: 1 1 14rem; }
+.status > span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.footerLinks { display: flex; gap: var(--space-4); }
+.textLink { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline transparent; text-underline-offset: 3px; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), text-decoration-color var(--duration-fast) var(--ease-standard); }
+.textLink:hover { color: var(--foreground); text-decoration-color: currentColor; }
+.photoSide { position: relative; display: none; min-width: 0; min-height: 640px; overflow: hidden; border-left: 1px solid var(--border); background: var(--surface-muted); }
+.photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 58%; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container login-split (min-width: 480px) {
+  .topBar { padding: var(--space-6) var(--space-8) 0; }
+  .footer { padding: 0 var(--space-8) var(--space-6); }
+}
+@container login-split (min-width: 760px) {
+  .layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .formSide, .root[data-full-screen] .formSide { min-height: 0; }
+  .photoSide { display: block; }
+}
+@container login-split (min-width: 1100px) {
+  .layout { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .chip, .forgot, .textLink, .primary, .secondary, .providerButton, .reveal, .input { transition: none; }
+  .chip:active, .primary:active, .secondary:active { transform: none; }
+  .spinner { animation: none; }
+}

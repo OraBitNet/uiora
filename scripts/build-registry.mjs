@@ -239,6 +239,7 @@ const CATEGORY_LABELS = {
   活动: "Activity",
   媒体: "Media",
   文本效果: "Text effects",
+  认证: "Auth",
 };
 
 const freeItems = registry.filter((item) => tierOf(item) === "free");

@@ -5,20 +5,20 @@
 
 /* Native controls take the same shape and type size as Input, Textarea and Select, so a field looks the same with or without the wrapper. */
 .control { position: relative; display: grid; min-width: 0; }
-.control > :is(input, textarea, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--control-height-md); margin: 0; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-field); line-height: var(--leading-body); letter-spacing: var(--tracking-body); transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
+.control > :is(input, textarea, select) { box-sizing: border-box; width: 100%; min-width: 0; min-height: var(--control-height-md); margin: 0; padding: 0 var(--space-3); border: 1px solid var(--border-strong); border-radius: var(--radius-control); background: var(--surface); color: var(--foreground); font: inherit; font-size: var(--text-field); line-height: var(--leading-body); letter-spacing: var(--tracking-body); outline: none; transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
 .control > textarea { min-height: 110px; padding: var(--space-3); resize: vertical; }
 .control > select { padding-right: var(--space-10); appearance: none; cursor: pointer; font-size: max(var(--text-sm), var(--text-field-floor)); }
 .control > select:has(option[value=""]:checked) { color: var(--text-muted); }
 .control > :is(input, textarea)::placeholder { color: var(--text-muted); }
 @media (hover: hover) and (pointer: fine) { .control > :is(input, textarea, select):hover:not(:disabled, :focus, [aria-invalid="true"]) { border-color: var(--foreground); } }
-/* Keyboard focus keeps the shared ring from foundation.css and answers with the border colour as well; no extra ring is drawn here. */
+/* Focus answers with the border colour alone, matching Input and Textarea; no second ring or halo is drawn here. */
 .control > :is(input, textarea, select):focus-visible { border-color: var(--foreground); }
 .control > :is(input, textarea, select)[aria-invalid="true"] { border-color: var(--danger); }
 .control > :is(input, textarea, select):disabled { cursor: not-allowed; opacity: .5; background: var(--surface-muted); }
 /* A composed control that brings its own field, such as Select with label="", drops its empty label so FormField's label leads.
    Its trigger takes the same border, focus and invalid states as the native controls. */
 .control label:empty { display: none; }
-.control [role="combobox"] { min-height: var(--control-height-md); border-color: var(--border-strong); border-radius: var(--radius-control); }
+.control [role="combobox"] { min-height: var(--control-height-md); border-color: var(--border-strong); border-radius: var(--radius-control); outline: none; }
 @media (hover: hover) and (pointer: fine) { .control [role="combobox"]:hover:not([data-disabled], [aria-invalid="true"], :focus) { border-color: var(--foreground); } }
 .control [role="combobox"]:is(:focus-visible, [data-state="open"]) { border-color: var(--foreground); }
 .control [role="combobox"][aria-invalid="true"] { border-color: var(--danger); }

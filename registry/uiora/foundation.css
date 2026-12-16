@@ -576,10 +576,21 @@
   color: var(--accent-strong);
 }
 
-/* Keyboard focus. Pointer focus never draws a ring. */
-:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+/* Controls share one box model: borders and padding never grow a declared width or height. */
+:where(input, textarea, select, button) {
+  box-sizing: border-box;
+}
+
+/* Keyboard focus. Pointer focus never draws a ring. Links and buttons use the shared outline;
+   form controls answer with their border instead, so a component can never end up with both. */
+:where(a, button, summary, [tabindex]):focus-visible {
   outline: var(--focus-outline-width) solid var(--focus-outline);
   outline-offset: var(--focus-outline-offset);
+}
+
+:where(input, textarea, select, [role="combobox"]):focus-visible {
+  outline: none;
+  border-color: var(--foreground);
 }
 
 :where(a) {
