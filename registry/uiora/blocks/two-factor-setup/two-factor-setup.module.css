@@ -18,7 +18,7 @@
 .panel { grid-area: 1 / 1; min-width: 0; }
 .stack { display: grid; align-content: start; gap: var(--space-4); }
 .scan { display: grid; grid-template: "qr text" "qr works" "qr key" 1fr / 168px minmax(0, 1fr); gap: var(--space-4) var(--space-6); align-items: start; }
-.qr { --tfs-qr-paper: var(--surface); --tfs-qr-ink: var(--foreground); grid-area: qr; display: grid; width: 168px; aspect-ratio: 1; place-items: center; border: 1px solid var(--border-subtle); border-radius: var(--tfs-inner-radius); padding: 12px; background: var(--tfs-qr-paper); color: var(--tfs-qr-ink); }
+.qr { --tfs-qr-paper: var(--surface); --tfs-qr-ink: var(--foreground); grid-area: qr; box-sizing: border-box; display: grid; width: 168px; aspect-ratio: 1; place-items: center; border: 1px solid var(--border-subtle); border-radius: var(--tfs-inner-radius); padding: 12px; background: var(--tfs-qr-paper); color: var(--tfs-qr-ink); }
 :root[data-theme="dark"] .qr { --tfs-qr-paper: var(--foreground); --tfs-qr-ink: var(--background); border-color: transparent; }
 .qrSvg { display: block; width: 100%; height: 100%; }
 .scanText { grid-area: text; min-width: 0; }

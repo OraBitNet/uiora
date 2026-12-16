@@ -576,8 +576,8 @@
   color: var(--accent-strong);
 }
 
-/* Controls share one box model: borders and padding never grow a declared width or height. */
-:where(input, textarea, select, button) {
+/* One box model everywhere: borders and padding never grow a declared width or height. */
+:where(*, *::before, *::after) {
   box-sizing: border-box;
 }
 
