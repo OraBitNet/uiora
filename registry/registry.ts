@@ -74,7 +74,8 @@ export interface RegistryItem {
     | "表格"
     | "活动"
     | "媒体"
-    | "文本效果";
+    | "文本效果"
+    | "认证";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -95,6 +96,25 @@ const ui = (name: string): RegistryFile[] => [
   {
     path: `registry/uiora/${name}/${name}.module.css`,
     target: `components/uiora/${name}/${name}.module.css`,
+    type: "registry:file",
+  },
+];
+
+/** 区块固定携带源码、样式与示例数据，安装后即可直接渲染。 */
+const block = (name: string): RegistryFile[] => [
+  {
+    path: `registry/uiora/blocks/${name}/${name}.tsx`,
+    target: `components/uiora/blocks/${name}/${name}.tsx`,
+    type: "registry:ui",
+  },
+  {
+    path: `registry/uiora/blocks/${name}/${name}.module.css`,
+    target: `components/uiora/blocks/${name}/${name}.module.css`,
+    type: "registry:file",
+  },
+  {
+    path: `registry/uiora/blocks/${name}/${name}.data.ts`,
+    target: `components/uiora/blocks/${name}/${name}.data.ts`,
     type: "registry:file",
   },
 ];
@@ -2440,6 +2460,196 @@ export const registry: RegistryItem[] = [
       "Section titles, hero lines, and wordmarks that should feel alive on hover, plus celebration moments where `play()` fires after a success. Use `text-shimmer` for ongoing work; avoid it on body copy or long headings.",
     whenToUseZh:
       "悬停时应该显得有活力的区块标题、首屏标题与字标，以及成功后调用 play() 的庆祝时刻。进行中的工作用 text-shimmer；正文与长标题不要用。",
+  },
+  {
+    name: "otp-input",
+    title: "OTP Input",
+    description:
+      "A six digit verification flow with paste support, a gliding focus ring, and animated helper and error copy.",
+    descriptionZh:
+      "六位验证码输入：支持整段粘贴、焦点环滑动，提示与错误文案带过渡。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("otp-input"),
+    sampleData: ["registry/uiora/blocks/otp-input/otp-input.data.ts"],
+    whenToUse:
+      "Verification codes from email or SMS, including two-factor code entry. Use `password-field` for secrets people type from memory and `input` for any other text.",
+    whenToUseZh:
+      "邮件或短信验证码，以及双因素验证码输入。记住后手动输入的密码用 password-field；其他文本用 input。",
+  },
+  {
+    name: "sign-in",
+    title: "Sign In",
+    description:
+      "A sign in card that moves from email to a six digit code to a signed in account, with passkey and single sign-on buttons.",
+    descriptionZh:
+      "从邮箱到六位验证码再到登录完成的登录卡片，附带通行密钥与单点登录按钮。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/avatar", "@uiora/button", "@uiora/input", "@uiora/otp-input"],
+    files: block("sign-in"),
+    sampleData: ["registry/uiora/blocks/sign-in/sign-in.data.ts"],
+    whenToUse:
+      "The entry screen of an app with passwordless email code sign in, passkeys, and single sign-on. Use `login-centered`, `login-split`, or `login-immersive` for full page password layouts; use `signup-form` to create an account.",
+    whenToUseZh:
+      "免密邮箱验证码登录的应用入口页，同时支持通行密钥与单点登录。整页密码登录用 login-centered、login-split 或 login-immersive；注册用 signup-form。",
+  },
+  {
+    name: "login-centered",
+    title: "Centered Login",
+    description:
+      "A passkey-first sign in and sign up card on a quiet ring backdrop that morphs through email and a six digit code.",
+    descriptionZh:
+      "以通行密钥为主的居中登录 / 注册卡片，环形线背景，邮箱与六位验证码步骤平滑变形。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/button", "@uiora/input", "@uiora/otp-input"],
+    files: block("login-centered"),
+    sampleData: ["registry/uiora/blocks/login-centered/login-centered.data.ts"],
+    whenToUse:
+      "A full screen sign in or sign up page where passkeys are the main method and email codes are the fallback. Use `login-split` for password sign in beside a brand photo and `login-immersive` for magic link auth over a full bleed photo.",
+    whenToUseZh:
+      "以通行密钥为主、邮箱验证码兜底的整页登录或注册。带品牌照片的密码登录用 login-split；整幅照片上的魔法链接登录用 login-immersive。",
+  },
+  {
+    name: "signup-form",
+    title: "Signup Form",
+    description:
+      "An account creation card with single sign-on, field validation, password strength, product updates, and a completion state.",
+    descriptionZh:
+      "账号注册卡片：单点登录、字段校验、密码强度、产品更新订阅与完成状态。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/button", "@uiora/checkbox", "@uiora/input", "@uiora/password-field"],
+    files: block("signup-form"),
+    sampleData: ["registry/uiora/blocks/signup-form/signup-form.data.ts"],
+    whenToUse:
+      "The client side of an email and password sign-up with optional social providers and a product updates opt-in. Use `sign-in` or `login-split` for returning users and `otp-input` for passwordless sign-up.",
+    whenToUseZh:
+      "邮箱密码注册的客户端表单，可选社交登录与产品更新订阅。老用户登录用 sign-in 或 login-split；免密注册用 otp-input。",
+  },
+  {
+    name: "login-split",
+    title: "Login Split",
+    description:
+      "A split sign in screen: an email-first form that morphs into a password step beside a brand photo.",
+    descriptionZh:
+      "左右分栏的登录页：先输入邮箱，再平滑进入密码步骤，另一侧为品牌照片。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("login-split"),
+    sampleData: ["registry/uiora/blocks/login-split/login-split.data.ts"],
+    whenToUse:
+      "Password-based sign in with an email-first step beside a brand photo. Use `login-centered` for passkey-first auth, `login-immersive` for magic links, and `signup-form` for account creation.",
+    whenToUseZh:
+      "带品牌照片的邮箱优先密码登录。通行密钥优先用 login-centered；魔法链接用 login-immersive；注册用 signup-form。",
+  },
+  {
+    name: "login-immersive",
+    title: "Immersive Login",
+    description:
+      "A glass magic link card over dusk photography that folds its envelope shut once the link is sent.",
+    descriptionZh:
+      "覆在黄昏山景上的玻璃魔法链接卡片，发送后信封折合收起。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("login-immersive"),
+    sampleData: ["registry/uiora/blocks/login-immersive/login-immersive.data.ts"],
+    whenToUse:
+      "A magic link sign in page with a strong brand photo behind a glass card. Use `login-centered` for passkey-first auth with an email code and `login-split` for a quieter password layout.",
+    whenToUseZh:
+      "品牌照片上覆玻璃卡片的魔法链接登录。通行密钥加验证码用 login-centered；更安静的密码布局用 login-split。",
+  },
+  {
+    name: "onboarding-illustration",
+    title: "Onboarding Illustration",
+    description:
+      "A compact onboarding card whose line illustration moves through folder, files, team, and badge scenes.",
+    descriptionZh:
+      "紧凑的新手引导卡片，线稿插画依次经过文件夹、文件、团队与徽章场景。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("onboarding-illustration"),
+    sampleData: ["registry/uiora/blocks/onboarding-illustration/onboarding-illustration.data.ts"],
+    whenToUse:
+      "A short first-run dialog in a document or workspace product with three or four steps that each need a simple picture. Use `onboarding-checklist` for tasks people complete over time.",
+    whenToUseZh:
+      "文档或工作台产品的首次引导弹窗，三到四个步骤各配一张简单插图。长期完成的任务清单用 onboarding-checklist。",
+  },
+  {
+    name: "multi-step-form",
+    title: "Multi-step Form",
+    description:
+      "A guided form that presents one decision at a time with a progress list, Back and Continue actions, and a success state.",
+    descriptionZh:
+      "一次只呈现一个决定的引导表单，带进度列表、返回与继续操作以及成功状态。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("multi-step-form"),
+    sampleData: ["registry/uiora/blocks/multi-step-form/multi-step-form.data.ts"],
+    whenToUse:
+      "Onboarding or intake flows split into a few short steps that need Back and Continue, progress, and a success state. Use `stepper` for only the progress indicator and `onboarding-checklist` for tasks done outside a form.",
+    whenToUseZh:
+      "拆成几个短步骤的引导或信息采集流程，需要返回、继续、进度与成功状态。只展示进度用 stepper；表单之外的任务用 onboarding-checklist。",
+  },
+  {
+    name: "two-factor-setup",
+    title: "Two-factor Setup",
+    description:
+      "A three step authenticator app setup card: scan a code, confirm six digits, save backup codes, then an enabled state.",
+    descriptionZh:
+      "三步式验证器应用设置卡片：扫码、确认六位验证码、保存备用码，最后进入已启用状态。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("two-factor-setup"),
+    sampleData: ["registry/uiora/blocks/two-factor-setup/two-factor-setup.data.ts"],
+    whenToUse:
+      "Turning on authenticator app two-factor from account or workspace security settings, including enforced onboarding after sign-in. Use `otp-input` for SMS or email codes only and `security-settings` for a full security page.",
+    whenToUseZh:
+      "在账户或工作区安全设置中开启验证器双因素，包括登录后的强制引导。仅短信或邮件验证码用 otp-input；完整安全页用 security-settings。",
+  },
+  {
+    name: "magic-link",
+    title: "Magic Link",
+    description:
+      "A passwordless sign in card with inline email validation, a sealing envelope, inbox shortcuts, and a resend countdown.",
+    descriptionZh:
+      "免密登录卡片：邮箱内联校验、信封折合动画、收件箱快捷入口与重发倒计时。",
+    type: "registry:block",
+    kind: "block",
+    category: "认证",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("magic-link"),
+    sampleData: ["registry/uiora/blocks/magic-link/magic-link.data.ts"],
+    whenToUse:
+      "Passwordless sign in or sign up by email link with optional Google and GitHub sign in, or B2B work email gates. Use `login-centered` for one time codes typed into the app and `login-split` for full page imagery layouts.",
+    whenToUseZh:
+      "邮件链接免密登录或注册，可选 Google 与 GitHub 登录，也适合 B2B 工作邮箱门槛。应用内输入验证码用 login-centered；整页图片布局用 login-split。",
   },
 ];
 
