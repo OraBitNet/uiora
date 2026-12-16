@@ -17,8 +17,6 @@ export type LoginMethod = "Passkey" | "Email code" | Provider;
 export interface LoginCenteredProps {
   /** The code the simulated email contains. */
   demoCode?: string;
-  /** Fill the viewport (100dvh, no frame) when the block is the whole page. */
-  fullScreen?: boolean;
   /** The account a simulated passkey or single sign-on resolves to. */
   demoEmail?: string;
   termsHref?: string;
@@ -155,7 +153,7 @@ function useDrift(reduce: boolean) {
   return { style: { "--dx": dx, "--dy": dy } as MotionStyle, onPointerMove, onPointerLeave };
 }
 
-export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEmail = "maya@northwind.studio", termsHref = "#terms", privacyHref = "#privacy", onSignIn, className }: LoginCenteredProps) {
+export function LoginCentered({ demoCode = "482913", demoEmail = "maya@northwind.studio", termsHref = "#terms", privacyHref = "#privacy", onSignIn, className }: LoginCenteredProps) {
   const reduce = !!useReducedMotion();
   const [step, setStep] = useState<Step>("passkey");
   const [mode, setMode] = useState<Mode>("sign-in");
@@ -355,7 +353,7 @@ export function LoginCentered({ demoCode = "482913", fullScreen = false, demoEma
   const passkeyLabel = passkey === "waiting" ? <><PasskeyPulse reduce={reduce} />Waiting for your device</> : passkey === "verified" ? <><Check size={16} strokeWidth={2} aria-hidden="true" />Passkey verified</> : <><FingerprintPattern size={16} strokeWidth={1.75} aria-hidden="true" />Sign in with passkey</>;
 
   return (
-    <section className={[styles.screen, fullScreen ? styles.fullScreen : "", className].filter(Boolean).join(" ")} aria-label={signingUp ? "Create an account" : "Sign in"} onPointerMove={drift.onPointerMove} onPointerLeave={drift.onPointerLeave}>
+    <section className={[styles.screen, className].filter(Boolean).join(" ")} aria-label={signingUp ? "Create an account" : "Sign in"} onPointerMove={drift.onPointerMove} onPointerLeave={drift.onPointerLeave}>
       <motion.div className={styles.backdrop} style={drift.style} aria-hidden="true">
         <svg className={styles.lines} aria-hidden="true">
           <svg x="50%" y="50%" overflow="visible" aria-hidden="true">

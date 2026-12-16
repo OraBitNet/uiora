@@ -6,5 +6,5 @@
 import { LoginSplit } from "../../registry/uiora/blocks/login-split/login-split";
 
 export function Default() {
-  return <LoginSplit fullScreen />;
+  return <LoginSplit />;
 }

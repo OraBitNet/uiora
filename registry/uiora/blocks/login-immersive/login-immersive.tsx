@@ -8,8 +8,6 @@ import styles from "./login-immersive.module.css";
 export type LoginImmersiveMethod = "Magic link" | "Google" | "Apple" | "GitHub";
 
 export interface LoginImmersiveProps {
-  /** Fill the viewport with square corners when the block is the whole page. */
-  fullScreen?: boolean;
   /** Called once the simulated sign in succeeds. */
   onSignIn?: (email: string, method: LoginImmersiveMethod) => void;
   /** Seconds before another link can be sent. */
@@ -188,7 +186,6 @@ function useStepHeight(step: Step, reduce: boolean) {
 }
 
 export function LoginImmersive({
-  fullScreen = false,
   onSignIn,
   resendSeconds = 30,
   termsHref,
@@ -286,7 +283,7 @@ export function LoginImmersive({
   }
 
   return (
-    <section className={[styles.screen, fullScreen ? styles.fullScreen : "", className].filter(Boolean).join(" ")} aria-label="Sign in to Uiora">
+    <section className={[styles.screen, className].filter(Boolean).join(" ")} aria-label="Sign in to Uiora">
       <div className={styles.photo}>
         <img src={photoSrc} alt="" loading="eager" decoding="async" onError={(event) => { event.currentTarget.style.display = "none"; }} />
       </div>
