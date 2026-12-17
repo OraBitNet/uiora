@@ -39,6 +39,7 @@ npm run check            # 以上串联，提交前必须通过
 npm run registry:build   # 生成静态 registry JSON 到 public/r（含版本目录、签名与 changelog）
 npm run preview:build    # 生成预编译预览产物到 public/preview
 npm run release:diff     # 对比两个版本产物，生成 releases/<version>.draft.json
+npm run migrate:shadcn   # 扫描并迁移 shadcn/ui 项目；默认 dry-run
 npm run registry:clean   # 删除 public/r
 ```
 
@@ -60,6 +61,8 @@ scripts/
   build-registry.mjs      生成 public/r/*.json
   check-registry.mjs      注册表一致性校验
   test-install.mjs        安装冒烟测试
+  migrate-from-shadcn.mjs shadcn/ui 迁移 CLI（默认 dry-run）
+  lib/shadcn-migration.mjs 迁移映射与 Tailwind 提示
 types/css.d.ts            CSS Modules 的最小类型声明（仅供 typecheck）
 public/r/                 构建产物，已 gitignore
 ```
@@ -205,6 +208,8 @@ target: `components/uiora/${kind}/${name}/${name}.tsx`
 2. uiora-web：`content/props.ts` 的 Props 表、`content/a11y.ts` 的可访问性说明、`components/site/examples.tsx` 的示例与代码字符串
 
 两边 PR 互相引用；只改一边视为未完成。uiora-web 的 `registry/` 是同步生成的副本，**不要在那里直接改组件源码**。
+
+`migrate-from-shadcn` Skill 内的 `scripts/migrate-from-shadcn.mjs` 与 `scripts/lib/shadcn-migration.mjs` 是本仓库对应文件的镜像。改迁移规则或 CLI 行为时，两边必须同一批更新，否则用户安装的 Skill 会与本仓库的 `npm run migrate:shadcn` 不一致。
 
 ## 开发流程
 

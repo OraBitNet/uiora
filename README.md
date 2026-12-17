@@ -28,6 +28,8 @@
 
 uiora 是一套以 shadcn registry 分发的 React 组件库。每个组件都是你自己拥有的源码：原生 CSS Modules 构建在一小份语义 token 上，动效尊重 reduced motion，键盘与屏幕阅读器的行为有明确约定。用 shadcn CLI 安装，或在项目里直接复制文件。支持 Next.js 与 Vite，不依赖 Tailwind。
 
+从 shadcn/ui + Tailwind 迁到 uiora，见文档站的 [迁移指南](https://ui.orabit.net/docs/migrate-from-shadcn)；需要 agent 代做时安装 `migrate-from-shadcn` Skill，它会带上映射、样式规则与机械替换 CLI。
+
 - **语义 token**：颜色、字体、间距、圆角、阴影与动效都写在 `foundation.css`
 - **两种主题、八种强调色**：`data-theme` 与 `data-accent` 切换，组件无需改动
 - **可访问性优先**：键盘焦点、屏幕阅读器名称、加载态焦点与 reduced motion 都有约定
