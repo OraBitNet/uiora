@@ -81,6 +81,7 @@ const CATEGORIES = new Set([
   "媒体",
   "文本效果",
   "认证",
+  "设置",
 ]);
 const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([

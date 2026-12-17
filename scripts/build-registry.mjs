@@ -240,6 +240,7 @@ const CATEGORY_LABELS = {
   媒体: "Media",
   文本效果: "Text effects",
   认证: "Auth",
+  设置: "Settings",
 };
 
 const freeItems = registry.filter((item) => tierOf(item) === "free");

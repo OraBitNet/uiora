@@ -75,7 +75,8 @@ export interface RegistryItem {
     | "活动"
     | "媒体"
     | "文本效果"
-    | "认证";
+    | "认证"
+    | "设置";
   /** npm packages the installed source imports. */
   dependencies?: string[];
   /** Other registry items this one needs. */
@@ -2650,6 +2651,242 @@ export const registry: RegistryItem[] = [
       "Passwordless sign in or sign up by email link with optional Google and GitHub sign in, or B2B work email gates. Use `login-centered` for one time codes typed into the app and `login-split` for full page imagery layouts.",
     whenToUseZh:
       "邮件链接免密登录或注册，可选 Google 与 GitHub 登录，也适合 B2B 工作邮箱门槛。应用内输入验证码用 login-centered；整页图片布局用 login-split。",
+  },
+  {
+    name: "settings-page",
+    title: "Settings Page",
+    description:
+      "An account settings page with a gliding section nav, inline profile fields, notification switches, security rules, billing details, and a save bar that morphs in as you edit.",
+    descriptionZh:
+      "账户设置页：分区导航滑动高亮、资料字段、通知开关、安全规则与账单信息，编辑时保存条平滑出现。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/avatar",
+      "@uiora/button",
+      "@uiora/input",
+      "@uiora/segmented-control",
+      "@uiora/select",
+      "@uiora/switch",
+      "@uiora/motion-tokens",
+    ],
+    files: block("settings-page"),
+    sampleData: ["registry/uiora/blocks/settings-page/settings-page.data.ts"],
+    whenToUse:
+      "A personal or workspace settings area that combines profile, notifications, security, and billing in one page with a persistent save bar. Use `settings-command` when people need to search across many settings; use `notification-preferences` for a dedicated routing matrix.",
+    whenToUseZh:
+      "把资料、通知、安全与账单合并在一个页面，并带常驻保存条的账户或工作区设置。设置项很多需要搜索时用 settings-command；专门的路由矩阵用 notification-preferences。",
+  },
+  {
+    name: "settings-command",
+    title: "Settings Command",
+    description:
+      "Workspace settings with a search field that grows into a command palette, grouped results, suggested changes, and inline controls.",
+    descriptionZh:
+      "工作区设置：搜索框展开为命令面板，分组结果、推荐修改与就地控件。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/avatar",
+      "@uiora/button",
+      "@uiora/kbd",
+      "@uiora/switch",
+      "@uiora/motion-tokens",
+    ],
+    files: block("settings-command"),
+    sampleData: ["registry/uiora/blocks/settings-command/settings-command.data.ts"],
+    whenToUse:
+      "A workspace settings surface with dozens of options where search and keyboard access matter more than browsing. Use `settings-page` for a compact account page; use `notification-preferences` for per-event delivery.",
+    whenToUseZh:
+      "设置项很多、搜索与键盘操作比浏览更重要的工区设置页。紧凑的账户页用 settings-page；逐事件投递设置用 notification-preferences。",
+  },
+  {
+    name: "security-settings",
+    title: "Security Settings",
+    description:
+      "A security page with password changes, two-factor authentication, passkeys, active sessions, and account recovery in one reviewable stack.",
+    descriptionZh:
+      "安全设置页：修改密码、双因素验证、通行密钥、活跃会话与账户恢复集中在一组可审阅的卡片中。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/badge",
+      "@uiora/button",
+      "@uiora/checkbox",
+      "@uiora/copy-button",
+      "@uiora/hold-to-confirm",
+      "@uiora/password-field",
+      "@uiora/password-strength",
+      "@uiora/otp-input",
+      "@uiora/motion-tokens",
+    ],
+    files: block("security-settings"),
+    sampleData: ["registry/uiora/blocks/security-settings/security-settings.data.ts"],
+    whenToUse:
+      "A dedicated security page for password, two-factor, passkeys, sessions, and recovery. Use `two-factor-setup` for only the authenticator flow; use `settings-page` when security is one pane among several.",
+    whenToUseZh:
+      "包含密码、双因素、通行密钥、会话与恢复的独立安全页。仅验证器流程用 two-factor-setup；安全只是多个分区之一时用 settings-page。",
+  },
+  {
+    name: "billing-overview",
+    title: "Billing Overview",
+    description:
+      "A billing page with the current plan, usage meters, payment method, invoice history, and a plan picker that quotes proration before confirming.",
+    descriptionZh:
+      "账单页：当前套餐、用量计量、支付方式、发票历史，以及确认前计算按比例费用的套餐选择器。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/animated-counter",
+      "@uiora/avatar",
+      "@uiora/badge",
+      "@uiora/button",
+      "@uiora/input",
+      "@uiora/segmented-control",
+    ],
+    files: block("billing-overview"),
+    sampleData: ["registry/uiora/blocks/billing-overview/billing-overview.data.ts"],
+    whenToUse:
+      "A subscription billing page that combines plan, usage, payment method, and invoices. Use `usage-billing` when metered usage and spend alerts are the main story; use `spend-alert` for a single threshold rule.",
+    whenToUseZh:
+      "把套餐、用量、支付方式与发票合在一起的订阅账单页。计量用量与支出告警是重点时用 usage-billing；单个阈值规则用 spend-alert。",
+  },
+  {
+    name: "cancel-flow",
+    title: "Cancel Flow",
+    description:
+      "A three step cancellation flow: pick a reason, review a tailored offer or pause instead, then hold to confirm.",
+    descriptionZh:
+      "三步取消流程：选择原因、查看针对性挽留方案或暂停订阅，最后按住确认。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/animated-counter",
+      "@uiora/avatar",
+      "@uiora/badge",
+      "@uiora/button",
+      "@uiora/hold-to-confirm",
+      "@uiora/textarea",
+      "@uiora/motion-tokens",
+    ],
+    files: block("cancel-flow"),
+    sampleData: ["registry/uiora/blocks/cancel-flow/cancel-flow.data.ts"],
+    whenToUse:
+      "A subscription cancellation flow that needs a reason, a save offer or pause option, and an irreversible final confirmation. Use `confirm-morph` for a single destructive action and `billing-overview` for plan management.",
+    whenToUseZh:
+      "需要原因、挽留方案或暂停选项，以及不可逆最终确认的订阅取消流程。单个破坏性动作用 confirm-morph；套餐管理用 billing-overview。",
+  },
+  {
+    name: "spend-alert",
+    title: "Spend Alert",
+    description:
+      "A spend alert editor with a snapping threshold slider, period controls, budget input, email, Slack, and PagerDuty destinations, a hard stop, and a live message preview.",
+    descriptionZh:
+      "支出告警编辑器：可吸附的阈值滑杆、周期控制、预算输入、Email / Slack / PagerDuty 目标、硬性停止与实时消息预览。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/button", "@uiora/switch"],
+    files: block("spend-alert"),
+    sampleData: ["registry/uiora/blocks/spend-alert/spend-alert.data.ts"],
+    whenToUse:
+      "A single spend threshold with notification destinations and an optional hard stop. Use `usage-billing` for the full usage and invoice picture; use `billing-overview` for subscription plans.",
+    whenToUseZh:
+      "带通知目标与可选硬性停止的单一支出阈值。完整用量与发票用 usage-billing；订阅套餐用 billing-overview。",
+  },
+  {
+    name: "usage-billing",
+    title: "Usage & Billing",
+    description:
+      "A usage and billing page with a projected spend chart, service meters, alert editing, invoice downloads, and a prorated upgrade sheet.",
+    descriptionZh:
+      "用量与账单页：预测支出图、服务计量、告警编辑、发票下载与按比例计费的升级面板。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/animated-counter",
+      "@uiora/button",
+      "@uiora/text-morph",
+      "@uiora/motion-tokens",
+    ],
+    files: block("usage-billing"),
+    sampleData: ["registry/uiora/blocks/usage-billing/usage-billing.data.ts"],
+    whenToUse:
+      "A metered product's usage and billing page with a spend projection, service limits, alerts, invoices, and plan upgrades. Use `billing-overview` for a simpler subscription page; use `spend-alert` for one threshold rule.",
+    whenToUseZh:
+      "计量产品的用量与账单页，包含支出预测、服务限额、告警、发票与套餐升级。更简单的订阅页用 billing-overview；单条阈值规则用 spend-alert。",
+  },
+  {
+    name: "onboarding-survey",
+    title: "Onboarding Survey",
+    description:
+      "A one-question-at-a-time onboarding survey that personalizes a setup checklist, supports keyboard answers, and ends with an editable summary.",
+    descriptionZh:
+      "逐题式新手引导问卷：根据回答生成个性化清单，支持键盘作答，并以可编辑的总结收尾。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/button",
+      "@uiora/kbd",
+      "@uiora/text-shimmer",
+      "@uiora/motion-tokens",
+    ],
+    files: block("onboarding-survey"),
+    sampleData: ["registry/uiora/blocks/onboarding-survey/onboarding-survey.data.ts"],
+    whenToUse:
+      "A first-run survey that turns a few answers into a personalized checklist before the workspace opens. Use `onboarding-checklist` for a checklist without questions and `multi-step-form` for data collection that needs Back and Continue.",
+    whenToUseZh:
+      "首次进入时用几个问题生成个性化清单的引导问卷。不需要提问的清单用 onboarding-checklist；需要返回与继续的信息采集用 multi-step-form。",
+  },
+  {
+    name: "notification-preferences",
+    title: "Notification Preferences",
+    description:
+      "A notification routing matrix of events by channel with column ripple toggles, per-row mute, debounced autosave with undo, a project overrides drawer, and a live preview of every enabled channel.",
+    descriptionZh:
+      "按事件与通道排列的通知路由矩阵：整列涟漪切换、逐行静音、防抖自动保存与撤销、项目覆盖抽屉，以及每个已启用通道的实时预览。",
+    type: "registry:block",
+    kind: "block",
+    category: "设置",
+    tier: "free",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/avatar",
+      "@uiora/button",
+      "@uiora/drawer",
+      "@uiora/select",
+      "@uiora/cx",
+      "@uiora/motion-tokens",
+    ],
+    files: block("notification-preferences"),
+    sampleData: ["registry/uiora/blocks/notification-preferences/notification-preferences.data.ts"],
+    whenToUse:
+      "A dedicated notifications screen with many event types across several channels, per-project exceptions, and a preview of what each channel will send. Use `settings-page` for a few notification switches; use `settings-command` for searchable workspace settings.",
+    whenToUseZh:
+      "事件类型多、通道多，需要按项目设例外并预览各通道效果的独立通知页。少量通知开关用 settings-page；可搜索的工作区设置用 settings-command。",
   },
 ];
 
