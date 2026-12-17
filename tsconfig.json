@@ -21,7 +21,10 @@
   "include": [
     "types/**/*.d.ts",
     "registry/**/*.ts",
-    "registry/**/*.tsx"
+    "registry/**/*.tsx",
+    "tests/**/*.ts",
+    "tests/**/*.tsx",
+    "vitest.config.mts"
   ],
   "exclude": [
     "node_modules"

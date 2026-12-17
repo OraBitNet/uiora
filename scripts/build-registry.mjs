@@ -22,7 +22,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { registry, kindOf, tierOf } from "../registry/registry.ts";
+import { registry, kindOf, statusOf, tierOf } from "../registry/registry.ts";
 import { extractSignature } from "./lib/signatures.mjs";
 
 const ROOT = process.cwd();
@@ -82,6 +82,7 @@ function indexItem(item) {
     type: item.type,
     kind: kindOf(item),
     tier: tierOf(item),
+    status: statusOf(item),
     title: item.title,
     description: item.description,
     dependencies: item.dependencies,
@@ -99,6 +100,7 @@ function catalogItem(item) {
     name: item.name,
     kind: kindOf(item),
     tier: tierOf(item),
+    status: statusOf(item),
     type: item.type,
     category: item.category,
     title: item.title,
@@ -146,6 +148,7 @@ for (const item of registry) {
     name: item.name,
     kind: kindOf(item),
     tier: tierOf(item),
+    status: statusOf(item),
     files: files.map(({ path: filePath, target, sha256 }) => ({
       path: filePath,
       target,
@@ -194,9 +197,24 @@ await writeJson(path.join(VERSION_DIR, "signatures.json"), signaturePayload);
 // Changelog 的唯一事实来源是 releases/<version>.json，随产物发布给站点消费。
 const releasesDir = path.join(ROOT, "releases");
 const releases = [];
+
 try {
   for (const file of (await readdir(releasesDir)).filter((name) => name.endsWith(".json"))) {
-    releases.push(JSON.parse(await readFile(path.join(releasesDir, file), "utf8")));
+    const release = JSON.parse(await readFile(path.join(releasesDir, file), "utf8"));
+    release.changes = (release.changes ?? []).map((change) => ({
+      ...change,
+      files: change.files ?? [],
+    }));
+    release.changedFiles =
+      release.changedFiles ??
+      [...new Set(release.changes.flatMap((change) => change.files))].sort();
+    // contentHash 是发布时由 diff-release 写入的不可变快照。版本目录会随当前
+    // 源码重建，绝不能用它反推历史哈希；未固化的旧版本保持 null。
+    release.contentHash = release.contentHash ?? null;
+    if (release.contentHash !== null && !/^[a-f0-9]{64}$/.test(release.contentHash)) {
+      throw new Error(`releases/${file} 的 contentHash 必须是 64 位 sha256 或 null。`);
+    }
+    releases.push(release);
   }
 } catch (error) {
   if (error.code !== "ENOENT") throw error;

@@ -9,6 +9,7 @@ import { motionTokens } from "../lib/motion-tokens";
 import styles from "./switch.module.css";
 
 export interface SwitchProps extends ComponentPropsWithoutRef<typeof SwitchPrimitive.Root> {
+  /** Visible label and fallback aria-label; pass aria-label to override the accessible name. */
   label?: string;
 }
 

@@ -7,8 +7,11 @@ import { motionTokens } from "../lib/motion-tokens";
 import styles from "./input.module.css";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
+  /** Visible label; always rendered and tied to the control with htmlFor. */
   label: string;
+  /** Helper copy linked through aria-describedby. */
   description?: string;
+  /** Error copy linked through aria-describedby; also sets aria-invalid and role="alert". */
   error?: string;
 }
 

@@ -34,8 +34,9 @@ let registry;
 let KIND_LEVEL;
 let RESERVED_NAMES;
 let kindOf;
+let statusOf;
 try {
-  ({ registry, KIND_LEVEL, RESERVED_NAMES, kindOf } = await import(
+  ({ registry, KIND_LEVEL, RESERVED_NAMES, kindOf, statusOf } = await import(
     "../registry/registry.ts"
   ));
 } catch (error) {
@@ -57,6 +58,7 @@ const ITEM_TYPES = new Set([
 const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
 const KINDS = new Set(["component", "special", "block", "screen"]);
 const TIERS = new Set(["free", "pro"]);
+const STATUSES = new Set(["stable", "beta", "experimental"]);
 const CATEGORIES = new Set([
   "基础",
   "选择",
@@ -152,6 +154,26 @@ for (const item of registry) {
   }
   if (item.tier !== undefined && !TIERS.has(item.tier)) {
     fail(`${where}: tier 非法（应为 free / pro）`);
+  }
+  if (item.status !== undefined && !STATUSES.has(item.status)) {
+    fail(`${where}: status 非法（应为 stable / beta / experimental）`);
+  }
+  if (statusOf(item) === "stable") {
+    if (!item.whenToUse?.trim()) {
+      fail(`${where}: stable 条目必须提供 whenToUse，写清何时不要使用`);
+    }
+    const testFile = `tests/${item.name}.test.tsx`;
+    if (!(await exists(testFile))) {
+      fail(`${where}: stable 条目缺少 tests/${item.name}.test.tsx`);
+    } else {
+      const testSource = await read(testFile);
+      if (!/\baxe\s*\(/.test(testSource)) {
+        fail(`${where}: stable 条目的测试必须包含 axe(...) 无障碍断言`);
+      }
+      if (!/(?:\buser\.(?:keyboard|type|tab)\s*\(|\buserEvent\.(?:keyboard|type|tab)\s*\()/.test(testSource)) {
+        fail(`${where}: stable 条目的测试必须包含 userEvent 键盘交互用例`);
+      }
+    }
   }
   if (kind === "block" && item.type !== "registry:block") {
     fail(`${where}: block 的 type 必须是 registry:block`);

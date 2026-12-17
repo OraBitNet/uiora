@@ -19,6 +19,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "lint": "biome lint .",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "registry:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-registry.mjs",
     "registry:clean": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-registry.mjs --clean",
     "preview:build": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/build-preview.mjs",
@@ -28,7 +30,7 @@
     "check:artifacts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-public-artifacts.mjs",
     "release:diff": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/diff-release.mjs",
     "check:validate": "npm run registry:build && shadcn registry validate ./public/r/registry.json",
-    "check": "npm run typecheck && npm run lint && npm run check:registry && npm run check:install && npm run check:validate && npm run check:artifacts"
+    "check": "npm run typecheck && npm run lint && npm run test && npm run check:registry && npm run check:install && npm run check:validate && npm run check:artifacts"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
@@ -40,16 +42,23 @@
     "@radix-ui/react-switch": "^1.4.4",
     "@radix-ui/react-tabs": "^1.2.4",
     "@radix-ui/react-tooltip": "^1.4.3",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^8.0.0",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "esbuild": "^0.28.2",
+    "jsdom": "^29.1.1",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "shadcn": "^4.24.1",
     "typescript": "^7.0.2",
+    "vitest": "^5.1.2",
+    "vitest-axe": "^0.1.0",
     "wrangler": "^4.172.1"
   },
   "dependencies": {
