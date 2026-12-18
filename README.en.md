@@ -214,7 +214,7 @@ Spacing, radii, control heights, type scale and motion are tokens too: `--space-
 
 ## Components
 
-131 UI components across 22 categories, plus four foundation items (foundation, cx, motion-tokens, chart-primitives) and 19 blocks (authentication, settings, and more). Titles, descriptions, dependencies and install targets are declared in `registry/registry.ts`; the docs site derives from it. Every name below installs with `npx shadcn@latest add @uiora/<name>`.
+131 UI components across 22 categories, plus four foundation items (foundation, cx, motion-tokens, chart-primitives) and 20 blocks (authentication, settings, media, and more). Titles, descriptions, dependencies and install targets are declared in `registry/registry.ts`; the docs site derives from it. Every name below installs with `npx shadcn@latest add @uiora/<name>`.
 
 | Category | Components |
 | --- | --- |
@@ -241,7 +241,7 @@ Spacing, radii, control heights, type scale and motion are tokens too: `--space-
 | Media | [image-compare](https://ui.orabit.net/components/image-compare), [carousel](https://ui.orabit.net/components/carousel), [card-stack](https://ui.orabit.net/components/card-stack) |
 | Text effects | [in-view-title](https://ui.orabit.net/components/in-view-title), [text-reveal](https://ui.orabit.net/components/text-reveal), [text-morph](https://ui.orabit.net/components/text-morph), [text-shimmer](https://ui.orabit.net/components/text-shimmer), [wave-text](https://ui.orabit.net/components/wave-text) |
 
-19 blocks (authentication, settings, and more) are not listed above; they install with the same `@uiora/<name>` form. See [Blocks](https://ui.orabit.net/blocks). A block's `.data.ts` file is demo data and is copied with the block; the component imports it relatively. After replacing the data, merge or delete the file and remove the matching import. The `settings-page` save shortcut supports both `Ctrl+S` (Windows / Linux) and `Cmd+S` (macOS) and intercepts the browser save dialog.
+20 blocks (authentication, settings, media, and more) are not listed above; they install with the same `@uiora/<name>` form. See [Blocks](https://ui.orabit.net/blocks). A block's `.data.ts` file is demo data and is copied with the block; the component imports it relatively. After replacing the data, merge or delete the file and remove the matching import. The `settings-page` save shortcut supports both `Ctrl+S` (Windows / Linux) and `Cmd+S` (macOS) and intercepts the browser save dialog.
 
 ## Repository layout
 

@@ -2898,6 +2898,27 @@ export const registry: RegistryItem[] = [
     whenToUseZh:
       "事件类型多、通道多，需要按项目设例外并预览各通道效果的独立通知页。少量通知开关用 settings-page；可搜索的工作区设置用 settings-command。",
   },
+  {
+    name: "file-upload",
+    title: "File Upload",
+    description:
+      "A file selection and upload block with drag and drop, type and size validation, per-file progress, retry, removal, and keyboard access.",
+    descriptionZh:
+      "文件选择与上传区块：支持拖放、类型与大小校验、逐文件进度、失败重试、删除与键盘操作。",
+    type: "registry:block",
+    kind: "block",
+    category: "媒体",
+    tier: "free",
+    status: "beta",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("file-upload"),
+    sampleData: ["registry/uiora/blocks/file-upload/file-upload.data.ts"],
+    whenToUse:
+      "A document or media intake where people need to see constraints, upload progress, and recover from invalid files. Use `input` for a single short text value and `avatar` for a profile image crop.",
+    whenToUseZh:
+      "需要展示约束、上传进度并可从无效文件恢复的文档或媒体收集场景。单个短文本值用 input；头像裁切用 avatar。",
+  },
 ];
 
 export function getRegistryItem(name: string): RegistryItem | undefined {
