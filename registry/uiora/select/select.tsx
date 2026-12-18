@@ -10,11 +10,16 @@ import { motionTokens } from "../lib/motion-tokens";
 import styles from "./select.module.css";
 
 export interface SelectProps extends Omit<ComponentPropsWithoutRef<typeof SelectPrimitive.Root>, "children"> {
+  /** Visible label tied to the combobox trigger. */
   label: string;
+  /** Helper copy linked to the trigger through aria-describedby. */
   description?: string;
+  /** Shown inside the trigger until a value is selected. */
   placeholder?: string;
+  /** Id for the trigger; generated when omitted. */
   id?: string;
   className?: string;
+  /** Options rendered in the listbox; disabled entries stay visible but cannot be chosen. */
   options: { value: string; label: string; disabled?: boolean }[];
 }
 

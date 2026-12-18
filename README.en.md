@@ -9,9 +9,9 @@
 <p align="center">
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111111?style=flat-square"></a>
   <a href="https://registry.orabit.net"><img alt="shadcn registry: @uiora" src="https://img.shields.io/badge/shadcn%20registry-%40uiora-111111?style=flat-square"></a>
-  <img alt="101 components" src="https://img.shields.io/badge/components-101-7747ff?style=flat-square">
-  <img alt="17 categories" src="https://img.shields.io/badge/categories-17-7747ff?style=flat-square">
-  <img alt="React 19" src="https://img.shields.io/badge/React-19-111111?style=flat-square">
+  <img alt="131 components" src="https://img.shields.io/badge/components-131-7747ff?style=flat-square">
+  <img alt="22 categories" src="https://img.shields.io/badge/categories-22-7747ff?style=flat-square">
+  <img alt="React 19.2+" src="https://img.shields.io/badge/React-19.2%2B-111111?style=flat-square">
 </p>
 
 <p align="center">
@@ -128,7 +128,7 @@ uiora is a React component library distributed as a shadcn registry. Every compo
 
 ## Install
 
-Requires React 19; the shadcn CLI needs Node.js 18 or later.
+Requires React 19.2 or later (`useEffectEvent`); the shadcn CLI needs Node.js 18 or later.
 
 Register the registry in `components.json`:
 
@@ -214,27 +214,34 @@ Spacing, radii, control heights, type scale and motion are tokens too: `--space-
 
 ## Components
 
-101 items across 17 categories. Titles, descriptions, dependencies and install targets are declared in `registry/registry.ts`; the docs site derives from it. Every name below installs with `npx shadcn@latest add @uiora/<name>`.
+131 UI components across 22 categories, plus four foundation items (foundation, cx, motion-tokens, chart-primitives) and 19 blocks (authentication, settings, and more). Titles, descriptions, dependencies and install targets are declared in `registry/registry.ts`; the docs site derives from it. Every name below installs with `npx shadcn@latest add @uiora/<name>`.
 
 | Category | Components |
 | --- | --- |
-| Foundation | `foundation` (token layer), `cx`, `motion-tokens` |
-| Buttons | `button`, `action-button`, `split-button`, `button-group`, `floating-button-group`, `expanding-button-group`, `copy-button`, `confirm-morph`, `action-swap`, `icon-morph` |
-| Gestures | `hold-to-confirm`, `swipe-actions`, `reactions` |
-| Menus | `dropdown-menu`, `context-menu`, `user-menu` |
-| Text input | `input`, `textarea`, `password-field`, `password-strength`, `search-field`, `expanding-search`, `inline-edit`, `number-field`, `money-input`, `phone-input`, `scrub-input`, `tag-input`, `mention-input`, `shortcut-recorder` |
-| Selection | `select`, `combobox`, `multi-select`, `morph-select`, `chip-group` |
-| Switches | `switch`, `checkbox`, `radio-group`, `radio-cards`, `segmented-control`, `toggle-group`, `rating`, `billing-toggle` |
-| Sliders | `slider`, `elastic-slider`, `range-histogram-slider`, `ruler-slider`, `window-range`, `lens-range` |
-| Pickers | `calendar`, `date-picker`, `date-range-picker`, `time-picker`, `color-picker`, `emoji-picker` |
-| Editing | `rich-text-editor`, `signature-pad`, `file-dropzone`, `avatar-upload` |
-| Navigation | `tabs`, `breadcrumb`, `pagination`, `mega-menu-morph`, `toc-progress` |
-| Disclosure | `accordion`, `expandable-card`, `expandable-text`, `resizable-panels`, `scroll-area` |
-| Overlays | `dialog`, `drawer`, `bottom-sheet`, `popover`, `hover-card`, `tooltip`, `share-access`, `confirm-popover` |
-| Messaging | `alert`, `toast`, `toast-stack`, `announcement-bar`, `cookie-consent`, `undo-toast` |
-| Progress | `progress`, `skeleton`, `stepper`, `countdown`, `usage-meter`, `onboarding-checklist` |
-| Avatars | `avatar`, `avatar-group`, `badge`, `kbd`, `presence-stack` |
-| Cards | `card`, `metric-card`, `empty-state`, `metric-ticker` |
+| Foundation | [foundation](https://ui.orabit.net/components/foundation), [cx](https://ui.orabit.net/components/cx), [motion-tokens](https://ui.orabit.net/components/motion-tokens) |
+| Buttons | [button](https://ui.orabit.net/components/button), [action-button](https://ui.orabit.net/components/action-button), [split-button](https://ui.orabit.net/components/split-button), [button-group](https://ui.orabit.net/components/button-group), [floating-button-group](https://ui.orabit.net/components/floating-button-group), [expanding-button-group](https://ui.orabit.net/components/expanding-button-group), [copy-button](https://ui.orabit.net/components/copy-button), [confirm-morph](https://ui.orabit.net/components/confirm-morph), [action-swap](https://ui.orabit.net/components/action-swap), [icon-morph](https://ui.orabit.net/components/icon-morph) |
+| Gestures | [hold-to-confirm](https://ui.orabit.net/components/hold-to-confirm), [swipe-actions](https://ui.orabit.net/components/swipe-actions), [reactions](https://ui.orabit.net/components/reactions) |
+| Menus | [dropdown-menu](https://ui.orabit.net/components/dropdown-menu), [context-menu](https://ui.orabit.net/components/context-menu), [user-menu](https://ui.orabit.net/components/user-menu) |
+| Text input | [input](https://ui.orabit.net/components/input), [form-field](https://ui.orabit.net/components/form-field), [textarea](https://ui.orabit.net/components/textarea), [password-field](https://ui.orabit.net/components/password-field), [password-strength](https://ui.orabit.net/components/password-strength), [search-field](https://ui.orabit.net/components/search-field), [expanding-search](https://ui.orabit.net/components/expanding-search), [inline-edit](https://ui.orabit.net/components/inline-edit), [number-field](https://ui.orabit.net/components/number-field), [money-input](https://ui.orabit.net/components/money-input), [phone-input](https://ui.orabit.net/components/phone-input), [scrub-input](https://ui.orabit.net/components/scrub-input), [tag-input](https://ui.orabit.net/components/tag-input), [mention-input](https://ui.orabit.net/components/mention-input), [shortcut-recorder](https://ui.orabit.net/components/shortcut-recorder) |
+| Selection | [select](https://ui.orabit.net/components/select), [combobox](https://ui.orabit.net/components/combobox), [multi-select](https://ui.orabit.net/components/multi-select), [morph-select](https://ui.orabit.net/components/morph-select), [chip-group](https://ui.orabit.net/components/chip-group) |
+| Switches | [switch](https://ui.orabit.net/components/switch), [checkbox](https://ui.orabit.net/components/checkbox), [radio-group](https://ui.orabit.net/components/radio-group), [radio-cards](https://ui.orabit.net/components/radio-cards), [segmented-control](https://ui.orabit.net/components/segmented-control), [toggle-group](https://ui.orabit.net/components/toggle-group), [rating](https://ui.orabit.net/components/rating), [billing-toggle](https://ui.orabit.net/components/billing-toggle) |
+| Sliders | [slider](https://ui.orabit.net/components/slider), [elastic-slider](https://ui.orabit.net/components/elastic-slider), [range-histogram-slider](https://ui.orabit.net/components/range-histogram-slider), [ruler-slider](https://ui.orabit.net/components/ruler-slider), [window-range](https://ui.orabit.net/components/window-range), [lens-range](https://ui.orabit.net/components/lens-range) |
+| Pickers | [calendar](https://ui.orabit.net/components/calendar), [date-picker](https://ui.orabit.net/components/date-picker), [date-range-picker](https://ui.orabit.net/components/date-range-picker), [time-picker](https://ui.orabit.net/components/time-picker), [color-picker](https://ui.orabit.net/components/color-picker), [emoji-picker](https://ui.orabit.net/components/emoji-picker) |
+| Editing | [rich-text-editor](https://ui.orabit.net/components/rich-text-editor), [signature-pad](https://ui.orabit.net/components/signature-pad), [file-dropzone](https://ui.orabit.net/components/file-dropzone), [avatar-upload](https://ui.orabit.net/components/avatar-upload) |
+| Navigation | [tabs](https://ui.orabit.net/components/tabs), [breadcrumb](https://ui.orabit.net/components/breadcrumb), [pagination](https://ui.orabit.net/components/pagination), [mega-menu-morph](https://ui.orabit.net/components/mega-menu-morph), [toc-progress](https://ui.orabit.net/components/toc-progress) |
+| Disclosure | [accordion](https://ui.orabit.net/components/accordion), [expandable-card](https://ui.orabit.net/components/expandable-card), [expandable-text](https://ui.orabit.net/components/expandable-text), [resizable-panels](https://ui.orabit.net/components/resizable-panels), [scroll-area](https://ui.orabit.net/components/scroll-area) |
+| Overlays | [dialog](https://ui.orabit.net/components/dialog), [drawer](https://ui.orabit.net/components/drawer), [bottom-sheet](https://ui.orabit.net/components/bottom-sheet), [popover](https://ui.orabit.net/components/popover), [hover-card](https://ui.orabit.net/components/hover-card), [tooltip](https://ui.orabit.net/components/tooltip), [share-access](https://ui.orabit.net/components/share-access), [confirm-popover](https://ui.orabit.net/components/confirm-popover) |
+| Messaging | [alert](https://ui.orabit.net/components/alert), [toast](https://ui.orabit.net/components/toast), [toast-stack](https://ui.orabit.net/components/toast-stack), [announcement-bar](https://ui.orabit.net/components/announcement-bar), [cookie-consent](https://ui.orabit.net/components/cookie-consent), [undo-toast](https://ui.orabit.net/components/undo-toast) |
+| Progress | [progress](https://ui.orabit.net/components/progress), [skeleton](https://ui.orabit.net/components/skeleton), [stepper](https://ui.orabit.net/components/stepper), [countdown](https://ui.orabit.net/components/countdown), [usage-meter](https://ui.orabit.net/components/usage-meter), [onboarding-checklist](https://ui.orabit.net/components/onboarding-checklist) |
+| Avatars | [avatar](https://ui.orabit.net/components/avatar), [avatar-group](https://ui.orabit.net/components/avatar-group), [badge](https://ui.orabit.net/components/badge), [kbd](https://ui.orabit.net/components/kbd), [presence-stack](https://ui.orabit.net/components/presence-stack) |
+| Cards | [card](https://ui.orabit.net/components/card), [metric-card](https://ui.orabit.net/components/metric-card), [empty-state](https://ui.orabit.net/components/empty-state), [metric-ticker](https://ui.orabit.net/components/metric-ticker) |
+| Charts | [chart-primitives](https://ui.orabit.net/components/chart-primitives), [line-chart](https://ui.orabit.net/components/line-chart), [bar-chart](https://ui.orabit.net/components/bar-chart), [sparkline](https://ui.orabit.net/components/sparkline), [donut-chart](https://ui.orabit.net/components/donut-chart), [streamgraph](https://ui.orabit.net/components/streamgraph), [brush-chart](https://ui.orabit.net/components/brush-chart), [waffle-chart](https://ui.orabit.net/components/waffle-chart), [slope-chart](https://ui.orabit.net/components/slope-chart), [gauge](https://ui.orabit.net/components/gauge), [activity-heatmap](https://ui.orabit.net/components/activity-heatmap), [animated-counter](https://ui.orabit.net/components/animated-counter), [ridgeline](https://ui.orabit.net/components/ridgeline), [treemap](https://ui.orabit.net/components/treemap), [split-bar](https://ui.orabit.net/components/split-bar) |
+| Tables | [sortable-data-table](https://ui.orabit.net/components/sortable-data-table), [tree-table](https://ui.orabit.net/components/tree-table), [tree-view](https://ui.orabit.net/components/tree-view), [reorderable-list](https://ui.orabit.net/components/reorderable-list), [filter-toolbar](https://ui.orabit.net/components/filter-toolbar), [code-block](https://ui.orabit.net/components/code-block), [json-viewer](https://ui.orabit.net/components/json-viewer) |
+| Activity | [timeline](https://ui.orabit.net/components/timeline), [comment-thread](https://ui.orabit.net/components/comment-thread), [chat-thread](https://ui.orabit.net/components/chat-thread) |
+| Media | [image-compare](https://ui.orabit.net/components/image-compare), [carousel](https://ui.orabit.net/components/carousel), [card-stack](https://ui.orabit.net/components/card-stack) |
+| Text effects | [in-view-title](https://ui.orabit.net/components/in-view-title), [text-reveal](https://ui.orabit.net/components/text-reveal), [text-morph](https://ui.orabit.net/components/text-morph), [text-shimmer](https://ui.orabit.net/components/text-shimmer), [wave-text](https://ui.orabit.net/components/wave-text) |
+
+19 blocks (authentication, settings, and more) are not listed above; they install with the same `@uiora/<name>` form. See [Blocks](https://ui.orabit.net/blocks). A block's `.data.ts` file is demo data and is copied with the block; the component imports it relatively. After replacing the data, merge or delete the file and remove the matching import. The `settings-page` save shortcut supports both `Ctrl+S` (Windows / Linux) and `Cmd+S` (macOS) and intercepts the browser save dialog.
 
 ## Repository layout
 
@@ -263,7 +270,7 @@ Requires Node.js 22.18 or later (the check scripts rely on native TypeScript typ
 
 ```bash
 npm install
-npm run check            # typecheck + lint + registry + install smoke test
+npm run check            # typecheck + lint + test + registry + install smoke test
 npm run registry:build   # generates public/r/*.json
 npm run registry:clean   # removes public/r
 ```

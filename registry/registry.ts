@@ -14,6 +14,9 @@ export type RegistryKind = "component" | "special" | "block" | "screen";
 /** 授权层级：free 进公开产物，pro 只进私有仓库产物。 */
 export type RegistryTier = "free" | "pro";
 
+/** 成熟度：stable 必须有可自动验证的 a11y 与键盘测试，beta / experimental 按覆盖程度递降。 */
+export type RegistryStatus = "stable" | "beta" | "experimental";
+
 /** 依赖只能从低层级引用高层级，数值越大越复合。 */
 export const KIND_LEVEL: Record<RegistryKind, number> = {
   component: 0,
@@ -50,6 +53,8 @@ export interface RegistryItem {
   kind?: RegistryKind;
   /** 授权层级，缺省为 free。 */
   tier?: RegistryTier;
+  /** 成熟度，缺省为 beta。 */
+  status?: RegistryStatus;
   /** block / screen 的示例数据文件，保证安装后不是空白。 */
   sampleData?: string[];
   category:
@@ -453,6 +458,7 @@ export const registry: RegistryItem[] = [
     descriptionZh:
       "单行文本输入，标签、描述与错误提示齐全，辅助文案中的数字会滚动更新。",
     type: "registry:ui",
+    status: "stable",
     category: "文本输入",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens"],
@@ -703,6 +709,7 @@ export const registry: RegistryItem[] = [
     descriptionZh:
       "紧凑的下拉选择：当前值随列表方向滚动，菜单贴合触发器宽度。",
     type: "registry:ui",
+    status: "stable",
     category: "选择",
     dependencies: ["@radix-ui/react-select", "lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
@@ -786,6 +793,7 @@ export const registry: RegistryItem[] = [
     description: "Setting that takes effect immediately, with the thumb stretching while pressed and springing into place on release.",
     descriptionZh: "立即生效的开关，滑块按下时拉伸，松手后弹簧落位。",
     type: "registry:ui",
+    status: "stable",
     category: "开关",
     dependencies: ["@radix-ui/react-switch", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
@@ -1392,6 +1400,7 @@ export const registry: RegistryItem[] = [
     descriptionZh:
       "聚焦的模态对话框，遮罩与面板柔入，标题与说明在切换时原地交叉淡入，适合必须打断的决策与短表单。",
     type: "registry:ui",
+    status: "stable",
     category: "浮层",
     dependencies: ["@radix-ui/react-dialog", "lucide-react", "motion"],
     registryDependencies: ["@uiora/motion-tokens"],
@@ -2661,6 +2670,7 @@ export const registry: RegistryItem[] = [
       "账户设置页：分区导航滑动高亮、资料字段、通知开关、安全规则与账单信息，编辑时保存条平滑出现。",
     type: "registry:block",
     kind: "block",
+    status: "stable",
     category: "设置",
     tier: "free",
     dependencies: ["motion", "lucide-react"],
@@ -2902,6 +2912,11 @@ export function kindOf(item: RegistryItem): RegistryKind {
 /** 读取 tier，未声明时视为 free。 */
 export function tierOf(item: RegistryItem): RegistryTier {
   return item.tier ?? "free";
+}
+
+/** 读取成熟度，未声明时视为 beta。 */
+export function statusOf(item: RegistryItem): RegistryStatus {
+  return item.status ?? "beta";
 }
 
 /** 组件目录名：component 保持在 uiora/<name>，其余按 kind 分段。 */

@@ -133,6 +133,12 @@ function Row({
   );
 }
 
+/**
+ * Settings block with profile, notifications, security, and billing panes.
+ * The section navigation uses roving tabindex (arrows, Home, End); Ctrl+S or
+ * Cmd+S saves when there are unsaved changes, and the result is announced
+ * through a polite live region.
+ */
 export function SettingsPage() {
   const baseId = useId();
   const reduceMotion = useReducedMotion() ?? false;

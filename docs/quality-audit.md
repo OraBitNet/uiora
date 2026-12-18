@@ -2,6 +2,8 @@
 
 这是一份工作单，不是规范。审计只**记录**发现，不改 `registry/` 里的组件源码；站点示例（uiora-web 的 `components/site/examples/**`）可以顺手调整。
 
+> 本表是 2026-12-10 的审计基线，覆盖当时的 101 项。之后 registry 已扩展到 154 项（131 个 UI 组件 + 19 个区块 + 4 个基础条目）；新增条目按同一分级标准滚动补审，实际范围以 `registry/registry.ts` 为准。
+
 两个容易混淆的概念：
 
 - **审计优先级 P0/P1/P2**（本文）：决定"先查谁"，按使用频率与故障传播面排序。
@@ -13,7 +15,7 @@
 
 | 项 | 内容 |
 | --- | --- |
-| 范围 | `registry.ts` 全部 101 项，含 `foundation`、`cx`、`motion-tokens` 三个基础项 |
+| 范围 | `registry.ts` 基线 101 项（2026-12-10），含 `foundation`、`cx`、`motion-tokens` 三个基础项 |
 | 基准 | `CLAUDE.md`：只用语义 token、相对 import、焦点可见、reduced motion、深色与 390px |
 | 环境 | uiora-web `npm run dev`，逐个访问 `/components/<name>`；截图 1280×900 与 390×844，light / dark 各一份 |
 | 不做 | 视觉回归基线、axe 自动化（两者都在 `development-workflow.md` §6 的计划项里）；单人审计不下"全部通过"的结论，只记"已查 / 有发现" |
@@ -160,7 +162,7 @@
 
 ## 7. 静态初筛结果（2026-12-10）
 
-对 101 项的文件逐个扫描，得到三点，用于校正矩阵里的默认假设：
+对基线中的 101 项文件逐个扫描，得到三点，用于校正矩阵里的默认假设：
 
 1. **减动效**：98 项源码含 `prefers-reduced-motion` 或 `useReducedMotion`。缺的 3 项是 `foundation`、`cx`、`motion-tokens`——基础层自身不驱动动效，不构成缺陷；代价是"基础层没有全局减动效兜底"，减动效责任落在每个组件。
 2. **焦点环**：`foundation.css` 用一条全局规则 `:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible` 提供焦点环。62 个组件的样式文件里没有自己的 `:focus-visible`，属预期。于是 focus 列的查法改为：**自定义控件是否用被该选择器覆盖的原生元素或 `[tabindex]`**，而不是 `div` + `onClick`。

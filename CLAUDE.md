@@ -16,7 +16,7 @@ uiora 是一套开源 React 组件库，以 **shadcn registry** 的形式分发�
 
 | 项 | 版本 / 选择 |
 | --- | --- |
-| UI | React 19 + TypeScript 7（strict） |
+| UI | React 19.2+ + TypeScript 7（strict） |
 | 无头组件 | Radix UI（dropdown-menu / popover / slot / tooltip） |
 | 图标 | lucide-react |
 | 动效 | Motion（按钮族）+ CSS transition / animation（其他组件） |
@@ -39,6 +39,7 @@ npm run check            # 以上串联，提交前必须通过
 npm run registry:build   # 生成静态 registry JSON 到 public/r（含版本目录、签名与 changelog）
 npm run preview:build    # 生成预编译预览产物到 public/preview
 npm run release:diff     # 对比两个版本产物，生成 releases/<version>.draft.json
+npm run migrate:shadcn   # 扫描并迁移 shadcn/ui 项目；默认 dry-run
 npm run registry:clean   # 删除 public/r
 ```
 
@@ -60,6 +61,8 @@ scripts/
   build-registry.mjs      生成 public/r/*.json
   check-registry.mjs      注册表一致性校验
   test-install.mjs        安装冒烟测试
+  migrate-from-shadcn.mjs shadcn/ui 迁移 CLI（默认 dry-run）
+  lib/shadcn-migration.mjs 迁移映射与 Tailwind 提示
 types/css.d.ts            CSS Modules 的最小类型声明（仅供 typecheck）
 public/r/                 构建产物，已 gitignore
 ```
@@ -206,9 +209,11 @@ target: `components/uiora/${kind}/${name}/${name}.tsx`
 
 两边 PR 互相引用；只改一边视为未完成。uiora-web 的 `registry/` 是同步生成的副本，**不要在那里直接改组件源码**。
 
+`migrate-from-shadcn` Skill 内的 `scripts/migrate-from-shadcn.mjs` 与 `scripts/lib/shadcn-migration.mjs` 是本仓库对应文件的镜像。改迁移规则或 CLI 行为时，两边必须同一批更新，否则用户安装的 Skill 会与本仓库的 `npm run migrate:shadcn` 不一致。
+
 ## 开发流程
 
-完整的角色、需求就绪、评审、发布与回滚规范见 `docs/development-workflow.md`；101 个组件的审计优先级、P0 状态矩阵与执行顺序见 `docs/quality-audit.md`。日常实现相关的部分：
+完整的角色、需求就绪、评审、发布与回滚规范见 `docs/development-workflow.md`；组件审计优先级、P0 状态矩阵与执行顺序见 `docs/quality-audit.md`（2026-12-10 的 101 项审计基线；当前条目数以下文 `registry/registry.ts` 为准）。日常实现相关的部分：
 
 1. **Issue**：Bug 用 `bug_report.yml`，新组件用 `component_request.yml`；较大改动先对齐范围与验收标准。
 2. **分支**：`feat/<name>`、`fix/<topic>`、`docs/<topic>`、`chore/<topic>`。

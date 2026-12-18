@@ -23,8 +23,11 @@ export const DialogTrigger = DialogPrimitive.Trigger;
 export const DialogClose = DialogPrimitive.Close;
 
 export interface DialogContentProps extends ComponentPropsWithoutRef<typeof DialogPrimitive.Content> {
+  /** Dialog title; Radix uses it as the accessible name. */
   title: string;
+  /** Optional description linked with aria-describedby. */
   description?: string;
+  /** Body content rendered below the title. */
   children: ReactNode;
 }
 

@@ -11,6 +11,7 @@
  */
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
+import { manifestHash } from "./lib/manifest-hash.mjs";
 import { extractSignature } from "./lib/signatures.mjs";
 
 const ROOT = process.cwd();
@@ -171,6 +172,7 @@ for (const name of names) {
   const tier = meta?.tier ?? after?.tier ?? before?.tier ?? "free";
 
   if (!before && after) {
+    const files = (toManifestItems.get(name)?.files ?? []).map((file) => file.path);
     changes.push({
       item: name,
       kind,
@@ -179,11 +181,13 @@ for (const name of names) {
       title: `新增 ${title}`,
       body: `新增${KIND_LABEL[kind] ?? kind}条目，安装命令：npx shadcn@latest add @uiora/${name}。`,
       action: "none",
+      files,
     });
     continue;
   }
 
   if (before && !after) {
+    const files = (fromManifestItems.get(name)?.files ?? []).map((file) => file.path);
     changes.push({
       item: name,
       kind,
@@ -192,6 +196,7 @@ for (const name of names) {
       title: `移除 ${title}`,
       body: "该条目已从 registry 移除；升级后请删除引用，或固定使用旧版本 URL。",
       action: "breaking",
+      files,
     });
     continue;
   }
@@ -211,6 +216,7 @@ for (const name of names) {
       title: `${title} 的 Props 有不兼容变更`,
       body: `${signatureReasons.join("；")}。`,
       action: "breaking",
+      files,
     });
     continue;
   }
@@ -224,6 +230,7 @@ for (const name of names) {
       title: `更新 ${title}`,
       body: `变更文件：${files.join("、")}。已有的安装需要重新拉取源码。`,
       action: "reinstall",
+      files,
     });
     continue;
   }
@@ -237,14 +244,19 @@ for (const name of names) {
       title: `${title} 的依赖发生变化`,
       body: "依赖声明有更新，建议重新安装以同步 package.json。",
       action: "reinstall",
+      files,
     });
   }
 }
+
+const changedFiles = [...new Set(changes.flatMap((change) => change.files))].sort();
 
 const draft = {
   version: toVersion,
   date: new Date().toISOString().slice(0, 10),
   summary: "（待补充：一句话概括本版本）",
+  contentHash: manifestHash(toManifest),
+  changedFiles,
   changes,
 };
 
