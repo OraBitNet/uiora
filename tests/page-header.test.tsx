@@ -17,18 +17,21 @@ describe("PageHeader", () => {
     expect(screen.getByRole("tab", { name: /Issues/ })).toHaveAttribute("data-state", "active");
 
     await user.click(screen.getByRole("tab", { name: /Updates/ }));
-    expect(screen.getByRole("heading", { name: "Updates" })).toBeInTheDocument();
+    expect(screen.getByRole("tab", { name: /Updates/ })).toHaveAttribute("data-state", "active");
+    expect(screen.getByText(/Saved payment methods reached every iOS customer/)).toBeInTheDocument();
   });
 
   it("condenses after the inner content scrolls", async () => {
     setReducedMotion(true);
     const { container } = render(<PageHeader />);
-    const scroller = screen.getByRole("region", { name: "Project content" });
-    const header = container.querySelector("header");
+    const scroller = container.querySelector('[class*="scroller"]');
+    const compact = screen.getByRole("button", { name: "Checkout redesign, back to top" });
 
-    expect(header).not.toHaveAttribute("data-condensed");
+    expect(scroller).not.toBeNull();
+    expect(compact).toHaveAttribute("inert");
+    if (!scroller) throw new Error("Expected a scroller element");
     fireEvent.scroll(scroller, { target: { scrollTop: 24 } });
-    expect(header).toHaveAttribute("data-condensed");
+    expect(compact).not.toHaveAttribute("inert");
   });
 
   it("moves secondary actions into the overflow menu on narrow widths", async () => {

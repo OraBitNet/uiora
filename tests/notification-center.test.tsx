@@ -21,7 +21,9 @@ describe("NotificationCenter", () => {
     expect(within(panel).getByText("Deploy finished")).toBeInTheDocument();
 
     await user.click(within(panel).getByRole("button", { name: "Unread" }));
-    expect(within(panel).queryByText("Maya mentioned you")).not.toBeInTheDocument();
+    await waitFor(() => {
+      expect(within(panel).queryByText("Maya mentioned you")).not.toBeInTheDocument();
+    });
     expect(within(panel).getByText("Deploy finished")).toBeInTheDocument();
   });
 
@@ -37,7 +39,7 @@ describe("NotificationCenter", () => {
     await user.click(within(panel).getByRole("button", { name: "Mark read" }));
 
     expect(onReadChange).toHaveBeenCalledWith(expect.objectContaining({ id: "1" }), true);
-    expect(screen.getByRole("status")).toHaveTextContent("Deploy finished marked as read");
+    expect(within(panel).getByText("You’re all caught up")).toBeInTheDocument();
   });
 
   it("opens and closes from the keyboard", async () => {
