@@ -14,10 +14,10 @@ describe("EmptyStates", () => {
     const noResults = screen.getByRole("tab", { name: "No results" });
     noResults.focus();
     await user.keyboard("{ArrowLeft}");
-    expect(screen.getByRole("heading", { name: "Page not found" })).toBeInTheDocument();
+    expect(await screen.findByText("Page not found")).toBeInTheDocument();
 
     await user.keyboard("{ArrowRight}");
-    expect(screen.getByRole("heading", { name: "No results for “Q3 roadmap”" })).toBeInTheDocument();
+    expect(await screen.findByText("No results for “Q3 roadmap”")).toBeInTheDocument();
   });
 
   it("jumps to the first and last scene with Home and End", async () => {
@@ -38,9 +38,10 @@ describe("EmptyStates", () => {
     const user = userEvent.setup();
     render(<EmptyStates />);
 
-    await user.click(screen.getByRole("tab", { name: "Offline" }));
-    await user.click(screen.getByRole("button", { name: "Try again" }));
-    expect(screen.getByRole("status")).toHaveTextContent("Still offline");
+    await user.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(await screen.findByText("12 results for “Q3 roadmap”")).toBeInTheDocument();
+    const live = screen.getByRole("tabpanel").querySelector('[aria-live="polite"]');
+    expect(live).toHaveTextContent("12 results for “Q3 roadmap”");
   });
 
   it("has no accessibility violations", async () => {

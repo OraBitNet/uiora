@@ -1,342 +1,236 @@
 "use client";
 
-import {
-  useEffect,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from "react";
-import { motion, useReducedMotion } from "motion/react";
-import {
-  ArrowRight,
-  Copy,
-  FilePlus2,
-  FolderPlus,
-  Link2,
-  Pencil,
-  Search,
-  Share2,
-  UserPlus,
-} from "lucide-react";
-import { cx } from "../../lib/cx";
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
+import type { KeyboardEvent as ReactKeyboardEvent, ReactNode } from "react";
+import { AnimatePresence, animate, motion, useMotionValue, useReducedMotion } from "motion/react";
+import type { Transition, ValueAnimationTransition, Variants } from "motion/react";
+import { Command as CommandIcon, Search, X } from "lucide-react";
 import { motionTokens } from "../../lib/motion-tokens";
 import styles from "./command-palette.module.css";
 
-export interface CommandItem {
-  id: string;
-  label: string;
-  description?: string;
-  group?: string;
-  keywords?: string[];
-  icon?: ReactNode;
-  shortcut?: string;
-}
+export interface CommandItem { id: string; label: string; description?: string; group?: string; keywords?: string[]; icon?: ReactNode; shortcut?: string; }
+export interface CommandPaletteProps { items: CommandItem[]; placeholder?: string; onSelect?: (item: CommandItem) => void; onClose?: () => void; label?: string; /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean; }
 
-export interface CommandPaletteProps {
-  /** Commands to search. */
-  items: CommandItem[];
-  /** Input placeholder. */
-  placeholder?: string;
-  /** Called on click or Enter. */
-  onSelect?: (item: CommandItem) => void;
-  /** Called on Escape with an empty query. */
-  onClose?: () => void;
-  /** Visually hidden label for the input. */
-  label?: string;
-  /** Focus the search input on mount. */
-  autoFocus?: boolean;
-}
+const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
+const leave: Transition = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] };
+const GLIDE_ROWS = 6;
+/** Rows fade out while the rest glide into their place; when the list snaps they leave at once so nothing overlaps the new rows. */
+const rowExit: Variants = { exit: (glide: boolean) => ({ opacity: 0, transition: glide ? leave : { duration: 0 } }) };
 
-type RankedItem = {
-  item: CommandItem;
-  index: number;
-  score: number;
-};
+type Range = [start: number, end: number];
+interface Ranked { item: CommandItem; score: number; ranges: Range[]; order: number }
 
-const iconMap: Record<string, ReactNode> = {
-  "new-project": <FolderPlus size={15} strokeWidth={1.8} />,
-  "new-document": <FilePlus2 size={15} strokeWidth={1.8} />,
-  "invite-teammate": <UserPlus size={15} strokeWidth={1.8} />,
-  "edit-project": <Pencil size={15} strokeWidth={1.8} />,
-  "duplicate-project": <Copy size={15} strokeWidth={1.8} />,
-  "share-project": <Share2 size={15} strokeWidth={1.8} />,
-  "copy-share-link": <Link2 size={15} strokeWidth={1.8} />,
-};
-
-function escapePattern(value: string) {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
+/** The first index where `word` starts a word of `text`, or -1. */
 function wordStart(text: string, word: string) {
-  if (!text) return false;
-  return new RegExp(`(?:^|\\s)${escapePattern(word)}`, "i").test(text);
+  for (let at = text.indexOf(word); at !== -1; at = text.indexOf(word, at + 1)) if (at === 0 || !/[\p{L}\p{N}]/u.test(text.charAt(at - 1))) return at;
+  return -1;
 }
-
-function isSubsequence(word: string, text: string) {
-  let index = 0;
-  const needle = word.toLowerCase();
-  const haystack = text.toLowerCase();
-  for (const char of haystack) {
-    if (char === needle[index]) index += 1;
-    if (index === needle.length) return true;
-  }
-  return false;
-}
-
-function matchScore(item: CommandItem, words: string[]) {
-  if (words.length === 0) return 0;
-  let score = 0;
-  const label = item.label.toLowerCase();
-  const description = item.description ?? "";
-  const keywords = (item.keywords ?? []).join(" ");
-
-  for (const word of words) {
-    if (label.startsWith(word)) score += 0;
-    else if (label.includes(word)) score += 2;
-    else if (wordStart(description, word) || wordStart(keywords, word)) score += 5;
-    else if (isSubsequence(word, label)) score += 9;
-    else return Number.POSITIVE_INFINITY;
-  }
-  return score;
-}
-
-function highlightLabel(label: string, words: string[]) {
-  const marked = new Set<number>();
-  const lower = label.toLowerCase();
-  for (const word of words) {
-    if (!word) continue;
-    const direct = lower.indexOf(word);
-    if (direct >= 0) {
-      for (let index = direct; index < direct + word.length; index += 1) marked.add(index);
-      continue;
+/** Letters typed in order, starting at a word, within a short span: "dup pr" finds "Duplicate project", "shpr" finds "Share project". */
+function subsequence(text: string, word: string): Range[] | null {
+  if (word.length < 2) return null;
+  for (let start = text.indexOf(word.charAt(0)); start !== -1; start = text.indexOf(word.charAt(0), start + 1)) {
+    if (start > 0 && /[\p{L}\p{N}]/u.test(text.charAt(start - 1))) continue;
+    const ranges: Range[] = [[start, start + 1]];
+    let at = start;
+    for (let i = 1; i < word.length && at !== -1; i++) {
+      at = text.indexOf(word.charAt(i), at + 1);
+      if (at === -1) break;
+      const last = ranges[ranges.length - 1];
+      if (last && last[1] === at) last[1] = at + 1; else ranges.push([at, at + 1]);
     }
-    let cursor = 0;
-    for (let index = 0; index < lower.length && cursor < word.length; index += 1) {
-      if (lower[index] === word[cursor]) {
-        marked.add(index);
-        cursor += 1;
-      }
-    }
+    if (at !== -1 && at - start < word.length * 3) return ranges;
   }
-
-  return [...label].map((char, index) =>
-    marked.has(index) ? (
-      <mark className={styles.mark} key={`${char}-${index}`}>
-        {char}
-      </mark>
-    ) : (
-      <span key={`${char}-${index}`}>{char}</span>
-    ),
-  );
+  return null;
 }
-
-function Keycaps({ shortcut }: { shortcut: string }) {
-  return (
-    <span className={styles.keycaps} aria-hidden="true">
-      {shortcut.split(/\s+/).map((key) => (
-        <kbd className={styles.keycap} key={key}>
-          {key}
-        </kbd>
-      ))}
-    </span>
-  );
+/** Scores one search word: the label counts most and a prefix ranks first. Descriptions and keywords match only at a word start, so "test" never finds "latest". */
+function scoreWord(item: CommandItem, label: string, word: string): { score: number; ranges: Range[] } | null {
+  const inLabel = wordStart(label, word);
+  if (inLabel === 0) return { score: 100, ranges: [[0, word.length]] };
+  if (inLabel > 0) return { score: 80, ranges: [[inLabel, inLabel + word.length]] };
+  const inside = word.length >= 3 ? label.indexOf(word) : -1;
+  if (inside > 0) return { score: 50, ranges: [[inside, inside + word.length]] };
+  if (item.keywords?.some(keyword => wordStart(keyword.toLowerCase(), word) !== -1)) return { score: 40, ranges: [] };
+  if (item.description && wordStart(item.description.toLowerCase(), word) !== -1) return { score: 25, ranges: [] };
+  const loose = subsequence(label, word);
+  return loose ? { score: 10, ranges: loose } : null;
 }
-
-export function CommandPalette({
-  items,
-  placeholder = "Search commands",
-  onSelect,
-  onClose,
-  label = "Command palette",
-  autoFocus = false,
-}: CommandPaletteProps) {
-  const reduce = useReducedMotion() ?? false;
-  const [query, setQuery] = useState("");
-  const [active, setActive] = useState(0);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const baseId = useId();
-  const listId = `${baseId}-list`;
-  const labelId = `${baseId}-label`;
+/** Every word of the query has to match somewhere; the best matches come first, ties keep the order they were given in. */
+function rank(items: CommandItem[], query: string): Ranked[] {
   const words = query.trim().toLowerCase().split(/\s+/).filter(Boolean);
-
-  const ranked = useMemo<RankedItem[]>(
-    () =>
-      items
-        .map((item, index) => ({ item, index, score: matchScore(item, words) }))
-        .filter((entry) => Number.isFinite(entry.score))
-        .sort((a, b) => a.score - b.score || a.index - b.index),
-    [items, words],
-  );
-
-  const groups = useMemo(() => {
-    const grouped = new Map<string, RankedItem[]>();
-    for (const entry of ranked) {
-      const group = entry.item.group || "Actions";
-      const rows = grouped.get(group) ?? [];
-      rows.push(entry);
-      grouped.set(group, rows);
+  if (!words.length) return items.map((item, order) => ({ item, score: 0, ranges: [], order }));
+  const ranked: Ranked[] = [];
+  items.forEach((item, order) => {
+    const label = item.label.toLowerCase();
+    let score = 0;
+    const ranges: Range[] = [];
+    for (const word of words) {
+      const match = scoreWord(item, label, word);
+      if (!match) return;
+      score += match.score;
+      ranges.push(...match.ranges);
     }
-    return [...grouped.entries()];
-  }, [ranked]);
+    ranked.push({ item, score, ranges, order });
+  });
+  return ranked.sort((a, b) => b.score - a.score || a.order - b.order);
+}
+/** The label with its matched letters in medium weight. */
+function Highlighted({ text, ranges }: { text: string; ranges: Range[] }) {
+  if (!ranges.length) return text;
+  const marked = new Array<boolean>(text.length).fill(false);
+  for (const [start, end] of ranges) for (let i = start; i < end; i++) marked[i] = true;
+  const parts: ReactNode[] = [];
+  for (let i = 0; i < text.length;) {
+    let end = i;
+    while (end < text.length && marked[end] === marked[i]) end++;
+    parts.push(marked[i] ? <mark key={i} className={styles.match}>{text.slice(i, end)}</mark> : text.slice(i, end));
+    i = end;
+  }
+  return parts;
+}
+/** "⌘ K" or "Shift+D" becomes one keycap per key. */
+const keysOf = (shortcut: string) => shortcut.split(/\s+|\+(?=.)/).filter(Boolean);
 
-  const flat = useMemo(() => groups.flatMap(([, rows]) => rows), [groups]);
-  const activeItem = flat[active]?.item;
+export function CommandPalette({ items, placeholder = "Search commands", onSelect, onClose, label = "Command palette", autoFocus = false }: CommandPaletteProps) {
+  const inputId = useId();
+  const [query, setQuery] = useState("");
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+  const [listHeight, setListHeight] = useState<number | "auto">("auto");
+  const reduced = useReducedMotion();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const lastPointer = useRef({ x: -1, y: -1 });
+  const highlightShown = useRef(false);
+  /** Keyboard moves land the highlight instantly; only pointer moves glide. */
+  const keyboardMove = useRef(false);
+  const highlightY = useMotionValue(0);
+  const highlightHeight = useMotionValue(0);
+  const highlightOpacity = useMotionValue(0);
+  // Groups follow their best match, and the list reads top to bottom in that order, so arrow keys walk what you see.
+  const { groupedItems, filtered, rangesById } = useMemo(() => {
+    const grouped = new Map<string, Ranked[]>();
+    for (const entry of rank(items, query)) {
+      const group = entry.item.group ?? "Actions";
+      grouped.set(group, [...(grouped.get(group) ?? []), entry]);
+    }
+    const flat: CommandItem[] = [];
+    const groups = [...grouped.entries()].map(([group, entries]) => [group, entries.map(({ item }) => ({ item, index: flat.push(item) - 1 }))] as const);
+    return { groupedItems: groups, filtered: flat, rangesById: new Map([...grouped.values()].flat().map(entry => [entry.item.id, entry.ranges])) };
+  }, [items, query]);
+  const [shift, setShift] = useState({ list: filtered, glide: true });
+  if (shift.list !== filtered) {
+    const before = new Map(shift.list.map((item, index) => [item.id, index]));
+    setShift({ list: filtered, glide: filtered.every((item, index) => Math.abs((before.get(item.id) ?? index) - index) <= GLIDE_ROWS) });
+  }
+  const glide = shift.glide && !reduced;
+  // The first result is active until the pointer or the arrow keys pick another, so Enter always has a target.
+  const safeActiveIndex = filtered.length ? Math.min(activeIndex ?? 0, filtered.length - 1) : -1;
+  const activeId = filtered[safeActiveIndex]?.id;
 
   useEffect(() => {
-    setActive(0);
-  }, [query]);
-
-  useEffect(() => {
-    if (autoFocus) inputRef.current?.focus();
+    if (autoFocus) inputRef.current?.focus({ preventScroll: true });
   }, [autoFocus]);
 
   useEffect(() => {
-    function onWindowKeyDown(event: globalThis.KeyboardEvent) {
+    const focusShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         inputRef.current?.focus();
       }
-    }
-    window.addEventListener("keydown", onWindowKeyDown);
-    return () => window.removeEventListener("keydown", onWindowKeyDown);
+    };
+    document.addEventListener("keydown", focusShortcut);
+    return () => document.removeEventListener("keydown", focusShortcut);
   }, []);
 
-  function run(item: CommandItem) {
+  // The results frame follows the list height, so filtering closes or opens the gap instead of snapping.
+  useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(([entry]) => setListHeight(Math.round(entry?.borderBoxSize?.[0]?.blockSize ?? list.offsetHeight)));
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, []);
+
+  // One highlight follows the active result: it glides on a snappy spring for the pointer, lands instantly for arrow keys, and fades in when it first appears.
+  useLayoutEffect(() => {
+    const node = activeId ? document.getElementById(`${inputId}-${activeId}`) : null;
+    if (!node) {
+      highlightShown.current = false;
+      animate(highlightOpacity, 0, { duration: reduced ? 0 : motionTokens.duration.instant });
+      return;
+    }
+    const move: ValueAnimationTransition<number> = !highlightShown.current || reduced || keyboardMove.current ? { duration: 0 } : motionTokens.spring.snappy;
+    // Rows sit inside positioned groups, so their offset is summed up to the list (layout transforms stay out of it).
+    let top = 0;
+    for (let element: HTMLElement | null = node; element && element !== listRef.current; element = element.offsetParent as HTMLElement | null) top += element.offsetTop + (element === node ? 0 : element.clientTop);
+    animate(highlightY, top, move);
+    animate(highlightHeight, node.offsetHeight, move);
+    animate(highlightOpacity, 1, { duration: reduced ? 0 : motionTokens.duration.instant });
+    highlightShown.current = true;
+  }, [activeId, filtered, inputId, reduced, highlightY, highlightHeight, highlightOpacity]);
+
+  useEffect(() => {
+    if (!activeId) return;
+    document.getElementById(`${inputId}-${activeId}`)?.scrollIntoView({ block: "nearest" });
+  }, [activeId, inputId]);
+
+  function choose(item: CommandItem) {
     onSelect?.(item);
     setQuery("");
+    setActiveIndex(null);
     inputRef.current?.focus();
   }
-
-  function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "ArrowDown") {
+  function handleKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
+    if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) keyboardMove.current = true;
+    if (event.key === "ArrowDown") { event.preventDefault(); setActiveIndex(Math.min(safeActiveIndex + 1, Math.max(filtered.length - 1, 0))); }
+    if (event.key === "ArrowUp") { event.preventDefault(); setActiveIndex(Math.max(safeActiveIndex - 1, 0)); }
+    if (event.key === "Home") { event.preventDefault(); setActiveIndex(0); }
+    if (event.key === "End") { event.preventDefault(); setActiveIndex(Math.max(filtered.length - 1, 0)); }
+    // Enter runs the highlighted result; after typing, with nothing highlighted yet, it runs the top match.
+    const target = filtered[safeActiveIndex];
+    if (event.key === "Enter" && target) { event.preventDefault(); choose(target); }
+    if (event.key === "Escape") {
       event.preventDefault();
-      setActive((current) => (flat.length === 0 ? 0 : (current + 1) % flat.length));
-    } else if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setActive((current) => (flat.length === 0 ? 0 : (current - 1 + flat.length) % flat.length));
-    } else if (event.key === "Home") {
-      event.preventDefault();
-      setActive(0);
-    } else if (event.key === "End") {
-      event.preventDefault();
-      setActive(Math.max(0, flat.length - 1));
-    } else if (event.key === "Enter") {
-      event.preventDefault();
-      if (activeItem) run(activeItem);
-    } else if (event.key === "Escape") {
-      event.preventDefault();
-      if (query) setQuery("");
+      if (query) { setQuery(""); setActiveIndex(null); }
       else onClose?.();
     }
   }
 
-  const activeOptionId = activeItem ? `${baseId}-option-${activeItem.id}` : undefined;
-
-  return (
-    <motion.section
-      className={styles.panel}
-      aria-label={label}
-      initial={reduce ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.985 }}
-      animate={{ opacity: 1, y: 0, scale: 1 }}
-      transition={reduce ? { duration: 0 } : motionTokens.spring.smooth}
-    >
-      <div className={styles.searchRow}>
-        <Search size={17} strokeWidth={1.8} className={styles.searchIcon} aria-hidden="true" />
-        <input
-          ref={inputRef}
-          className={styles.input}
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          onKeyDown={onKeyDown}
-          placeholder={placeholder}
-          role="combobox"
-          aria-labelledby={labelId}
-          aria-controls={listId}
-          aria-expanded="true"
-          aria-autocomplete="list"
-          aria-activedescendant={activeOptionId}
-          autoComplete="off"
-          spellCheck={false}
-        />
-        <span id={labelId} className={styles.srOnly}>
-          {label}
-        </span>
-        <span className={styles.searchHint} aria-hidden="true">
-          <kbd>⌘</kbd>
-          <kbd>K</kbd>
-        </span>
-        {onClose ? (
-          <button type="button" className={styles.closeButton} aria-label="Close command palette" onClick={onClose}>
-            Esc
-          </button>
-        ) : null}
-      </div>
-
-      <motion.div layout className={styles.resultsFrame} transition={reduce ? { duration: 0 } : motionTokens.spring.smooth}>
-        <div id={listId} role="listbox" aria-label={`${label} results`} className={styles.results}>
-          {groups.length === 0 ? (
-            <div className={styles.empty}>
-              <Search size={18} strokeWidth={1.7} aria-hidden="true" />
-              <span>No commands match “{query}”</span>
-              <small>Try a shorter word or a different action.</small>
-            </div>
-          ) : (
-            groups.map(([group, rows]) => (
-              <div role="group" aria-labelledby={`${baseId}-group-${group}`} className={styles.group} key={group}>
-                <div id={`${baseId}-group-${group}`} className={styles.groupLabel}>
-                  {group}
-                </div>
-                {rows.map((entry) => {
-                  const globalIndex = flat.findIndex((candidate) => candidate.item.id === entry.item.id);
-                  const selected = globalIndex === active;
-                  return (
-                    <button
-                      id={`${baseId}-option-${entry.item.id}`}
-                      key={entry.item.id}
-                      type="button"
-                      role="option"
-                      aria-label={entry.item.label}
-                      aria-selected={selected}
-                      className={styles.option}
-                      data-active={selected ? "" : undefined}
-                      onMouseMove={() => setActive(globalIndex)}
-                      onClick={() => run(entry.item)}
-                    >
-                      <span className={styles.optionIcon}>{entry.item.icon ?? iconMap[entry.item.id] ?? <ArrowRight size={15} />}</span>
-                      <span className={styles.optionCopy}>
-                        <span className={styles.optionLabel}>{highlightLabel(entry.item.label, words)}</span>
-                        {entry.item.description ? <span className={styles.optionDescription}>{entry.item.description}</span> : null}
-                      </span>
-                      {entry.item.shortcut ? <Keycaps shortcut={entry.item.shortcut} /> : null}
-                    </button>
-                  );
-                })}
-              </div>
-            ))
-          )}
-        </div>
+  return <motion.div className={styles.palette} initial={reduced ? false : { opacity: 0, y: 6, scale: .98 }} animate={{ opacity: 1, y: 0, scale: 1 }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.smooth, opacity: { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.enter] } }}>
+    <div className={styles.searchRow}>
+      <span className={styles.searchIcon}><Search width={18} height={18} strokeWidth={1.75} aria-hidden="true"/></span>
+      <label className={styles.visuallyHidden} htmlFor={inputId}>{label}</label>
+      <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? `${inputId}-${activeId}` : undefined} value={query} onChange={event => { setQuery(event.target.value); setActiveIndex(null); }} onKeyDown={handleKeyDown} placeholder={placeholder} autoComplete="off"/>
+      <AnimatePresence mode="popLayout" initial={false}>
+        {query ? <motion.button key="clear" className={styles.clearButton} type="button" aria-label="Clear search" onClick={() => { setQuery(""); setActiveIndex(null); inputRef.current?.focus(); }} initial={reduced ? false : { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)`, transition: leave }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant } }}><X width={15} height={15} aria-hidden="true"/></motion.button> : null}
+      </AnimatePresence>
+      {onClose ? <button className={styles.closeButton} type="button" aria-label="Close command palette" onClick={onClose}>Esc</button> : null}
+      <kbd className={styles.commandKey}>⌘ K</kbd>
+    </div>
+    <motion.div className={styles.resultsFrame} initial={false} animate={{ height: listHeight }} transition={reduced ? { duration: 0 } : motionTokens.spring.smooth}>
+      <motion.div ref={listRef} layoutScroll id={`${inputId}-results`} className={styles.results} role="listbox" aria-label="Command results">
+        <motion.span className={styles.highlight} style={{ y: highlightY, height: highlightHeight, opacity: highlightOpacity }} aria-hidden="true"/>
+        {/* Results leave before the empty state arrives, so the frame makes one height change instead of two. */}
+        <AnimatePresence mode="wait" initial={false}>
+          {filtered.length ? <motion.div key="results" initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, transition: leave }} transition={enter}>
+            {/* Filtered-out rows pop out of the flow as they fade, so the rest glide up and the frame starts closing on the same keystroke. */}
+            <AnimatePresence mode="popLayout" initial={false} custom={glide}>
+              {groupedItems.map(([group, entries]) => <motion.div layout={glide ? "position" : false} className={styles.group} role="group" aria-label={group} key={group} variants={rowExit} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit="exit" transition={reduced ? { duration: 0 } : { default: enter, layout: motionTokens.spring.smooth }}>
+                <span className={styles.groupHeading} aria-hidden="true">{group}</span>
+                <AnimatePresence mode="popLayout" initial={false} custom={glide}>{entries.map(({ item, index }) => <motion.button layout={glide ? "position" : false} key={item.id} id={`${inputId}-${item.id}`} className={`${styles.result} ${index === safeActiveIndex ? styles.activeResult : ""}`} type="button" role="option" aria-selected={index === safeActiveIndex} onClick={() => choose(item)} onPointerMove={event => {
+                  // Ignore the synthetic moves browsers send while the list scrolls under a still pointer.
+                  if (event.clientX === lastPointer.current.x && event.clientY === lastPointer.current.y) return;
+                  lastPointer.current = { x: event.clientX, y: event.clientY };
+                  keyboardMove.current = false;
+                  if (index !== safeActiveIndex) setActiveIndex(index);
+                }} variants={rowExit} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} exit="exit" transition={reduced ? { duration: 0 } : { default: enter, layout: motionTokens.spring.smooth }}><span className={styles.itemIcon} aria-hidden="true">{item.icon ?? <CommandIcon width={16} height={16}/>}</span><span className={styles.resultCopy}><span className={styles.resultLabel}><Highlighted text={item.label} ranges={rangesById.get(item.id) ?? []}/></span>{item.description && <span className={styles.resultDescription}>{item.description}</span>}</span>{item.shortcut && <span className={styles.shortcut}>{keysOf(item.shortcut).map((key, i) => <kbd key={i}>{key}</kbd>)}</span>}</motion.button>)}</AnimatePresence>
+              </motion.div>)}
+            </AnimatePresence>
+          </motion.div> : <motion.div key="empty" className={styles.empty} initial={reduced ? false : { opacity: 0, y: 6, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, y: 0, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, y: -4, transition: leave }} transition={enter}><span><Search width={20} height={20} aria-hidden="true"/></span><strong>No results for “{query.trim()}”</strong><small>Try a different word or clear the search.</small></motion.div>}
+        </AnimatePresence>
       </motion.div>
-
-      <footer className={styles.footer}>
-        <span className={styles.footerHint}>
-          <kbd>↑</kbd><kbd>↓</kbd> navigate
-        </span>
-        <span className={styles.footerHint}>
-          <kbd>↵</kbd> open
-        </span>
-        <span className={styles.footerHint}>
-          <kbd>esc</kbd> close
-        </span>
-        <span className={cx(styles.footerHint, styles.footerBrand)}>Uiora commands</span>
-      </footer>
-      <p className={styles.srOnly} role="status" aria-live="polite">
-        {flat.length === 0 ? "No results" : `${flat.length} results`}
-      </p>
-    </motion.section>
-  );
+    </motion.div>
+    <span className={styles.visuallyHidden} role="status" aria-live="polite">{query.trim() ? filtered.length ? `${filtered.length} ${filtered.length === 1 ? "result" : "results"}` : "No results" : ""}</span>
+  </motion.div>;
 }
 
 export default CommandPalette;

@@ -2938,8 +2938,23 @@ export const registry: RegistryItem[] = [
       "@radix-ui/react-tabs",
       "@radix-ui/react-dropdown-menu",
     ],
-    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
-    files: block("page-header"),
+    registryDependencies: [
+      "@uiora/animated-counter",
+      "@uiora/avatar",
+      "@uiora/avatar-group",
+      "@uiora/badge",
+      "@uiora/button",
+      "@uiora/progress",
+      "@uiora/motion-tokens",
+    ],
+    files: [
+      ...block("page-header"),
+      {
+        path: "registry/uiora/lib/use-copy-feedback.ts",
+        target: "components/uiora/lib/use-copy-feedback.ts",
+        type: "registry:lib",
+      },
+    ],
     sampleData: ["registry/uiora/blocks/page-header/page-header.data.ts"],
     whenToUse:
       "The top of a project, repository, or record page with status, people, progress, and tabs. Use standalone tabs or breadcrumb when the page only needs navigation.",
@@ -2959,7 +2974,7 @@ export const registry: RegistryItem[] = [
     status: "stable",
     category: "应用外壳",
     dependencies: ["motion", "lucide-react"],
-    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    registryDependencies: ["@uiora/kbd", "@uiora/motion-tokens"],
     files: block("command-palette"),
     sampleData: [
       "registry/uiora/blocks/command-palette/command-palette.data.ts",
@@ -2982,7 +2997,7 @@ export const registry: RegistryItem[] = [
     status: "stable",
     category: "应用外壳",
     dependencies: ["@radix-ui/react-popover", "motion", "lucide-react"],
-    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    registryDependencies: ["@uiora/avatar", "@uiora/motion-tokens"],
     files: block("notification-center"),
     sampleData: [
       "registry/uiora/blocks/notification-center/notification-center.data.ts",
@@ -3005,13 +3020,13 @@ export const registry: RegistryItem[] = [
     status: "stable",
     category: "应用外壳",
     dependencies: ["motion", "lucide-react"],
-    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    registryDependencies: ["@uiora/button", "@uiora/motion-tokens"],
     files: [
       ...block("empty-states"),
       {
-        path: "registry/uiora/blocks/empty-states/empty-states-art.tsx",
-        target: "components/uiora/blocks/empty-states/empty-states-art.tsx",
-        type: "registry:ui",
+        path: "registry/uiora/blocks/empty-states/empty-states-art.ts",
+        target: "components/uiora/blocks/empty-states/empty-states-art.ts",
+        type: "registry:file",
       },
     ],
     sampleData: ["registry/uiora/blocks/empty-states/empty-states.data.ts"],
