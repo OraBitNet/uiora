@@ -246,6 +246,7 @@ const CATEGORY_LABELS = {
   文本输入: "Text input",
   编辑: "Editing",
   导航: "Navigation",
+  应用外壳: "App shell",
   展开: "Disclosure",
   卡片: "Cards",
   浮层: "Overlays",

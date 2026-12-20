@@ -1,0 +1,36 @@
+.frame { container: empty-states / inline-size; display: grid; width: min(100%, 650px); min-height: 503px; margin-inline: auto; align-content: start; gap: 0; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-panel); background: var(--surface-raised); box-shadow: var(--shadow-raised); color: var(--foreground); font-family: var(--font-body); letter-spacing: var(--tracking-body); }
+.tabs { display: grid; width: min(460px, calc(100% - 32px)); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; margin: 17px auto 0; padding: 3px; border: 1px solid var(--border-subtle); border-radius: 12px; background: var(--surface-muted); }
+.tab { position: relative; display: grid; min-width: 0; height: 31px; place-items: center; border: 0; border-radius: 9px; background: none; color: var(--text-muted); font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.tab span:last-child { position: relative; z-index: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tab[aria-selected="true"] { color: var(--foreground); font-weight: 550; }
+.tabGlow { position: absolute; inset: 0; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); box-shadow: var(--shadow-resting); }
+.panel { display: grid; justify-items: center; gap: 14px; padding: 20px 28px 26px; }
+.panel[hidden] { display: none; }
+.artFrame { display: grid; width: min(100%, 360px); place-items: center; overflow: hidden; }
+.art { display: block; width: 360px; max-width: 100%; height: auto; aspect-ratio: 360 / 243; overflow: visible; }
+.artShade { fill: var(--surface-muted); stroke: var(--border-strong); stroke-width: 1.1; stroke-linejoin: round; }
+.artPaper { fill: var(--surface-raised); stroke: var(--foreground); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+.artAccent { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linecap: round; }
+.artLine { fill: none; stroke: var(--text-muted); stroke-width: 1.2; stroke-linecap: round; }
+.artDot { fill: var(--accent-subtle); stroke: var(--accent); stroke-width: 1; }
+.copy { display: grid; max-width: 360px; justify-items: center; gap: 7px; text-align: center; }
+.title { margin: 0; font-family: var(--font-display); font-size: var(--text-2xl); font-weight: 570; line-height: var(--leading-tight); letter-spacing: var(--tracking-display); text-wrap: balance; }
+.description { max-width: 330px; margin: 0; color: var(--text-secondary); font-size: var(--text-sm); line-height: 1.5; text-wrap: balance; }
+.action { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; margin-top: 5px; padding: 0 11px; border: 1px solid var(--border); border-radius: 9px; background: var(--surface-raised); color: var(--foreground); font: inherit; font-size: var(--text-xs); font-weight: 500; cursor: pointer; transition: background var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), transform var(--duration-spring) var(--ease-spring); }
+.action:hover { border-color: var(--border-strong); background: var(--surface-muted); }
+.action:active { transform: scale(.97); }
+.status:empty { display: none; }
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@container empty-states (min-width: 560px) {
+  .title { font-size: var(--text-3xl); }
+}
+@container empty-states (max-width: 480px) {
+  .frame { min-height: 485px; }
+  .tabs { width: calc(100% - 20px); margin-top: 12px; }
+  .tab { font-size: 10px; }
+  .panel { gap: 10px; padding: 14px 16px 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .action { transition: none; }
+  .action:active { transform: none; }
+}
