@@ -69,6 +69,7 @@ export interface RegistryItem {
     | "滑块"
     | "编辑"
     | "导航"
+    | "应用外壳"
     | "展开"
     | "卡片"
     | "浮层"
@@ -2918,6 +2919,106 @@ export const registry: RegistryItem[] = [
       "A document or media intake where people need to see constraints, upload progress, and recover from invalid files. Use `input` for a single short text value and `avatar` for a profile image crop.",
     whenToUseZh:
       "需要展示约束、上传进度并可从无效文件恢复的文档或媒体收集场景。单个短文本值用 input；头像裁切用 avatar。",
+  },
+  {
+    name: "page-header",
+    title: "Page Header",
+    description:
+      "A project page header that folds into a compact bar as you scroll, with tabs whose counts roll.",
+    descriptionZh:
+      "随滚动折叠为紧凑栏的项目页头，带计数滚动的标签页与完整项目元数据。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    status: "stable",
+    category: "应用外壳",
+    dependencies: [
+      "motion",
+      "lucide-react",
+      "@radix-ui/react-tabs",
+      "@radix-ui/react-dropdown-menu",
+    ],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("page-header"),
+    sampleData: ["registry/uiora/blocks/page-header/page-header.data.ts"],
+    whenToUse:
+      "The top of a project, repository, or record page with status, people, progress, and tabs. Use standalone tabs or breadcrumb when the page only needs navigation.",
+    whenToUseZh:
+      "需要状态、成员、进度和标签页的项目、仓库或记录页顶部。只需要导航时用独立的 tabs 或 breadcrumb。",
+  },
+  {
+    name: "command-palette",
+    title: "Command Palette",
+    description:
+      "A complete keyboard-driven action surface with search, grouped results, icons, and shortcuts.",
+    descriptionZh:
+      "完整的键盘驱动命令面板，带搜索、分组结果、图标与快捷键。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    status: "stable",
+    category: "应用外壳",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("command-palette"),
+    sampleData: [
+      "registry/uiora/blocks/command-palette/command-palette.data.ts",
+    ],
+    whenToUse:
+      "App-wide command search opened with Cmd or Ctrl plus K, quick navigation, and actions from one input. Use combobox for form values and dropdown-menu for a short action list.",
+    whenToUseZh:
+      "用 Cmd 或 Ctrl 加 K 打开的应用级命令搜索，在同一个输入框中跳转和操作。表单取值用 combobox；少量动作列表用 dropdown-menu。",
+  },
+  {
+    name: "notification-center",
+    title: "Notification Center",
+    description:
+      "A bell-triggered notification popover with unread state, expandable rows, and bulk actions.",
+    descriptionZh:
+      "铃铛触发的通知浮层，带未读状态、可展开行与批量操作。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    status: "stable",
+    category: "应用外壳",
+    dependencies: ["@radix-ui/react-popover", "motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("notification-center"),
+    sampleData: [
+      "registry/uiora/blocks/notification-center/notification-center.data.ts",
+    ],
+    whenToUse:
+      "A persistent inbox of product updates behind a header bell, with read state and dismissal. Use toast-stack for transient messages and inbox-triage for a full-page inbox.",
+    whenToUseZh:
+      "顶栏铃铛后的持久产品更新收件箱，需要有已读与忽略状态。短暂消息用 toast-stack；整页收件箱用 inbox-triage。",
+  },
+  {
+    name: "empty-states",
+    title: "Empty States",
+    description:
+      "Four empty states in one morphing illustration, switched with keyboard-accessible tabs.",
+    descriptionZh:
+      "同一幅插画在四个空状态间形变，并用可键盘操作的标签页切换。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    status: "stable",
+    category: "应用外壳",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: [
+      ...block("empty-states"),
+      {
+        path: "registry/uiora/blocks/empty-states/empty-states-art.tsx",
+        target: "components/uiora/blocks/empty-states/empty-states-art.tsx",
+        type: "registry:ui",
+      },
+    ],
+    sampleData: ["registry/uiora/blocks/empty-states/empty-states.data.ts"],
+    whenToUse:
+      "No results, offline, inbox zero, and missing-page moments with one illustration language. Use empty-state for a simpler single state and skeleton while content is loading.",
+    whenToUseZh:
+      "需要统一插画语言的搜索无结果、离线、收件箱清零与页面不存在场景。更简单的单一空态用 empty-state；内容加载中用 skeleton。",
   },
 ];
 
