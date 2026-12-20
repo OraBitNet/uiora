@@ -41,6 +41,17 @@ describe("CommandPalette", () => {
     expect(input).toHaveValue("");
   });
 
+  it("requests close after running a command when dismissal is available", async () => {
+    setReducedMotion(true);
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<CommandPalette items={items} onClose={onClose} autoFocus />);
+
+    await user.click(screen.getByRole("option", { name: /New project/ }));
+
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it("clears first and closes second on Escape", async () => {
     setReducedMotion(true);
     const user = userEvent.setup();

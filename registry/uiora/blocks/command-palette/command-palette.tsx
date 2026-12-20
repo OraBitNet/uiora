@@ -9,7 +9,7 @@ import { motionTokens } from "../../lib/motion-tokens";
 import styles from "./command-palette.module.css";
 
 export interface CommandItem { id: string; label: string; description?: string; group?: string; keywords?: string[]; icon?: ReactNode; shortcut?: string; }
-export interface CommandPaletteProps { items: CommandItem[]; placeholder?: string; onSelect?: (item: CommandItem) => void; onClose?: () => void; label?: string; /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean; }
+export interface CommandPaletteProps { items: CommandItem[]; placeholder?: string; onSelect?: (item: CommandItem) => void; /** Called when a command is run or the palette is dismissed. */ onClose?: () => void; label?: string; /** Focus the search field on mount, for a palette that opens on demand. */ autoFocus?: boolean; }
 
 const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
 const leave: Transition = { duration: motionTokens.duration.instant, ease: [...motionTokens.ease.standard] };
@@ -175,6 +175,10 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
 
   function choose(item: CommandItem) {
     onSelect?.(item);
+    if (onClose) {
+      onClose();
+      return;
+    }
     setQuery("");
     setActiveIndex(null);
     inputRef.current?.focus();
