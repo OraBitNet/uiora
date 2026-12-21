@@ -18,7 +18,7 @@
 | uiora（本仓库） | 组件源码、CSS Modules、设计 token、`registry.ts` 声明与分发校验 |
 | [uiora-web](https://github.com/OraBitNet/uiora-web) | 文档站、示例、Props 表、可访问性说明与 `/r` 分发入口 |
 
-本仓库没有开发服务器。要预览组件，需要同时检出两个仓库，并在 uiora-web 中执行 `npm run sync:registry` 后再 `npm run dev`。
+本仓库没有开发服务器。要预览组件，需要同时检出两个仓库：先在 uiora 构建产物并静态托管，再在 uiora-web 中执行 `UIORA_REGISTRY_URL=http://127.0.0.1:8081 npm run generate:registry`，然后 `npm run dev`。
 
 ## 开发环境
 
@@ -55,7 +55,7 @@ chore(ci): run registry build on pull requests
 1. 在 `registry/uiora/<name>/` 下创建或修改 `<name>.tsx` 与 `<name>.module.css`
 2. 在 `registry/registry.ts` 注册：分类、依赖、文件、`whenToUse`
 3. 运行 `npm run check`
-4. 切换到 uiora-web：`npm run sync:registry`，补 `content/props.ts`、`content/a11y.ts`、`components/site/examples.tsx`，再运行 `npm run check` 与 `npm run dev`
+4. 切换到 uiora-web：用 `npx shadcn@latest add @uiora/<name>` 安装，运行 `npm run generate:registry`，补 `content/props.ts`、`content/a11y.ts`、`components/site/examples.tsx`，再运行 `npm run check` 与 `npm run dev`
 5. 在两个仓库分别开 PR，并在描述里互相引用
 
 详细清单见 [CLAUDE.md](./CLAUDE.md) 的“新增组件检查清单”。

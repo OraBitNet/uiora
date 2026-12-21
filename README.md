@@ -216,7 +216,7 @@ Props、可访问性说明与可运行示例在文档站源码 [uiora-web](https
 
 ## 组件
 
-共 131 个 UI 组件、22 个分类，另有 foundation、cx、motion-tokens、chart-primitives 4 个基础条目与 20 个区块（认证、设置、媒体等）。每项的标题、说明、依赖与安装落点都在 `registry/registry.ts` 中声明，站点由它派生；下方每个名字都可以用 `npx shadcn@latest add @uiora/<name>` 安装。
+共 159 个条目：131 个 UI 组件、22 个分类，另有 foundation、cx、motion-tokens、chart-primitives 4 个基础条目与 24 个区块（认证 10、设置 9、媒体 1、应用外壳 4）。下表按分类列出 131 个组件与 4 个基础条目，区块列在表后。每项的标题、说明、依赖与安装落点都在 `registry/registry.ts` 中声明，站点由它派生；下方每个名字都可以用 `npx shadcn@latest add @uiora/<name>` 安装。
 
 | 分类 | 组件 |
 | --- | --- |
@@ -243,7 +243,7 @@ Props、可访问性说明与可运行示例在文档站源码 [uiora-web](https
 | 媒体 | [image-compare](https://ui.orabit.net/components/image-compare)、[carousel](https://ui.orabit.net/components/carousel)、[card-stack](https://ui.orabit.net/components/card-stack) |
 | 文本效果 | [in-view-title](https://ui.orabit.net/components/in-view-title)、[text-reveal](https://ui.orabit.net/components/text-reveal)、[text-morph](https://ui.orabit.net/components/text-morph)、[text-shimmer](https://ui.orabit.net/components/text-shimmer)、[wave-text](https://ui.orabit.net/components/wave-text) |
 
-另有 20 个区块（认证、设置、媒体等）不在上表：安装名同样是 `@uiora/<name>`，见 [Blocks](https://ui.orabit.net/blocks)。区块自带的 `.data.ts` 是演示数据，会随区块一起复制，组件通过相对 import 引用它；替换成真实数据后，可以合并或删除该文件，并移除对应 import。`settings-page` 的保存快捷键同时支持 `Ctrl+S`（Windows / Linux）与 `Cmd+S`（macOS），并会拦截浏览器的保存对话框。
+另有 24 个区块（认证 10、设置 9、媒体 1、应用外壳 4）不在上表：安装名同样是 `@uiora/<name>`，见 [Blocks](https://ui.orabit.net/blocks)。区块自带的 `.data.ts` 是演示数据，会随区块一起复制，组件通过相对 import 引用它；替换成真实数据后，可以合并或删除该文件，并移除对应 import。`settings-page` 的保存快捷键同时支持 `Ctrl+S`（Windows / Linux）与 `Cmd+S`（macOS），并会拦截浏览器的保存对话框。
 
 ## 仓库结构
 

@@ -237,7 +237,7 @@ target: `components/uiora/${kind}/${name}/${name}.tsx`
 1. 新建 `registry/uiora/<name>/<name>.tsx` 与 `<name>.module.css`，只使用相对 import 与 token。
 2. 在 `registry/registry.ts` 增加条目：分类、英文描述与 `descriptionZh`、`dependencies`、`registryDependencies: ["@uiora/cx"]`、`files`、`whenToUse` 与 `whenToUseZh`。
 3. 运行 `npm run check`，确认 registry 与安装冒烟都通过。
-4. 切换到 uiora-web：`npm run fetch:registry`，补 `content/props.ts`、`content/a11y.ts`、`examples.tsx`，运行 `npm run check` 与 `npm run dev`。
+4. 切换到 uiora-web：用 `npx shadcn@latest add @uiora/<name>` 安装，运行 `npm run generate:registry`，补 `content/props.ts`、`content/a11y.ts`、`examples.tsx`，运行 `npm run check` 与 `npm run dev`。
 5. 在 uiora-web 中检查 `/components/<name>` 与 `/r/<name>.json` 均正常。
 6. 手动走一遍：深色模式、390px 宽度、键盘 Tab 焦点、disabled / loading / 错误态。
 
