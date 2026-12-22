@@ -44,7 +44,7 @@ jobs:
       - name: Build preview bundles
         run: npm run preview:build
 
-      # Pro 边界的最后一道闸门：公开产物只允许 free，且 catalog 不含源码。
+      # 公开分发的最后一道闸门：产物不含 tier，且 catalog 不含源码。
       - name: Verify public artifacts
         run: npm run check:artifacts
 

@@ -33,12 +33,11 @@ npm run typecheck        # tsc --noEmit（覆盖 registry/ 下全部源码）
 npm run lint             # Biome lint
 npm run check:registry   # 注册表声明与实际文件是否一致
 npm run check:install    # 安装冒烟：按 target 复制并验证 import
-npm run check:artifacts  # 公开产物断言：只含 free、catalog 无源码、manifest 哈希一致
+npm run check:artifacts  # 公开产物断言：不含 tier、catalog 无源码、manifest 哈希一致
 npm run check:validate  # 构建产物并执行 shadcn registry validate
 npm run check            # 以上串联，提交前必须通过
-npm run registry:build   # 生成静态 registry JSON 到 public/r（含版本目录、签名与 changelog）
+npm run registry:build   # 生成静态 registry JSON 到 public/r（签名与 changelog）
 npm run preview:build    # 生成预编译预览产物到 public/preview
-npm run release:diff     # 对比两个版本产物，生成 releases/<version>.draft.json
 npm run migrate:shadcn   # 扫描并迁移 shadcn/ui 项目；默认 dry-run
 npm run registry:clean   # 删除 public/r
 ```
@@ -169,7 +168,7 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 | `descriptionZh` | 上面对应的一句中文，只供文档站展示 |
 | `type` | `registry:ui` / `registry:block` / `registry:file` / `registry:lib` |
 | `kind` | 交付形态：`component` / `special` / `block` / `screen`，缺省 `component`；与 `category` 正交 |
-| `tier` | 授权层级：`free` / `pro`，缺省 `free`；公开产物只允许 `free` |
+| `contract` | 可选的接入契约文件路径（相对 `contracts/`），随 catalog 发布，供文档站与 MCP 展示 |
 | `sampleData` | `block` / `screen` 必填，列出示例数据文件，避免安装后空白 |
 | `category` | 只能是 `基础`、`选择`、`选择器`、`滑块`、`开关`、`文本输入`、`编辑`、`按钮`、`手势`、`菜单`、`导航`、`进度`、`卡片`、`表格` |
 | `dependencies` | 源码实际 import 的 npm 包，如 `@radix-ui/react-slot`、`lucide-react` |
@@ -192,7 +191,7 @@ target: `components/uiora/${kind}/${name}/${name}.tsx`
 
 依赖只能单向：`component(0) → special(1) → block(2) → screen(3)`，禁止引用更高层级，禁止循环依赖。`blocks` / `screens` / `special` / `lib` 是保留目录名。
 
-产物结构（`npm run registry:build`）：`public/r/<name>.json` 指向最新，`public/r/<version>/<name>.json` 是不可变快照，另有 `registry.json`、`catalog.json`（无源码）、`manifest.json`（含文件哈希）、`signatures.json`（Props 签名快照）、`changelog.json`。`npm run preview:build` 生成 `public/preview/`，供文档站按需加载，站点不再编译组件源码。
+产物结构（`npm run registry:build`）：`public/r/<name>.json` 永远指向最新，另有 `registry.json`、`catalog.json`（无源码）、`manifest.json`（含文件哈希）、`signatures.json`（Props 签名快照）、`changelog.json`。不生成版本目录，也不设置版本号。`npm run preview:build` 生成 `public/preview/`，供文档站按需加载，站点不再编译组件源码。
 
 **新增文件（例如 hooks、子组件、额外的 css）时，必须同步加入该 item 的 `files`，否则用户安装后缺文件。** `scripts/build-registry.mjs` 会按 `files[].path` 读取源码并把 `content` 内联进 `public/r/<name>.json`；uiora-web 的 `/r` 分发入口直接消费这份产物，两处的数据结构必须保持一致。
 
@@ -222,7 +221,7 @@ target: `components/uiora/${kind}/${name}/${name}.tsx`
 5. **PR**：写清改了什么、为什么改、如何验证；界面改动附浅色与深色截图（截图来自 uiora-web）。
 6. **评审**：重点看 API、可访问性、token 使用、窄屏与文档一致性。
 7. **合并**：Squash merge，提交信息使用 Conventional Commits（`feat(button): ...`）。
-8. **发布**：更新 `CHANGELOG.md` 与版本号，创建 tag，并确认 uiora-web 已同步到该提交。
+8. **发布**：更新 `CHANGELOG.md` 与 `releases/<date>.json`，推送 `main`；不设置版本号、不创建 Git tag，以发布 commit SHA 作为追溯依据，并确认 uiora-web 已同步到该提交。
 
 ### 完成定义（DoD）
 

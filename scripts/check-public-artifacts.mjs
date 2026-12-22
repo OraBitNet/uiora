@@ -1,9 +1,7 @@
 /**
  * 公开产物断言
  * ---------------------------------------------------------------------------
- * 发布前确认 public/r 只包含 free 条目，且 catalog 不含源码、manifest 哈希与
- * 磁盘文件一致。这条检查是 Pro 边界的最后一道闸门：任何一次误把付费内容打进
- * 公开目录，都会在这里失败而不是被用户发现。
+ * 发布前确认 catalog 不含源码、manifest 哈希与磁盘文件一致、契约数据完整。
  *
  * 运行：npm run check:artifacts（需先执行 registry:build）
  */
@@ -36,18 +34,12 @@ const index = await readJson(path.join(OUT, "registry.json"));
 const catalog = await readJson(path.join(OUT, "catalog.json"));
 const manifest = await readJson(path.join(OUT, "manifest.json"));
 
-for (const item of index.items ?? []) {
-  if (item.tier !== "free") {
-    problems.push(`索引中 ${item.name} 的 tier 为 ${item.tier}，公开产物只允许 free`);
-  }
-}
-
 for (const item of catalog.items ?? []) {
   if ("files" in item) {
     problems.push(`catalog.json 中 ${item.name} 含 files 字段，可能泄露源码`);
   }
-  if (item.tier !== "free") {
-    problems.push(`catalog.json 中 ${item.name} 的 tier 为 ${item.tier}`);
+  if ("tier" in item) {
+    problems.push(`catalog.json 中 ${item.name} 仍含已废弃的 tier 字段`);
   }
 }
 
@@ -58,8 +50,8 @@ for (const entry of manifest.items ?? []) {
     continue;
   }
   const payload = await readJson(itemFile);
-  if (payload.tier !== "free") {
-    problems.push(`${entry.name}.json 的 tier 为 ${payload.tier}`);
+  if ("tier" in payload) {
+    problems.push(`${entry.name}.json 仍含已废弃的 tier 字段`);
   }
   for (const file of payload.files ?? []) {
     const expected = entry.files.find((candidate) => candidate.path === file.path);
@@ -82,5 +74,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `公开产物 OK：${index.items.length} 个 free item，manifest 哈希一致，catalog 无源码。`,
+  `公开产物 OK：${index.items.length} 个 item，manifest 哈希一致，catalog 无源码。`,
 );

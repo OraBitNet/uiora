@@ -9,7 +9,7 @@
 <p align="center">
   <a href="./LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-111111?style=flat-square"></a>
   <a href="https://registry.orabit.net"><img alt="shadcn registry: @uiora" src="https://img.shields.io/badge/shadcn%20registry-%40uiora-111111?style=flat-square"></a>
-  <img alt="131 components" src="https://img.shields.io/badge/components-131-7747ff?style=flat-square">
+  <img alt="135 components" src="https://img.shields.io/badge/components-135-7747ff?style=flat-square">
   <img alt="22 categories" src="https://img.shields.io/badge/categories-22-7747ff?style=flat-square">
   <img alt="React 19.2+" src="https://img.shields.io/badge/React-19.2%2B-111111?style=flat-square">
 </p>

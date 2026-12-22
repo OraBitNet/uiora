@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "callbacks": [
+    {
+      "name": "onNavigate",
+      "signature": "(target: WorkspaceNavigateTarget) => void",
+      "required": false,
+      "description": "Called when a favorite or project is opened, with the active workspace, item id and display name."
+    },
+    {
+      "name": "onCollapsedChange",
+      "signature": "(collapsed: boolean) => void",
+      "required": false,
+      "description": "Called whenever a sidebar variant collapses to, or expands from, its narrow icon rail."
+    }
+  ],
+  "state": {
+    "owner": "component",
+    "description": "Active navigation item, expanded groups, workspace switcher, search text, favorites order, inline project creation, message selection, composer and tree expansion are internal UI state. The three configurable variants expose optional collapsed-change callbacks, while the rail keeps its full navigation state itself.",
+    "controlledProps": []
+  },
+  "failure": {
+    "default": "The sidebars render from local sample state and have no remote dependency, so navigation, search filtering, drag reordering, composing and tree browsing keep working when data fetching is unavailable. Consumer callbacks are fire-and-forget and cannot put the sidebar into a permanent error state.",
+    "retry": "If a host navigation callback fails, keep the current sidebar mounted and surface the error in the surrounding page; the next click retries navigation.",
+    "notes": "Replace sidebar.data.ts with your own workspace, project, inbox and documentation models. Keep the active item, counts and labels accurate when connecting real routes."
+  },
+  "data": {
+    "demoFiles": ["registry/uiora/blocks/sidebar/sidebar.data.ts"],
+    "mustReplace": true,
+    "notes": "The data file contains rail groups, workspace options, favorites, projects, storage usage, inbox folders, labels and messages, documentation versions and the article tree."
+  }
+}

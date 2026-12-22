@@ -7,19 +7,17 @@
  *
  *   npm run preview:build   # 生成 public/preview/<name>.js + <name>.css + index.json
  *
- * 只构建 free 条目：Pro 的预览若需要公开，应从私有仓库单独发布到预览目录，
- * 但源码仍只经授权通道发放。
+ * 预览资源随公开 registry 一起发布，组件演示依赖的示例媒体也复制到产物目录，
+ * 让预览不依赖文档站。
  */
-import { mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
+import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { build } from "esbuild";
-import { registry, kindOf, tierOf } from "../registry/registry.ts";
+import { registry, kindOf } from "../registry/registry.ts";
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "public", "preview");
 const ENTRIES = path.join(ROOT, ".preview-entries");
-const packageJson = JSON.parse(await readFile(path.join(ROOT, "package.json"), "utf8"));
-const VERSION = process.env.UIORA_VERSION ?? packageJson.version;
 
 async function exists(file) {
   try {
@@ -39,7 +37,6 @@ function pascalCase(name) {
 const items = [];
 for (const item of registry) {
   if (item.type !== "registry:ui" && item.type !== "registry:block") continue;
-  if (tierOf(item) === "pro") continue;
   const tsx = item.files.find((file) => file.path.endsWith(".tsx"));
   if (!tsx) continue;
   items.push({
@@ -57,6 +54,14 @@ await rm(OUT, { recursive: true, force: true });
 await rm(ENTRIES, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 await mkdir(ENTRIES, { recursive: true });
+
+try {
+  await cp(path.join(ROOT, "preview", "media"), path.join(OUT, "media"), {
+    recursive: true,
+  });
+} catch (error) {
+  if (error.code !== "ENOENT") throw error;
+}
 
 // 预览包只带组件自身的 CSS，消费方还需要 foundation 的 token 才能正确显示。
 await writeFile(
@@ -212,7 +217,6 @@ await writeFile(
   path.join(OUT, "index.json"),
   `${JSON.stringify(
     {
-      version: VERSION,
       generatedAt: new Date().toISOString(),
       count: Object.keys(index).length,
       items: index,
@@ -222,4 +226,4 @@ await writeFile(
   )}\n`,
 );
 
-console.log(`Preview built: ${Object.keys(index).length} items → public/preview (version ${VERSION})`);
+console.log(`Preview built: ${Object.keys(index).length} items → public/preview`);

@@ -1,8 +1,8 @@
 # Changelog
 
-本文件记录所有值得注意的变更。格式参考 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
+本文件记录所有值得注意的变更，按日期归档。项目采用滚动发布，不设版本号。
 
-## [Unreleased]
+## 未发布
 
 ### Changed
 
@@ -31,7 +31,7 @@
 
 - Button 的 `asChild` 链接恢复与普通按钮一致的按压缩放
 
-## [0.1.0] - 2026-12-07
+## 2026-12-07
 
 ### Added
 

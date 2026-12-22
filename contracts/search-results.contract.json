@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "callbacks": [
+    {
+      "name": "onSearch",
+      "signature": "(query: string) => void",
+      "required": false,
+      "description": "Called each time a query runs from Enter, a suggestion, a spelling correction or an empty-state suggestion."
+    },
+    {
+      "name": "onOpen",
+      "signature": "(result: SearchResult) => void",
+      "required": false,
+      "description": "Called when the preview's primary action completes: Open doc, View profile or Download."
+    }
+  ],
+  "state": {
+    "owner": "shared",
+    "description": "Query runs, sort order, facet selections and keyboard cursor are internal. Pass results, teams and suggestion lists when the index is owned by the consumer; set latency to 0 and swap results when your own fetch resolves.",
+    "controlledProps": []
+  },
+  "failure": {
+    "default": "A failed search or a missing result set degrades to the built-in empty state with suggested queries and a clear-filters action. Facet options with no matches are disabled, so they cannot lead to a dead end.",
+    "retry": "Run another query, choose a suggested search or clear the active filters. The search field and filters stay interactive while results are replaced.",
+    "notes": "Matching, sorting and facet counts run on the client for small and medium indexes. Move them to the server for larger data sets and feed the filtered results back through the results prop."
+  },
+  "data": {
+    "demoFiles": ["registry/uiora/blocks/search-results/search-results.data.ts"],
+    "mustReplace": true,
+    "notes": "The data file contains the mixed doc, person and file index, team facet labels, recent searches and suggested searches. Replace every sample title, snippet, owner and path with your own content."
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "schemaVersion": 1,
+  "callbacks": [
+    {
+      "name": "onClear",
+      "signature": "() => void",
+      "required": true,
+      "description": "Called by the clear button; reset the selection here so the toolbar unmounts."
+    },
+    {
+      "name": "onAction",
+      "signature": "() => void",
+      "required": true,
+      "description": "Each SelectionAction.onClick runs the bulk action for the current selection. Label is also the React key, so keep labels unique."
+    }
+  ],
+  "state": {
+    "owner": "consumer",
+    "description": "The selected items and their count are owned by the surrounding collection. The toolbar only renders while count is above 0 and reports the count through a polite live region.",
+    "controlledProps": ["count", "actions", "onClear", "noun"]
+  },
+  "failure": {
+    "default": "The toolbar has no asynchronous work of its own. If an action fails, keep the selection intact so people can retry, and report the failure in the surrounding page.",
+    "retry": "Run the action again after the error is resolved, or clear the selection to dismiss the bar.",
+    "notes": "Confirm destructive actions in the host application before applying them, especially when the action removes every selected item."
+  },
+  "data": {
+    "demoFiles": ["registry/uiora/blocks/selection-toolbar/selection-toolbar.data.ts"],
+    "mustReplace": true,
+    "notes": "The sample data provides a small project list for the preview. Replace it with the collection that drives your real selection state."
+  }
+}
