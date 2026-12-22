@@ -6,13 +6,13 @@ import { ChevronRight, FileText } from "lucide-react";
 import { Breadcrumb } from "../../registry/uiora/breadcrumb/breadcrumb";
 
 const breadcrumbTree: Record<string, string[]> = {
-  项目: ["Arc 发布", "增长实验", "计费改版"],
-  "Arc 发布": ["设计评审", "发布说明"],
+  项目: ["产品发布", "增长实验", "计费改版"],
+  "产品发布": ["设计评审", "发布说明"],
   设计评审: ["动效调整", "终稿文案"],
 };
 
 export function ProjectBreadcrumb() {
-  const [trail, setTrail] = React.useState(["项目", "Arc 发布", "设计评审"]);
+  const [trail, setTrail] = React.useState(["项目", "产品发布", "设计评审"]);
   const current = trail[trail.length - 1];
   const pages = breadcrumbTree[current] ?? [];
   return (
