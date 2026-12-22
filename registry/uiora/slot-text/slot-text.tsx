@@ -12,8 +12,8 @@ import {
   useTransform,
   useVelocity,
 } from "motion/react";
-import { cx } from "../../lib/cx";
-import { motionTokens } from "../../lib/motion-tokens";
+import { cx } from "../lib/cx";
+import { motionTokens } from "../lib/motion-tokens";
 import styles from "./slot-text.module.css";
 
 /**

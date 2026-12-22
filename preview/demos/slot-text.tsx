@@ -1,6 +1,6 @@
 import * as React from "react";
 import { ChartLine } from "lucide-react";
-import { SlotText } from "../../registry/uiora/special/slot-text/slot-text";
+import { SlotText } from "../../registry/uiora/slot-text/slot-text";
 import { SegmentedControl } from "../../registry/uiora/segmented-control/segmented-control";
 
 const periods = [

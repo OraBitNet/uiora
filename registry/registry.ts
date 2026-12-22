@@ -9,7 +9,7 @@
 export type RegistryFileType = "registry:ui" | "registry:file" | "registry:lib";
 
 /** 交付形态，与 category（主题分类）正交。 */
-export type RegistryKind = "component" | "special" | "block" | "screen";
+export type RegistryKind = "component" | "ai" | "block" | "screen";
 
 /** 成熟度：stable 必须有可自动验证的 a11y 与键盘测试，beta / experimental 按覆盖程度递降。 */
 export type RegistryStatus = "stable" | "beta" | "experimental";
@@ -43,7 +43,7 @@ export interface RegistryContract {
 /** 依赖只能从低层级引用高层级，数值越大越复合。 */
 export const KIND_LEVEL: Record<RegistryKind, number> = {
   component: 0,
-  special: 1,
+  ai: 1,
   block: 2,
   screen: 3,
 };
@@ -52,7 +52,7 @@ export const KIND_LEVEL: Record<RegistryKind, number> = {
 export const RESERVED_NAMES = new Set([
   "registry",
   "lib",
-  "special",
+  "ai",
   "blocks",
   "screens",
 ]);
@@ -145,20 +145,6 @@ const block = (name: string): RegistryFile[] => [
   {
     path: `registry/uiora/blocks/${name}/${name}.data.ts`,
     target: `components/uiora/blocks/${name}/${name}.data.ts`,
-    type: "registry:file",
-  },
-];
-
-/** 特殊组件与普通组件同构，只是落在 special/ 分段目录下。 */
-const special = (name: string): RegistryFile[] => [
-  {
-    path: `registry/uiora/special/${name}/${name}.tsx`,
-    target: `components/uiora/special/${name}/${name}.tsx`,
-    type: "registry:ui",
-  },
-  {
-    path: `registry/uiora/special/${name}/${name}.module.css`,
-    target: `components/uiora/special/${name}/${name}.module.css`,
     type: "registry:file",
   },
 ];
@@ -3099,11 +3085,10 @@ export const registry: RegistryItem[] = [
       "Text and numbers that spin into their new value on staggered slot machine reels.",
     descriptionZh: "文字与数字像老虎机滚轮一样依次滚动到新值。",
     type: "registry:ui",
-    kind: "special",
     category: "文本效果",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
-    files: special("slot-text"),
+    files: ui("slot-text"),
     whenToUse:
       "Prices, stats and launch moments where a number or short label changes and deserves a beat. Use `animated-counter` for a figure that rolls when scrolled into view; use plain text when nothing changes.",
     whenToUseZh:

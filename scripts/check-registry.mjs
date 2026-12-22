@@ -56,7 +56,7 @@ const ITEM_TYPES = new Set([
   "registry:lib",
 ]);
 const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
-const KINDS = new Set(["component", "special", "block", "screen"]);
+const KINDS = new Set(["component", "ai", "block", "screen"]);
 const STATUSES = new Set(["stable", "beta", "experimental"]);
 const CONTRACT_STATE_OWNERS = new Set(["component", "consumer", "shared"]);
 const CATEGORIES = new Set([
@@ -234,7 +234,7 @@ for (const item of registry) {
 
   const kind = kindOf(item);
   if (item.kind !== undefined && !KINDS.has(item.kind)) {
-    fail(`${where}: kind 非法（应为 component / special / block / screen）`);
+    fail(`${where}: kind 非法（应为 component / ai / block / screen）`);
   }
   if (item.status !== undefined && !STATUSES.has(item.status)) {
     fail(`${where}: status 非法（应为 stable / beta / experimental）`);

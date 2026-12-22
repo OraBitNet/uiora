@@ -167,7 +167,7 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 | `description` | 一句英文，说明它做什么；分发产物默认字段，AI 客户端直接读取 |
 | `descriptionZh` | 上面对应的一句中文，只供文档站展示 |
 | `type` | `registry:ui` / `registry:block` / `registry:file` / `registry:lib` |
-| `kind` | 交付形态：`component` / `special` / `block` / `screen`，缺省 `component`；与 `category` 正交 |
+| `kind` | 交付形态：`component` / `ai` / `block` / `screen`，缺省 `component`；与 `category` 正交 |
 | `contract` | 可选的接入契约文件路径（相对 `contracts/`），随 catalog 发布，供文档站与 MCP 展示 |
 | `sampleData` | `block` / `screen` 必填，列出示例数据文件，避免安装后空白 |
 | `category` | 只能是 `基础`、`选择`、`选择器`、`滑块`、`开关`、`文本输入`、`编辑`、`按钮`、`手势`、`菜单`、`导航`、`进度`、`卡片`、`表格` |
@@ -184,12 +184,12 @@ export const Thing = React.forwardRef<HTMLDivElement, ThingProps>(
 path:   `registry/uiora/${name}/${name}.tsx`
 target: `components/uiora/${name}/${name}.tsx`
 
-// special / block / screen
+// ai / block / screen
 path:   `registry/uiora/${kind}/${name}/${name}.tsx`
 target: `components/uiora/${kind}/${name}/${name}.tsx`
 ```
 
-依赖只能单向：`component(0) → special(1) → block(2) → screen(3)`，禁止引用更高层级，禁止循环依赖。`blocks` / `screens` / `special` / `lib` 是保留目录名。
+依赖只能单向：`component(0) → ai(1) → block(2) → screen(3)`，禁止引用更高层级，禁止循环依赖。`blocks` / `screens` / `ai` / `lib` 是保留目录名。
 
 产物结构（`npm run registry:build`）：`public/r/<name>.json` 永远指向最新，另有 `registry.json`、`catalog.json`（无源码）、`manifest.json`（含文件哈希）、`signatures.json`（Props 签名快照）、`changelog.json`。不生成版本目录，也不设置版本号。`npm run preview:build` 生成 `public/preview/`，供文档站按需加载，站点不再编译组件源码。
 
