@@ -48,6 +48,16 @@ const LANDING = [0.12, 0.8, 0.16, 1] as const;
 const subscribe = () => () => {};
 /** Cell pitch in em. Keep in sync with .cell in the stylesheet. */
 const CELL = 1.6;
+// Timing follows the v2 motion scale: a touch quicker and tighter than the shared v1 presets, so reels settle a little
+// sooner. Kept local to this reel so the shared token scale stays untouched.
+const TIMING = {
+  ...motionTokens.duration,
+  standard: 0.18,
+  fast: 0.14,
+  exit: 0.12,
+} as const;
+const MORPH = { ...motionTokens.spring.morph, visualDuration: 0.24 } as const;
+const SMOOTH = { ...motionTokens.spring.smooth, visualDuration: 0.24 } as const;
 
 function useReducedFlag() {
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
@@ -175,10 +185,10 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
     }
     pos.jump(reel.from);
     const spin = animate(pos, reel.to, {
-      duration: reel.strip.length === 1 ? motionTokens.duration.standard : reel.time,
+      duration: reel.strip.length === 1 ? TIMING.standard : reel.time,
       ease: [...LANDING],
     });
-    const fade = reel.grow ? animate(opacity, 1, { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] }) : null;
+    const fade = reel.grow ? animate(opacity, 1, { duration: TIMING.fast, ease: [...motionTokens.ease.standard] }) : null;
     if (reel.grow && width.get() === "auto") width.jump(0);
     if (width.get() === "auto") {
       width.jump(measured);
@@ -187,7 +197,7 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
         fade?.stop();
       };
     }
-    const size = animate(width, measured, motionTokens.spring.morph);
+    const size = animate(width, measured, MORPH);
     return () => {
       spin.stop();
       size.stop();
@@ -207,8 +217,8 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
         opacity.jump(1);
         return;
       }
-      const back = animate(width, target, motionTokens.spring.morph);
-      const show = animate(opacity, 1, { duration: motionTokens.duration.fast, ease: [...motionTokens.ease.standard] });
+      const back = animate(width, target, MORPH);
+      const show = animate(opacity, 1, { duration: TIMING.fast, ease: [...motionTokens.ease.standard] });
       return () => {
         back.stop();
         show.stop();
@@ -220,8 +230,8 @@ function Reel({ char, order, entering, rising, duration, stagger, spins, reduced
       return;
     }
     // Exits are quicker than entries: the glyph is gone before its slot has closed far enough to clip it.
-    const fade = animate(opacity, 0, { duration: motionTokens.duration.exit, ease: [...motionTokens.ease.standard] });
-    const exit = animate(width, 0, { ...motionTokens.spring.smooth, onComplete: safeToRemove });
+    const fade = animate(opacity, 0, { duration: TIMING.exit, ease: [...motionTokens.ease.standard] });
+    const exit = animate(width, 0, { ...SMOOTH, onComplete: safeToRemove });
     return () => {
       fade.stop();
       exit.stop();
