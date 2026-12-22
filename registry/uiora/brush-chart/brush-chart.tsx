@@ -13,7 +13,7 @@ export interface BrushChartDatum {
 
 export interface BrushChartAnnotation {
   date: Date | number;
-  /** Short label printed beside the marker, such as "v2 launch". */
+  /** Short label printed beside the marker, such as "2.0 launch". */
   label: string;
   /** Longer note for the tooltip and screen readers. */
   description?: string;

@@ -110,7 +110,7 @@ export function SplitBar({
     return () => clearTimeout(timer);
   }, [shakeId]);
 
-  // Arc centres the leader on a box four pixels wider than the rendered text,
+  // The leader centres on a box four pixels wider than the rendered text,
   // so the measured label width — not a glyph estimate — drives the geometry.
   useLayoutEffect(() => {
     const next: Record<string, number> = {};
@@ -158,7 +158,7 @@ export function SplitBar({
   const active = activeIndex >= 0 ? visible[activeIndex] : null;
   const activeShare = activeIndex >= 0 ? shares[activeIndex] : 0;
 
-  // Arc borrows six percent of every other segment for the one under the pointer,
+  // The hovered segment borrows six percent from every other segment,
   // so hovering never changes the total width.
   const widened = (() => {
     if (!active) return shares;
@@ -177,7 +177,7 @@ export function SplitBar({
     cursor += share;
   }
 
-  /** One pixel of breathing room on each interior edge, rounded like Arc's segments. */
+  /** One pixel of breathing room on each interior edge, with rounded segments. */
   const clipFor = (span: { start: number; end: number }) => {
     const left =
       span.start > 0.0005

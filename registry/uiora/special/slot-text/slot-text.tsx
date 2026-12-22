@@ -48,16 +48,10 @@ const LANDING = [0.12, 0.8, 0.16, 1] as const;
 const subscribe = () => () => {};
 /** Cell pitch in em. Keep in sync with .cell in the stylesheet. */
 const CELL = 1.6;
-// Timing follows the v2 motion scale: a touch quicker and tighter than the shared v1 presets, so reels settle a little
-// sooner. Kept local to this reel so the shared token scale stays untouched.
-const TIMING = {
-  ...motionTokens.duration,
-  standard: 0.18,
-  fast: 0.14,
-  exit: 0.12,
-} as const;
-const MORPH = { ...motionTokens.spring.morph, visualDuration: 0.24 } as const;
-const SMOOTH = { ...motionTokens.spring.smooth, visualDuration: 0.24 } as const;
+// Reel timing uses the shared motion scale so every animation stays on the same rhythm.
+const TIMING = motionTokens.duration;
+const MORPH = motionTokens.spring.morph;
+const SMOOTH = motionTokens.spring.smooth;
 
 function useReducedFlag() {
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);

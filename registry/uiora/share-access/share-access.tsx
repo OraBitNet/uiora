@@ -123,7 +123,7 @@ function RoleMenu({
       <DropdownMenu.Trigger asChild disabled={disabled}>
         <button type="button" className={styles.roleTrigger} aria-label={`${label}: ${ROLE_LABEL[value]}`}>
           <span className={styles.roleLabel}>
-            {/* The pill sizes to the current label (Arc auto-fits), so the chevron always sits
+            {/* The pill sizes to the current label, so the chevron always sits
                 close to the text. popLayout detaches the exiting label from the flow, keeping
                 the width on the incoming label while the two roll vertically. */}
             <AnimatePresence initial={false} mode="popLayout">
