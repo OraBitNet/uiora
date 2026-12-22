@@ -3100,6 +3100,209 @@ export const registry: RegistryItem[] = [
     whenToUseZh:
       "价格、统计与发布时刻，数值或短标签变化时值得给一拍。进入视口才滚动的数字用 animated-counter；内容不变时用普通文本。",
   },
+  {
+    name: "site-footer",
+    title: "Site Footer",
+    description:
+      "A website footer in three layouts — link columns with a newsletter, a single quiet row, and a closing variant where an oversized brand mark rises and fades at the edge.",
+    descriptionZh:
+      "三种布局的网站页脚：带订阅表单的链接分栏、单行简洁版，以及超大品牌标识从底边上浮淡出的收尾版。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    category: "导航",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/badge",
+      "@uiora/button",
+      "@uiora/segmented-control",
+      "@uiora/motion-tokens",
+    ],
+    files: block("site-footer"),
+    sampleData: ["registry/uiora/blocks/site-footer/site-footer.data.ts"],
+    whenToUse:
+      "The bottom of a marketing or product site with navigation, legal and social links, a newsletter, and a system status. Use `breadcrumb` for in-page location and `card` for the surrounding content.",
+    whenToUseZh:
+      "营销或产品站点底部，包含导航、法务与社交链接、订阅表单与系统状态。页面位置用 breadcrumb；周边内容用 card。",
+  },
+  {
+    name: "stats-band",
+    title: "Stats Band",
+    description:
+      "A band of headline metrics that count up on scroll, with a switch between a plain row and an illustrated world map.",
+    descriptionZh:
+      "进入视口时数字滚动到位的亮眼指标带，可在纯数字行与插画世界地图之间切换。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: [
+      "@uiora/segmented-control",
+      "@uiora/motion-tokens",
+    ],
+    files: [
+      ...block("stats-band"),
+      {
+        path: "registry/uiora/blocks/stats-band/stats-band-world.ts",
+        target: "components/uiora/blocks/stats-band/stats-band-world.ts",
+        type: "registry:file",
+      },
+    ],
+    sampleData: ["registry/uiora/blocks/stats-band/stats-band.data.ts"],
+    whenToUse:
+      "A strip of proof points on a landing page, such as totals or growth figures. Use `metric-card` for a single KPI with context and `animated-counter` for one standalone number.",
+    whenToUseZh:
+      "落地页上的佐证数据条，例如总量或增长数字。需要上下文的单一 KPI 用 metric-card；单独一个数字用 animated-counter。",
+  },
+  {
+    name: "plan-comparison",
+    title: "Plan Comparison",
+    description:
+      "Two plans side by side with a billing switch, an animated feature count, a differences-only filter, and a selected-plan highlight.",
+    descriptionZh:
+      "并排展示两个套餐，带计费周期切换、特性数量动画、仅看差异筛选与选中套餐高亮。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    category: "表格",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/button",
+      "@uiora/segmented-control",
+      "@uiora/switch",
+      "@uiora/motion-tokens",
+    ],
+    files: block("plan-comparison"),
+    sampleData: ["registry/uiora/blocks/plan-comparison/plan-comparison.data.ts"],
+    whenToUse:
+      "A pricing page comparing a couple of tiers feature by feature, with a monthly or yearly switch. Use `comparison-table` when many columns compete and `billing-toggle` for a standalone period switch.",
+    whenToUseZh:
+      "逐项对比两三个套餐的定价页，带按月或按年切换。多列竞争时用 comparison-table；独立的周期切换用 billing-toggle。",
+  },
+  {
+    name: "logo-marquee",
+    title: "Logo Marquee",
+    description:
+      "An infinite, pause-on-hover marquee of customer logos that loops seamlessly and can play or pause on demand.",
+    descriptionZh:
+      "无限滚动的客户 Logo 走马灯，悬停暂停、无缝循环，并可手动播放或暂停。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    category: "媒体",
+    dependencies: ["lucide-react"],
+    registryDependencies: [
+      "@uiora/button",
+      "@uiora/motion-tokens",
+    ],
+    files: block("logo-marquee"),
+    sampleData: ["registry/uiora/blocks/logo-marquee/logo-marquee.data.ts"],
+    whenToUse:
+      "A social-proof row of customer or partner logos on a landing page. Use `stats-band` for numbers and `cta-section` for the closing call to action.",
+    whenToUseZh:
+      "落地页上展示客户或合作伙伴 Logo 的信任背书行。数字用 stats-band；收尾行动号召用 cta-section。",
+  },
+  {
+    name: "cta-section",
+    title: "CTA Section",
+    description:
+      "A closing call-to-action in three layouts — centered with faces, split beside a setup card, or a dismissible banner.",
+    descriptionZh:
+      "三种布局的收尾行动号召：带头像的居中版、与安装步骤卡并排的分栏版，以及可关闭的横幅版。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    category: "卡片",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/button",
+      "@uiora/segmented-control",
+      "@uiora/motion-tokens",
+    ],
+    files: block("cta-section"),
+    sampleData: ["registry/uiora/blocks/cta-section/cta-section.data.ts"],
+    whenToUse:
+      "The end of a marketing page that asks the reader to start, book a demo, or learn more. Use `faq-section` for questions before the close and `plan-comparison` for pricing.",
+    whenToUseZh:
+      "营销页末尾，邀请读者开始、预约演示或了解更多。收尾前的问题用 faq-section；定价用 plan-comparison。",
+  },
+  {
+    name: "faq-section",
+    title: "FAQ Section",
+    description:
+      "A frequently-asked-questions section with an accordion, two-column categories, and a searchable layout that filters live.",
+    descriptionZh:
+      "常见问题区块：手风琴、双栏分类，以及实时筛选的可搜索布局。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    category: "展开",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/button",
+      "@uiora/search-field",
+      "@uiora/segmented-control",
+      "@uiora/motion-tokens",
+    ],
+    files: block("faq-section"),
+    sampleData: ["registry/uiora/blocks/faq-section/faq-section.data.ts"],
+    whenToUse:
+      "Answers to common objections near the bottom of a page or in a help center. Use `accordion` for a generic collapsible list and `contact-section` when people still need to reach a human.",
+    whenToUseZh:
+      "页面底部或帮助中心里针对常见疑问的回答。通用的可折叠列表用 accordion；还需要联系真人时用 contact-section。",
+  },
+  {
+    name: "contact-section",
+    title: "Contact Section",
+    description:
+      "A contact section in three layouts — a validated form that morphs into a confirmation, a list of channels with a morphing detail panel, and office cards with live local times.",
+    descriptionZh:
+      "三种布局的联系区块：校验后变形成确认态的表单、带变形详情面板的渠道列表，以及显示当地实时时间的办公室卡片。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    category: "文本输入",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/avatar",
+      "@uiora/button",
+      "@uiora/copy-button",
+      "@uiora/input",
+      "@uiora/segmented-control",
+      "@uiora/textarea",
+      "@uiora/motion-tokens",
+    ],
+    files: block("contact-section"),
+    sampleData: ["registry/uiora/blocks/contact-section/contact-section.data.ts"],
+    whenToUse:
+      "A contact or support page that collects messages, lists ways to reach the team, or shows office locations. Use `faq-section` for self-serve answers and `cta-section` to invite action.",
+    whenToUseZh:
+      "收集留言、列出联系渠道或展示办公地点的联系或支持页。自助解答用 faq-section；邀请行动用 cta-section。",
+  },
+  {
+    name: "comparison-table",
+    title: "Comparison Table",
+    description:
+      "A responsive comparison table that pins a highlighted column, collapses to a stacked layout when narrow, and lets the reader pick which columns to show.",
+    descriptionZh:
+      "响应式对比表格：高亮列固定、变窄时折叠为堆叠布局，并允许读者选择显示哪些列。",
+    type: "registry:block",
+    kind: "block",
+    tier: "free",
+    category: "表格",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: [
+      "@uiora/button",
+      "@uiora/motion-tokens",
+    ],
+    files: block("comparison-table"),
+    sampleData: ["registry/uiora/blocks/comparison-table/comparison-table.data.ts"],
+    whenToUse:
+      "Comparing several products, plans, or competitors across many attributes. Use `plan-comparison` for two tiers with prices and `data-table` for sortable records.",
+    whenToUseZh:
+      "在多个属性上比较若干产品、套餐或竞品。两个带价格的套餐用 plan-comparison；可排序记录用 data-table。",
+  },
 ];
 
 export function getRegistryItem(name: string): RegistryItem | undefined {
