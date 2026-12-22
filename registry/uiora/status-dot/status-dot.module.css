@@ -3,11 +3,15 @@
   --sd-size: 10px;
   --sd-stroke: 1.5px;
   --sd-cutout: var(--status-dot-cutout, var(--surface));
+  /* Match the reference timings for the label and shape transitions without touching the shared scale. */
+  --duration-standard: 0.2s;
+  --duration-fast: 0.15s;
+  --duration-considered: 0.36s;
   display: inline-flex;
   align-items: center;
   gap: 8px;
   color: var(--text-secondary);
-  font-size: var(--text-sm);
+  font-size: 0.875rem;
   font-weight: 500;
   line-height: var(--leading-body);
   letter-spacing: var(--tracking-body);

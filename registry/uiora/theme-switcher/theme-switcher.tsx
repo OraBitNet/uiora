@@ -4,18 +4,18 @@ import { useEffect, useState } from "react";
 import { Contrast, Eclipse, Moon, MoonStar, Sun, Sunrise, Sunset } from "lucide-react";
 import { Button } from "../button/button";
 import { cx } from "../lib/cx";
-import styles from "./theme-switch.module.css";
+import styles from "./theme-switcher.module.css";
 
-export type ThemeSwitchVariant = "reveal" | "eclipse" | "split" | "rise";
+export type ThemeSwitcherVariant = "reveal" | "eclipse" | "split" | "rise";
 export type Theme = "light" | "dark";
 
-export interface ThemeSwitchProps {
+export interface ThemeSwitcherProps {
   /** Current appearance. The control is controlled: pass the live theme and handle changes in onThemeChange. */
   theme: Theme;
   /** How the incoming face enters. reveal turns it in, eclipse slides it, split opens it from a seam, rise lifts it up. */
-  variant?: ThemeSwitchVariant;
+  variant?: ThemeSwitcherVariant;
   /** Called with the next theme, the active variant and the trigger element, so the page can run its own view transition. */
-  onThemeChange: (next: Theme, variant: ThemeSwitchVariant, trigger: HTMLElement) => void;
+  onThemeChange: (next: Theme, variant: ThemeSwitcherVariant, trigger: HTMLElement) => void;
   /** Accessible name. Defaults to "Switch to <next> mode". */
   label?: string;
   /** Collapse to a square icon-only button. Pair with an aria-label or visible label elsewhere. */
@@ -46,7 +46,7 @@ const faces = {
   rise: [Sunrise, Sunset],
 } as const;
 
-export function ThemeSwitch({ theme, variant = "reveal", onThemeChange, label, iconOnly = false }: ThemeSwitchProps) {
+export function ThemeSwitcher({ theme, variant = "reveal", onThemeChange, label, iconOnly = false }: ThemeSwitcherProps) {
   const settled = useSettled();
   const [Light, Dark] = faces[variant];
   const next = theme === "light" ? "dark" : "light";
@@ -76,4 +76,4 @@ export function ThemeSwitch({ theme, variant = "reveal", onThemeChange, label, i
   );
 }
 
-export default ThemeSwitch;
+export default ThemeSwitcher;

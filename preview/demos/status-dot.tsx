@@ -50,7 +50,7 @@ export function Presence() {
             />
           </span>
           <span style={{ display: "grid", minWidth: 0, gap: 2, justifyItems: "start" }}>
-            <span style={{ color: "var(--foreground)", fontSize: "var(--text-sm)", fontWeight: 500 }}>
+            <span style={{ color: "var(--foreground)", fontSize: "0.875rem", fontWeight: 500 }}>
               Chloe Nguyen
             </span>
             <StatusDot status={status} size="sm" announce />
