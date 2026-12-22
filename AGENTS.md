@@ -1,4 +1,4 @@
-## Working in uiaro
+## Working in uiora
 
 Read `CLAUDE.md` first; it is the source of truth for this repo. This section only
 restates what an agent needs at the point of action.

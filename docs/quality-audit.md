@@ -154,7 +154,7 @@
 | 层 | 手段 | 覆盖矩阵里的 |
 | --- | --- | --- |
 | 已具备 | `npm run check`（registry 声明、`files`、依赖、硬编码颜色/字号/时长）、`check:install` | 分发正确性 |
-| 一次性脚本 | 在 `uiaro/` 用 node 批量扫描各 item 文件里的 `:focus-visible`、`:disabled`、`prefers-reduced-motion` / `useReducedMotion`，只做存在性判定 | A 列 |
+| 一次性脚本 | 在 `uiora/` 用 node 批量扫描各 item 文件里的 `:focus-visible`、`:disabled`、`prefers-reduced-motion` / `useReducedMotion`，只做存在性判定 | A 列 |
 | 半自动 | uiora-web dev + Playwright：1280×900 与 390×844 × light/dark 四张截图，按组件归档后人工比对 | 默认、深色、390px |
 | 人工 | 真实浏览器键盘操作、拖动/滑动、焦点顺序、屏幕阅读器抽查 | M 列 |
 
