@@ -384,9 +384,9 @@ export const registry: RegistryItem[] = [
     registryDependencies: ["@uiora/motion-tokens"],
     files: ui("icon-morph"),
     whenToUse:
-      "Icon toggles such as menu and close, play and pause, copy and check. Use `copy-button` for a full copy control; use `theme-switch` for a labeled theme toggle.",
+      "Icon toggles such as menu and close, play and pause, copy and check. Use `copy-button` for a full copy control; use `theme-switcher` for a labeled theme toggle.",
     whenToUseZh:
-      "菜单与关闭、播放与暂停、复制与勾选等图标切换。完整复制控件用 copy-button；带文字的主题切换用 theme-switch。",
+      "菜单与关闭、播放与暂停、复制与勾选等图标切换。完整复制控件用 copy-button；带文字的主题切换用 theme-switcher。",
   },
   {
     name: "swipe-actions",
@@ -3067,49 +3067,21 @@ export const registry: RegistryItem[] = [
       "用在人名或头像旁表示在线状态，或在列表、页头里表示服务与设备健康。需要带背景的标签式状态用 badge；状态需要说明或操作时用 alert。",
   },
   {
-    name: "theme-switch",
-    title: "Theme Switch",
+    name: "theme-switcher",
+    title: "Theme Switcher",
     description:
-      "Four smooth ways to move between light and dark appearance: reveal, eclipse, split and rise.",
+      "One light and dark toggle with four motion presets — reveal, eclipse, split and rise — chosen through the variant prop.",
     descriptionZh:
-      "在浅色与深色外观之间切换的四种顺滑方式：reveal、eclipse、split 与 rise。",
+      "一个浅色/深色切换控件，通过 variant 属性选择 reveal、eclipse、split、rise 四种过渡。",
     type: "registry:ui",
     category: "开关",
     dependencies: ["lucide-react"],
     registryDependencies: ["@uiora/button", "@uiora/cx"],
-    files: ui("theme-switch"),
+    files: ui("theme-switcher"),
     whenToUse:
-      "A light and dark appearance toggle in a header or settings panel. It is controlled: the page owns the theme and can run its own view transition on change.",
+      "A light and dark appearance toggle in a header or settings panel. It is controlled: the page owns the theme and can run its own view transition on change. Choose the transition with the variant prop.",
     whenToUseZh:
-      "放在页头或设置面板里的浅色/深色外观切换。组件受控：主题由页面持有，可在切换时运行页面自己的视图过渡。",
-  },
-  {
-    name: "theme-switch-rise",
-    title: "Theme Switch Rise",
-    description: "The next appearance rises into place.",
-    descriptionZh: "下一种外观自下方升起就位。",
-    type: "registry:ui",
-    category: "开关",
-    registryDependencies: ["@uiora/theme-switch"],
-    files: ui("theme-switch-rise"),
-    whenToUse:
-      "The rise transition of the theme toggle on its own. Use the full `theme-switch` when the reader should pick among all variants.",
-    whenToUseZh:
-      "单独使用主题切换的 rise 变体。需要让用户在所有变体中选择时用完整的 theme-switch。",
-  },
-  {
-    name: "theme-switch-split",
-    title: "Theme Switch Split",
-    description: "The next appearance opens from a slim center seam.",
-    descriptionZh: "下一种外观从中央细缝向两侧展开。",
-    type: "registry:ui",
-    category: "开关",
-    registryDependencies: ["@uiora/theme-switch"],
-    files: ui("theme-switch-split"),
-    whenToUse:
-      "The split transition of the theme toggle on its own. Use the full `theme-switch` when the reader should pick among all variants.",
-    whenToUseZh:
-      "单独使用主题切换的 split 变体。需要让用户在所有变体中选择时用完整的 theme-switch。",
+      "放在页头或设置面板里的浅色/深色外观切换。组件受控：主题由页面持有，可在切换时运行页面自己的视图过渡。过渡方式由 variant 属性选择。",
   },
   {
     name: "slot-text",

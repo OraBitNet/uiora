@@ -72,14 +72,15 @@ function Label({ text }: { text: string }) {
       const current = node.textContent;
       const next = Math.ceil(entry.borderBoxSize?.[0]?.inlineSize ?? node.offsetWidth);
       if (next && !reduced && measured.current !== null && measured.current !== current)
-        animate(width, next, motionTokens.spring.morph);
+        animate(width, next, { type: "spring", visualDuration: 0.24, bounce: 0 });
       else width.jump(next || "auto");
       measured.current = next ? current : null;
     });
     observer.observe(node);
     return () => observer.disconnect();
   }, [reduced, width]);
-  const enter: Transition = { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
+  // The reference gallery tunes this label a touch tighter than the shared presets, so the timing is local here.
+  const enter: Transition = { duration: 0.18, ease: [...motionTokens.ease.enter] };
   return (
     <motion.span className={styles.label} style={{ width }}>
       <span ref={measure} className={styles.measure} aria-hidden="true">
@@ -91,7 +92,7 @@ function Label({ text }: { text: string }) {
           className={styles.text}
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          exit={{ opacity: 0, transition: { duration: reduced ? 0 : motionTokens.duration.exit } }}
+          exit={{ opacity: 0, transition: { duration: reduced ? 0 : 0.12 } }}
           transition={reduced ? { duration: 0 } : enter}
         >
           {text}
