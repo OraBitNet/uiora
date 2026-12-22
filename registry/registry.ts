@@ -126,6 +126,20 @@ const block = (name: string): RegistryFile[] => [
   },
 ];
 
+/** 特殊组件与普通组件同构，只是落在 special/ 分段目录下。 */
+const special = (name: string): RegistryFile[] => [
+  {
+    path: `registry/uiora/special/${name}/${name}.tsx`,
+    target: `components/uiora/special/${name}/${name}.tsx`,
+    type: "registry:ui",
+  },
+  {
+    path: `registry/uiora/special/${name}/${name}.module.css`,
+    target: `components/uiora/special/${name}/${name}.module.css`,
+    type: "registry:file",
+  },
+];
+
 export const registry: RegistryItem[] = [
   {
     name: "foundation",
@@ -3034,6 +3048,85 @@ export const registry: RegistryItem[] = [
       "No results, offline, inbox zero, and missing-page moments with one illustration language. Use empty-state for a simpler single state and skeleton while content is loading.",
     whenToUseZh:
       "需要统一插画语言的搜索无结果、离线、收件箱清零与页面不存在场景。更简单的单一空态用 empty-state；内容加载中用 skeleton。",
+  },
+  {
+    name: "status-dot",
+    title: "Status Dot",
+    description:
+      "A small status mark for online, busy, away, degraded or offline; each state has its own shape, a calm pulse while live, and a label that morphs without a width jump.",
+    descriptionZh:
+      "小型状态标记，覆盖在线、忙碌、离开、降级与离线；每种状态各有形状，在线时带平静脉冲，标签切换时宽度不跳动。",
+    type: "registry:ui",
+    category: "活动",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("status-dot"),
+    whenToUse:
+      "Presence next to a person's name or avatar, or service and device health in a list or header. Use `badge` for a labelled status pill with a background; use `alert` when the status needs explanation or an action.",
+    whenToUseZh:
+      "用在人名或头像旁表示在线状态，或在列表、页头里表示服务与设备健康。需要带背景的标签式状态用 badge；状态需要说明或操作时用 alert。",
+  },
+  {
+    name: "theme-switch",
+    title: "Theme Switch",
+    description:
+      "Four smooth ways to move between light and dark appearance: reveal, eclipse, split and rise.",
+    descriptionZh:
+      "在浅色与深色外观之间切换的四种顺滑方式：reveal、eclipse、split 与 rise。",
+    type: "registry:ui",
+    category: "开关",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/button", "@uiora/cx"],
+    files: ui("theme-switch"),
+    whenToUse:
+      "A light and dark appearance toggle in a header or settings panel. It is controlled: the page owns the theme and can run its own view transition on change.",
+    whenToUseZh:
+      "放在页头或设置面板里的浅色/深色外观切换。组件受控：主题由页面持有，可在切换时运行页面自己的视图过渡。",
+  },
+  {
+    name: "theme-switch-rise",
+    title: "Theme Switch Rise",
+    description: "The next appearance rises into place.",
+    descriptionZh: "下一种外观自下方升起就位。",
+    type: "registry:ui",
+    category: "开关",
+    registryDependencies: ["@uiora/theme-switch"],
+    files: ui("theme-switch-rise"),
+    whenToUse:
+      "The rise transition of the theme toggle on its own. Use the full `theme-switch` when the reader should pick among all variants.",
+    whenToUseZh:
+      "单独使用主题切换的 rise 变体。需要让用户在所有变体中选择时用完整的 theme-switch。",
+  },
+  {
+    name: "theme-switch-split",
+    title: "Theme Switch Split",
+    description: "The next appearance opens from a slim center seam.",
+    descriptionZh: "下一种外观从中央细缝向两侧展开。",
+    type: "registry:ui",
+    category: "开关",
+    registryDependencies: ["@uiora/theme-switch"],
+    files: ui("theme-switch-split"),
+    whenToUse:
+      "The split transition of the theme toggle on its own. Use the full `theme-switch` when the reader should pick among all variants.",
+    whenToUseZh:
+      "单独使用主题切换的 split 变体。需要让用户在所有变体中选择时用完整的 theme-switch。",
+  },
+  {
+    name: "slot-text",
+    title: "Slot Text",
+    description:
+      "Text and numbers that spin into their new value on staggered slot machine reels.",
+    descriptionZh: "文字与数字像老虎机滚轮一样依次滚动到新值。",
+    type: "registry:ui",
+    kind: "special",
+    category: "文本效果",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: special("slot-text"),
+    whenToUse:
+      "Prices, stats and launch moments where a number or short label changes and deserves a beat. Use `animated-counter` for a figure that rolls when scrolled into view; use plain text when nothing changes.",
+    whenToUseZh:
+      "价格、统计与发布时刻，数值或短标签变化时值得给一拍。进入视口才滚动的数字用 animated-counter；内容不变时用普通文本。",
   },
 ];
 
