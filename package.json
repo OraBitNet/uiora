@@ -1,6 +1,5 @@
 {
   "name": "uiora",
-  "version": "0.1.0",
   "private": true,
   "description": "uiora - an open source React component library distributed as a shadcn registry.",
   "license": "MIT",
@@ -28,7 +27,6 @@
     "check:registry": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-registry.mjs",
     "check:install": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/test-install.mjs",
     "check:artifacts": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/check-public-artifacts.mjs",
-    "release:diff": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/diff-release.mjs",
     "migrate:shadcn": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON scripts/migrate-from-shadcn.mjs",
     "check:validate": "npm run registry:build && shadcn registry validate ./public/r/registry.json",
     "check": "npm run typecheck && npm run lint && npm run test && npm run check:registry && npm run check:install && npm run check:validate && npm run check:artifacts"

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "callbacks": [],
+  "state": {
+    "owner": "component",
+    "description": "Track selection, playback, seek, volume, and mute are internal player state. The component takes no props and exposes no controlled state.",
+    "controlledProps": []
+  },
+  "failure": {
+    "default": "Browsers can block audible playback until a user gesture. The player keeps its controls available and surfaces the paused state when play() is rejected; every subsequent transport or playlist click starts playback.",
+    "retry": "Press Play or choose a track to retry after autoplay is blocked.",
+    "notes": "The demo loops are generated as WAV blobs in the browser. Replace the data file with real audio URLs before production use."
+  },
+  "data": {
+    "demoFiles": ["registry/uiora/blocks/media-player/media-player.data.ts"],
+    "mustReplace": true,
+    "notes": "The sample tracks and cover paths live in media-player.data.ts. Replace them with your own media; covers resolve from /media/photos in the demo site."
+  }
+}

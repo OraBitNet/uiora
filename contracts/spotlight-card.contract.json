@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "callbacks": [],
+  "state": {
+    "owner": "component",
+    "description": "Pointer position and the active spotlight are internal visual state. The component exposes no controlled props and requires no callbacks.",
+    "controlledProps": []
+  },
+  "failure": {
+    "default": "The card has no async work or callbacks, so it cannot fail during integration. When pointer tracking is unavailable, on touch devices, or when spotlight={false}, all content still renders on a static surface.",
+    "notes": "The spotlight is decorative and aria-hidden. For reduced-motion contexts, pass spotlight={false}; the CSS media query only removes the opacity transition."
+  },
+  "data": {
+    "demoFiles": [],
+    "mustReplace": false,
+    "notes": "No demo data is bundled."
+  }
+}

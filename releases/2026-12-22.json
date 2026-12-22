@@ -1,0 +1,86 @@
+{
+  "id": "2026-12-22",
+  "date": "2026-12-22",
+  "summary": "全部组件并入公开仓库：原先的 Pro 组件统一以免费、公开、可直接安装的方式分发。",
+  "contentHash": "e6b8ff110ed775d5514584d83925232b8de31d30cda4f98dacb04984877af4f3",
+  "changes": [
+    {
+      "item": "distribution",
+      "kind": "platform",
+      "type": "changed",
+      "title": "统一为公开 registry",
+      "body": "移除 tier 与私有 Pro 分发链路。所有条目都通过 @uiora 安装，源码、文档与预览公开可见。",
+      "action": "none",
+      "files": []
+    },
+    {
+      "item": "spotlight-card",
+      "kind": "component",
+      "type": "added",
+      "title": "新增 Spotlight Card",
+      "body": "带跟随指针高光效果的卡片容器，支持 neutral / accent 语气与可关闭的 spotlight。",
+      "action": "none",
+      "files": [
+        "registry/uiora/spotlight-card/spotlight-card.tsx",
+        "registry/uiora/spotlight-card/spotlight-card.module.css"
+      ]
+    },
+    {
+      "item": "media-player",
+      "kind": "block",
+      "type": "added",
+      "title": "新增 Media Player",
+      "body": "包含播放控制、进度与媒体信息展示的完整媒体播放区块。",
+      "action": "none",
+      "files": [
+        "registry/uiora/blocks/media-player/media-player.tsx",
+        "registry/uiora/blocks/media-player/media-player.module.css",
+        "registry/uiora/blocks/media-player/media-player.data.ts"
+      ]
+    },
+    {
+      "item": "sidebar",
+      "kind": "block",
+      "type": "added",
+      "title": "新增 Sidebar",
+      "body": "工作台、收件箱与文档三种形态的应用侧栏区块，包含可复用的 sidebar primitives。",
+      "action": "none",
+      "files": [
+        "registry/uiora/blocks/sidebar/sidebar.tsx",
+        "registry/uiora/blocks/sidebar/sidebar.module.css",
+        "registry/uiora/blocks/sidebar/sidebar.data.ts",
+        "registry/uiora/blocks/sidebar/sidebar-primitives.tsx",
+        "registry/uiora/blocks/sidebar/sidebar-rail.tsx",
+        "registry/uiora/blocks/sidebar/workspace-sidebar.tsx",
+        "registry/uiora/blocks/sidebar/inbox-sidebar.tsx",
+        "registry/uiora/blocks/sidebar/docs-sidebar.tsx"
+      ]
+    },
+    {
+      "item": "search-results",
+      "kind": "block",
+      "type": "added",
+      "title": "新增 Search Results",
+      "body": "带筛选、分组与空状态的搜索结果页区块。",
+      "action": "none",
+      "files": [
+        "registry/uiora/blocks/search-results/search-results.tsx",
+        "registry/uiora/blocks/search-results/search-results.module.css",
+        "registry/uiora/blocks/search-results/search-results.data.ts"
+      ]
+    },
+    {
+      "item": "selection-toolbar",
+      "kind": "block",
+      "type": "added",
+      "title": "新增 Selection Toolbar",
+      "body": "跟随文本选择出现、带常用批量操作的浮动工具栏区块。",
+      "action": "none",
+      "files": [
+        "registry/uiora/blocks/selection-toolbar/selection-toolbar.tsx",
+        "registry/uiora/blocks/selection-toolbar/selection-toolbar.module.css",
+        "registry/uiora/blocks/selection-toolbar/selection-toolbar.data.ts"
+      ]
+    }
+  ]
+}

@@ -51,7 +51,7 @@ Issue / 需求
   → PR（文档改动在 uiora-web 同步开 PR）
   → Review
   → Squash Merge
-  → 发布（版本、CHANGELOG、tag、同步站点）
+  → 发布（CHANGELOG、同步站点）
   → 安装冒烟
 ```
 
@@ -184,27 +184,22 @@ PR 标题与最终 squash 提交一致。描述必须包含：
 
 CI 由 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 执行 `npm run check` 与 `npm run registry:build`。分支保护开启后，这两项应设为必需检查。站点构建与文档校验属于 uiora-web 的 CI。
 
-## 7. 发布与版本
+## 7. 发布
 
-版本号遵循 Semantic Versioning：
-
-| 变更 | 版本 |
-| --- | --- |
-| 删除组件、删除/重命名 token、新增必填属性 | major |
-| 新组件、新可选属性、新 token、新文档页 | minor |
-| 缺陷修复、可访问性修复、样式修复、依赖补丁 | patch |
+registry 采用滚动发布：`public/r/<name>.json` 永远指向最新内容，不设置版本号，也不生成版本目录。变更记录按日期归档到 `releases/<date>.json`。
 
 发布步骤：
 
 1. 确认 `main` 的 CI 全绿
-2. 更新 `CHANGELOG.md` 与 `package.json` 版本号
+2. 更新 `CHANGELOG.md` 与 `releases/<date>.json`
 3. 运行 `npm run check` 与 `npm run registry:build`
 4. 检查 `public/r/*.json` 的 item 数量与内容
-5. 创建 tag（如 `v0.2.0`）
-6. 推送 `main` 与 tag
-7. 在 uiora-web 同步该 tag 的 registry（`npm run sync:registry -- --from <path>` 或切到对应提交），确认站点与文档一致
-8. 在全新 Next.js 与 Vite 项目里各安装一次组件，确认真实安装路径
-9. 发布说明引用 CHANGELOG
+5. 推送 `main`，记录本次发布的 commit SHA
+6. 在 uiora-web 同步该提交的 registry（`npm run sync:registry -- --from <path>` 或切到对应提交），确认站点与文档一致
+7. 在全新 Next.js 与 Vite 项目里各安装一次组件，确认真实安装路径
+8. 发布说明引用 CHANGELOG
+
+发布不使用 Git tag；追溯以 `releases/<date>.json` 与发布 commit SHA 为准。
 
 ### 回滚
 

@@ -17,6 +17,6 @@ export const faqExampleItems: FaqItem[] = [
   { question: "Which frameworks are supported?", answer: "Uiora targets React 19 and Next.js 16. The components are client components and also run in Vite and React Router apps.", category: "Technical" },
   { question: "How do I install a component?", answer: "Run the shadcn CLI with the component name, or copy the files by hand. Each page lists the packages it needs.", category: "Technical" },
   { question: "How do updates work?", answer: "New components and fixes ship in small releases. Run the CLI again to pull the latest version of anything you installed.", category: "Technical" },
-  { question: "Can I use Uiora in client projects?", answer: "Yes. Free components are MIT licensed, and a Pro license covers commercial work for you or your team.", category: "Licensing" },
-  { question: "What happens when my plan ends?", answer: "You keep every component you installed. Renewing only matters for new releases and updates.", category: "Licensing" },
+  { question: "Can I use Uiora in client projects?", answer: "Yes. Every component is MIT licensed, so you can use it in personal and commercial work.", category: "Licensing" },
+  { question: "Do I need to pay for updates?", answer: "No. Components and fixes ship in public releases, and running the CLI again pulls the latest version for free.", category: "Licensing" },
 ];

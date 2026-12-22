@@ -57,8 +57,8 @@ const ITEM_TYPES = new Set([
 ]);
 const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
 const KINDS = new Set(["component", "special", "block", "screen"]);
-const TIERS = new Set(["free", "pro"]);
 const STATUSES = new Set(["stable", "beta", "experimental"]);
+const CONTRACT_STATE_OWNERS = new Set(["component", "consumer", "shared"]);
 const CATEGORIES = new Set([
   "基础",
   "选择",
@@ -133,6 +133,89 @@ async function resolveRelative(fromFile, specifier) {
   return null;
 }
 
+function validateContract(where, contract) {
+  if (!contract || typeof contract !== "object" || Array.isArray(contract)) {
+    fail(`${where}: 接入契约必须是 JSON 对象`);
+    return;
+  }
+  if (contract.schemaVersion !== 1) {
+    fail(`${where}: 接入契约 schemaVersion 必须是 1`);
+  }
+  if (!Array.isArray(contract.callbacks)) {
+    fail(`${where}: 接入契约 callbacks 必须是数组`);
+  } else {
+    for (const callback of contract.callbacks) {
+      if (!callback || typeof callback !== "object") {
+        fail(`${where}: 接入契约 callbacks 含非法条目`);
+        continue;
+      }
+      if (
+        typeof callback.name !== "string" ||
+        !/^[A-Za-z_$][A-Za-z0-9_$]*$/.test(callback.name)
+      ) {
+        fail(`${where}: 接入契约 callback.name 不合法（${callback.name}）`);
+      }
+      if (typeof callback.signature !== "string" || !callback.signature.trim()) {
+        fail(`${where}: 接入契约 ${callback.name} 缺少 signature`);
+      }
+      if (typeof callback.description !== "string" || !callback.description.trim()) {
+        fail(`${where}: 接入契约 ${callback.name} 缺少 description`);
+      }
+      if (callback.required !== undefined && typeof callback.required !== "boolean") {
+        fail(`${where}: 接入契约 ${callback.name} 的 required 必须是布尔值`);
+      }
+    }
+  }
+  const state = contract.state;
+  if (!state || typeof state !== "object" || Array.isArray(state)) {
+    fail(`${where}: 接入契约缺少 state`);
+  } else {
+    if (!CONTRACT_STATE_OWNERS.has(state.owner)) {
+      fail(`${where}: 接入契约 state.owner 必须是 component / consumer / shared`);
+    }
+    if (typeof state.description !== "string" || !state.description.trim()) {
+      fail(`${where}: 接入契约缺少 state.description`);
+    }
+    if (
+      state.controlledProps !== undefined &&
+      (!Array.isArray(state.controlledProps) ||
+        state.controlledProps.some((prop) => typeof prop !== "string" || !prop.trim()))
+    ) {
+      fail(`${where}: 接入契约 state.controlledProps 必须是非空字符串数组`);
+    }
+  }
+  const failure = contract.failure;
+  if (!failure || typeof failure !== "object" || Array.isArray(failure)) {
+    fail(`${where}: 接入契约缺少 failure`);
+  } else {
+    if (typeof failure.default !== "string" || !failure.default.trim()) {
+      fail(`${where}: 接入契约缺少 failure.default`);
+    }
+    for (const key of ["retry", "notes"]) {
+      if (failure[key] !== undefined && typeof failure[key] !== "string") {
+        fail(`${where}: 接入契约 failure.${key} 必须是字符串`);
+      }
+    }
+  }
+  const data = contract.data;
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    fail(`${where}: 接入契约缺少 data`);
+  } else {
+    if (
+      !Array.isArray(data.demoFiles) ||
+      data.demoFiles.some((file) => typeof file !== "string" || !file.trim())
+    ) {
+      fail(`${where}: 接入契约 data.demoFiles 必须是字符串数组`);
+    }
+    if (typeof data.mustReplace !== "boolean") {
+      fail(`${where}: 接入契约 data.mustReplace 必须是布尔值`);
+    }
+    if (data.notes !== undefined && typeof data.notes !== "string") {
+      fail(`${where}: 接入契约 data.notes 必须是字符串`);
+    }
+  }
+}
+
 const names = new Set();
 
 for (const item of registry) {
@@ -152,9 +235,6 @@ for (const item of registry) {
   const kind = kindOf(item);
   if (item.kind !== undefined && !KINDS.has(item.kind)) {
     fail(`${where}: kind 非法（应为 component / special / block / screen）`);
-  }
-  if (item.tier !== undefined && !TIERS.has(item.tier)) {
-    fail(`${where}: tier 非法（应为 free / pro）`);
   }
   if (item.status !== undefined && !STATUSES.has(item.status)) {
     fail(`${where}: status 非法（应为 stable / beta / experimental）`);
@@ -187,6 +267,15 @@ for (const item of registry) {
   }
   if ((kind === "block" || kind === "screen") && !(item.sampleData ?? []).length) {
     fail(`${where}: ${kind} 必须提供 sampleData，否则安装后是空白`);
+  }
+  if (item.contract && !(await exists(item.contract))) {
+    fail(`${where}: 缺少接入契约文件 ${item.contract}`);
+  } else if (item.contract) {
+    try {
+      validateContract(where, JSON.parse(await read(item.contract)));
+    } catch {
+      fail(`${where}: 接入契约不是合法 JSON（${item.contract}）`);
+    }
   }
 
   if (!item.title?.trim()) fail(`${where}: 缺少 title`);

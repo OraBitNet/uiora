@@ -1,7 +1,7 @@
 {
-  "version": "0.1.0",
+  "id": "2026-12-13",
   "date": "2026-12-13",
-  "summary": "平台化改造的基线版本：注册表引入 kind 与 tier，产物支持版本钉定。",
+  "summary": "平台化改造的基线：注册表引入 kind 与 tier 字段。",
   "contentHash": null,
   "contentHashNote": "legacy：本版本早于内容哈希机制，未固化可验证的 manifest 哈希。",
   "changes": [

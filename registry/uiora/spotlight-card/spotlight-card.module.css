@@ -1,0 +1,49 @@
+.card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--foreground);
+}
+
+.accent {
+  --spot-color: var(--accent);
+}
+
+.neutral {
+  --spot-color: var(--foreground);
+}
+
+.spot {
+  position: absolute;
+  left: var(--spot-x, 50%);
+  top: var(--spot-y, 50%);
+  z-index: -1;
+  inline-size: 22rem;
+  block-size: 22rem;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--spot-color) 22%, transparent);
+  filter: blur(56px);
+  opacity: 0;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  transition: opacity var(--duration-standard) var(--ease-standard);
+}
+
+.card[data-active] .spot {
+  opacity: 1;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spot {
+    transition: none;
+  }
+}

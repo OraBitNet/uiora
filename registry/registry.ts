@@ -11,11 +11,34 @@ export type RegistryFileType = "registry:ui" | "registry:file" | "registry:lib";
 /** 交付形态，与 category（主题分类）正交。 */
 export type RegistryKind = "component" | "special" | "block" | "screen";
 
-/** 授权层级：free 进公开产物，pro 只进私有仓库产物。 */
-export type RegistryTier = "free" | "pro";
-
 /** 成熟度：stable 必须有可自动验证的 a11y 与键盘测试，beta / experimental 按覆盖程度递降。 */
 export type RegistryStatus = "stable" | "beta" | "experimental";
+
+/** 条目的接入契约；block / screen 必须提供。 */
+export interface RegistryContract {
+  schemaVersion: 1;
+  callbacks: Array<{
+    name: string;
+    signature: string;
+    required?: boolean;
+    description: string;
+  }>;
+  state: {
+    owner: "component" | "consumer" | "shared";
+    description: string;
+    controlledProps?: string[];
+  };
+  failure: {
+    default: string;
+    retry?: string;
+    notes?: string;
+  };
+  data: {
+    demoFiles: string[];
+    mustReplace: boolean;
+    notes?: string;
+  };
+}
 
 /** 依赖只能从低层级引用高层级，数值越大越复合。 */
 export const KIND_LEVEL: Record<RegistryKind, number> = {
@@ -51,10 +74,10 @@ export interface RegistryItem {
   type: "registry:ui" | "registry:block" | "registry:file" | "registry:lib";
   /** 交付形态，缺省为 component。 */
   kind?: RegistryKind;
-  /** 授权层级，缺省为 free。 */
-  tier?: RegistryTier;
   /** 成熟度，缺省为 beta。 */
   status?: RegistryStatus;
+  /** 接入契约 JSON 的仓库相对路径；block / screen 必须提供。 */
+  contract?: string;
   /** block / screen 的示例数据文件，保证安装后不是空白。 */
   sampleData?: string[];
   category:
@@ -2687,7 +2710,6 @@ export const registry: RegistryItem[] = [
     kind: "block",
     status: "stable",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
       "@uiora/avatar",
@@ -2715,7 +2737,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
       "@uiora/avatar",
@@ -2741,7 +2762,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
       "@uiora/badge",
@@ -2771,7 +2791,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
       "@uiora/animated-counter",
@@ -2798,7 +2817,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
       "@uiora/animated-counter",
@@ -2826,7 +2844,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: ["@uiora/button", "@uiora/switch"],
     files: block("spend-alert"),
@@ -2846,7 +2863,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
       "@uiora/animated-counter",
@@ -2871,7 +2887,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
       "@uiora/button",
@@ -2896,7 +2911,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "设置",
-    tier: "free",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
       "@uiora/avatar",
@@ -2923,7 +2937,6 @@ export const registry: RegistryItem[] = [
     type: "registry:block",
     kind: "block",
     category: "媒体",
-    tier: "free",
     status: "beta",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
@@ -2943,7 +2956,6 @@ export const registry: RegistryItem[] = [
       "随滚动折叠为紧凑栏的项目页头，带计数滚动的标签页与完整项目元数据。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     status: "stable",
     category: "应用外壳",
     dependencies: [
@@ -2984,7 +2996,6 @@ export const registry: RegistryItem[] = [
       "完整的键盘驱动命令面板，带搜索、分组结果、图标与快捷键。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     status: "stable",
     category: "应用外壳",
     dependencies: ["motion", "lucide-react"],
@@ -3007,7 +3018,6 @@ export const registry: RegistryItem[] = [
       "铃铛触发的通知浮层，带未读状态、可展开行与批量操作。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     status: "stable",
     category: "应用外壳",
     dependencies: ["@radix-ui/react-popover", "motion", "lucide-react"],
@@ -3030,7 +3040,6 @@ export const registry: RegistryItem[] = [
       "同一幅插画在四个空状态间形变，并用可键盘操作的标签页切换。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     status: "stable",
     category: "应用外壳",
     dependencies: ["motion", "lucide-react"],
@@ -3109,7 +3118,6 @@ export const registry: RegistryItem[] = [
       "三种布局的网站页脚：带订阅表单的链接分栏、单行简洁版，以及超大品牌标识从底边上浮淡出的收尾版。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     category: "导航",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
@@ -3134,7 +3142,6 @@ export const registry: RegistryItem[] = [
       "进入视口时数字滚动到位的亮眼指标带，可在纯数字行与插画世界地图之间切换。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     category: "图表",
     dependencies: ["motion"],
     registryDependencies: [
@@ -3164,7 +3171,6 @@ export const registry: RegistryItem[] = [
       "并排展示两个套餐，带计费周期切换、特性数量动画、仅看差异筛选与选中套餐高亮。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     category: "表格",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
@@ -3189,7 +3195,6 @@ export const registry: RegistryItem[] = [
       "无限滚动的客户 Logo 走马灯，悬停暂停、无缝循环，并可手动播放或暂停。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     category: "媒体",
     dependencies: ["lucide-react"],
     registryDependencies: [
@@ -3212,7 +3217,6 @@ export const registry: RegistryItem[] = [
       "三种布局的收尾行动号召：带头像的居中版、与安装步骤卡并排的分栏版，以及可关闭的横幅版。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     category: "卡片",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
@@ -3236,7 +3240,6 @@ export const registry: RegistryItem[] = [
       "常见问题区块：手风琴、双栏分类，以及实时筛选的可搜索布局。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     category: "展开",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
@@ -3261,7 +3264,6 @@ export const registry: RegistryItem[] = [
       "三种布局的联系区块：校验后变形成确认态的表单、带变形详情面板的渠道列表，以及显示当地实时时间的办公室卡片。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     category: "文本输入",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
@@ -3289,7 +3291,6 @@ export const registry: RegistryItem[] = [
       "响应式对比表格：高亮列固定、变窄时折叠为堆叠布局，并允许读者选择显示哪些列。",
     type: "registry:block",
     kind: "block",
-    tier: "free",
     category: "表格",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: [
@@ -3303,6 +3304,136 @@ export const registry: RegistryItem[] = [
     whenToUseZh:
       "在多个属性上比较若干产品、套餐或竞品。两个带价格的套餐用 plan-comparison；可排序记录用 data-table。",
   },
+  {
+    name: "spotlight-card",
+    title: "Spotlight Card",
+    description:
+      "A card whose surface follows the pointer with a soft accent spotlight.",
+    descriptionZh:
+      "表面跟随指针移动、带柔和强调色聚光的卡片。",
+    type: "registry:ui",
+    kind: "component",
+    status: "beta",
+    contract: "contracts/spotlight-card.contract.json",
+    category: "卡片",
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("spotlight-card"),
+    whenToUse:
+      "A small number of premium surfaces that need to feel alive, such as a pricing highlight or a featured case study. Use `card` for static content and lists; do not use the spotlight on every card, because constant motion competes with the content.",
+    whenToUseZh:
+      "少量需要“活起来”的重点面板，例如定价高亮、精选案例。静态内容与列表用 card；不要给每张卡片都加聚光，持续运动会和内容抢注意力。",
+  },
+  {
+    name: "media-player",
+    title: "Media Player",
+    description:
+      "An audio player with cover art, a three-track playlist, seek, skip, and volume with mute.",
+    descriptionZh:
+      "带封面、三首曲目列表、进度跳转、上一首/下一首与音量静音控制的音频播放器。",
+    type: "registry:block",
+    kind: "block",
+    status: "beta",
+    contract: "contracts/media-player.contract.json",
+    category: "媒体",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("media-player"),
+    sampleData: ["registry/uiora/blocks/media-player/media-player.data.ts"],
+    whenToUse:
+      "A small audio collection such as a podcast, sample pack, or playlist that needs transport, seek, volume, and a visible queue. Use a compact now-playing widget when the queue is secondary; use a recorder when people need to capture audio.",
+    whenToUseZh:
+      "播客、采样包或播放列表等小型音频集合，需要播放控制、进度、音量与可见队列时使用。队列次要时用紧凑的正在播放组件；需要录制音频时用录音组件。",
+  },
+  {
+    name: "sidebar",
+    title: "Sidebar",
+    description:
+      "A set of four application sidebars: a compact navigation rail, a workspace navigator, an inbox, and a documentation tree with an outline.",
+    descriptionZh:
+      "四种应用侧栏：紧凑导航栏、工作区导航、收件箱，以及带文章大纲的文档树。",
+    type: "registry:block",
+    kind: "block",
+    status: "beta",
+    contract: "contracts/sidebar.contract.json",
+    category: "应用外壳",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: [
+      ...block("sidebar"),
+      {
+        path: "registry/uiora/blocks/sidebar/sidebar-primitives.tsx",
+        target: "components/uiora/blocks/sidebar/sidebar-primitives.tsx",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/blocks/sidebar/sidebar-rail.tsx",
+        target: "components/uiora/blocks/sidebar/sidebar-rail.tsx",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/blocks/sidebar/workspace-sidebar.tsx",
+        target: "components/uiora/blocks/sidebar/workspace-sidebar.tsx",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/blocks/sidebar/inbox-sidebar.tsx",
+        target: "components/uiora/blocks/sidebar/inbox-sidebar.tsx",
+        type: "registry:file",
+      },
+      {
+        path: "registry/uiora/blocks/sidebar/docs-sidebar.tsx",
+        target: "components/uiora/blocks/sidebar/docs-sidebar.tsx",
+        type: "registry:file",
+      },
+    ],
+    sampleData: ["registry/uiora/blocks/sidebar/sidebar.data.ts"],
+    whenToUse:
+      "Persistent application navigation across a workspace: choose the rail for compact global navigation, the workspace sidebar for projects and favorites, the inbox for message triage, and the docs sidebar for a documentation tree with an article outline.",
+    whenToUseZh:
+      "工作区中的常驻应用导航：全局导航用紧凑栏，项目与收藏用工作区侧栏，消息处理用收件箱，文档阅读用带文章大纲的文档树。",
+  },
+  {
+    name: "search-results",
+    title: "Search Results",
+    description:
+      "A faceted workspace search page with suggestions, filter chips, mixed doc, person and file results, keyboard navigation and a preview pane.",
+    descriptionZh:
+      "带搜索建议、筛选标签、文档/成员/文件混合结果、键盘导航与预览面板的工作区搜索页。",
+    type: "registry:block",
+    kind: "block",
+    status: "beta",
+    contract: "contracts/search-results.contract.json",
+    category: "应用外壳",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("search-results"),
+    sampleData: ["registry/uiora/blocks/search-results/search-results.data.ts"],
+    whenToUse:
+      "A full search page for a workspace or knowledge base that returns several kinds of content at once and lets people narrow by type, team and edit date before opening a result.",
+    whenToUseZh:
+      "需要同时返回多种内容的工作区或知识库完整搜索页；可按类型、团队与编辑时间收窄范围，并在打开前预览结果。",
+  },
+  {
+    name: "selection-toolbar",
+    title: "Selection Toolbar",
+    description:
+      "A floating bulk action bar with a rolling selection count, inline actions and a clear control.",
+    descriptionZh:
+      "带滚动计数、批量操作与清除按钮的悬浮选择工具条。",
+    type: "registry:block",
+    kind: "block",
+    status: "beta",
+    contract: "contracts/selection-toolbar.contract.json",
+    category: "应用外壳",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: block("selection-toolbar"),
+    sampleData: ["registry/uiora/blocks/selection-toolbar/selection-toolbar.data.ts"],
+    whenToUse:
+      "Bulk actions for checkbox-selectable tables and grids. Show it only while items are selected and place it near the collection, for example fixed at the bottom center.",
+    whenToUseZh:
+      "复选框可选的表格与网格的批量操作。仅在有选中项时显示，并靠近集合放置，例如固定在底部居中。",
+  },
 ];
 
 export function getRegistryItem(name: string): RegistryItem | undefined {
@@ -3312,11 +3443,6 @@ export function getRegistryItem(name: string): RegistryItem | undefined {
 /** 读取 kind，未声明时视为 component。 */
 export function kindOf(item: RegistryItem): RegistryKind {
   return item.kind ?? "component";
-}
-
-/** 读取 tier，未声明时视为 free。 */
-export function tierOf(item: RegistryItem): RegistryTier {
-  return item.tier ?? "free";
 }
 
 /** 读取成熟度，未声明时视为 beta。 */

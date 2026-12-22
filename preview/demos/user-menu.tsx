@@ -29,7 +29,7 @@ export function Account() {
 
   return (
     <UserMenu
-      user={{ name: "林清", email: "linqing@orabit.net", plan: "Pro" }}
+      user={{ name: "林清", email: "linqing@orabit.net", plan: "Team" }}
       showName
       theme={theme}
       onThemeChange={setTheme}
