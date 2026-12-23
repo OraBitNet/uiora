@@ -65,7 +65,14 @@ export interface RegistryFile {
   type: RegistryFileType;
 }
 
+export type PreviewStrategy = "inline" | "isolated" | "screen";
+
+export interface PreviewConfig {
+  strategy?: PreviewStrategy;
+}
+
 export interface RegistryItem {
+  preview?: PreviewConfig;
   name: string;
   title: string;
   description: string;
@@ -149,7 +156,100 @@ const block = (name: string): RegistryFile[] => [
   },
 ];
 
+const screen = (name: string): RegistryFile[] => [
+  { path: "registry/uiora/screen/" + name + "/" + name + ".tsx", target: "components/uiora/screen/" + name + "/" + name + ".tsx", type: "registry:ui" },
+  { path: "registry/uiora/screen/" + name + "/" + name + ".module.css", target: "components/uiora/screen/" + name + "/" + name + ".module.css", type: "registry:file" },
+  { path: "registry/uiora/screens/crm/crm-workspace.tsx", target: "components/uiora/screens/crm/crm-workspace.tsx", type: "registry:file" },
+  { path: "registry/uiora/screens/crm/crm-workspace.module.css", target: "components/uiora/screens/crm/crm-workspace.module.css", type: "registry:file" },
+  { path: "registry/uiora/screens/crm/crm.data.ts", target: "components/uiora/screens/crm/crm.data.ts", type: "registry:file" },
+];
+
 export const registry: RegistryItem[] = [
+  {
+    name: "crm-contacts",
+    title: "CRM Contacts",
+    description: "A complete contacts workspace with saved views, filters, sorting, selection, and record activity.",
+    descriptionZh: "完整的联系人工作区，包含保存视图、筛选、排序、批量选择和记录活动。",
+    type: "registry:ui",
+    kind: "screen",
+    preview: { strategy: "screen" },
+    status: "beta",
+    category: "应用外壳",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/button", "@uiora/avatar"],
+    files: screen("crm-contacts"),
+    sampleData: ["registry/uiora/screens/crm/crm.data.ts"],
+    whenToUse: "A full CRM screen for managing people, saved views, relationship status, owners, and recent activity.",
+    whenToUseZh: "用于管理联系人、保存视图、关系状态、负责人和最近活动的完整 CRM 屏幕。",
+  },
+  {
+    name: "crm-companies",
+    title: "CRM Companies",
+    description: "A company workspace with account records, owners, stages, revenue, and linked contacts.",
+    descriptionZh: "公司工作区，包含账户记录、负责人、阶段、收入和关联联系人。",
+    type: "registry:ui",
+    kind: "screen",
+    preview: { strategy: "screen" },
+    status: "beta",
+    category: "应用外壳",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/button", "@uiora/avatar"],
+    files: screen("crm-companies"),
+    sampleData: ["registry/uiora/screens/crm/crm.data.ts"],
+    whenToUse: "A CRM account list where teams review company context and open the people connected to each account.",
+    whenToUseZh: "用于查看公司背景并打开关联人员记录的 CRM 账户列表。",
+  },
+  {
+    name: "crm-company-record",
+    title: "CRM Company Record",
+    description: "A company record with account metrics, contacts, deals, and recent relationship activity.",
+    descriptionZh: "公司记录详情，包含账户指标、联系人、交易和最近关系活动。",
+    type: "registry:ui",
+    kind: "screen",
+    preview: { strategy: "screen" },
+    status: "beta",
+    category: "应用外壳",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/button", "@uiora/avatar"],
+    files: screen("crm-company-record"),
+    sampleData: ["registry/uiora/screens/crm/crm.data.ts"],
+    whenToUse: "A detailed account view for reviewing contacts, revenue, active deals, and relationship history in one place.",
+    whenToUseZh: "用于集中查看联系人、收入、进行中交易和关系历史的账户详情页。",
+  },
+  {
+    name: "crm-deals",
+    title: "CRM Deals",
+    description: "A pipeline screen with stage columns, deal totals, draggable cards, and close-date context.",
+    descriptionZh: "交易管线屏幕，包含阶段列、交易总额、可拖拽卡片和截止日期信息。",
+    type: "registry:ui",
+    kind: "screen",
+    preview: { strategy: "screen" },
+    status: "beta",
+    category: "应用外壳",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/button", "@uiora/avatar"],
+    files: screen("crm-deals"),
+    sampleData: ["registry/uiora/screens/crm/crm.data.ts"],
+    whenToUse: "A sales pipeline screen for moving deals through qualification, proposal, negotiation, and won stages.",
+    whenToUseZh: "用于将交易推进至资格、提案、谈判和赢单阶段的销售管线屏幕。",
+  },
+  {
+    name: "crm-inbox",
+    title: "CRM Inbox",
+    description: "A customer inbox with thread views, conversation replies, assignment context, and customer details.",
+    descriptionZh: "客户收件箱，包含会话列表、回复、负责人信息和客户详情。",
+    type: "registry:ui",
+    kind: "screen",
+    preview: { strategy: "screen" },
+    status: "beta",
+    category: "应用外壳",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/button", "@uiora/avatar"],
+    files: screen("crm-inbox"),
+    sampleData: ["registry/uiora/screens/crm/crm.data.ts"],
+    whenToUse: "A shared inbox for assigning, replying to, and closing customer conversations alongside account context.",
+    whenToUseZh: "用于结合账户背景分配、回复和关闭客户会话的共享收件箱。",
+  },
   {
     name: "foundation",
     title: "Foundation",
@@ -727,6 +827,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "shortcut-recorder",
+    preview: { strategy: "isolated" },
     title: "Shortcut Recorder",
     description:
       "Records key combos as keycaps, with conflict hints, key display, and a searchable cheat sheet.",
@@ -2704,6 +2805,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "otp-input",
+    preview: { strategy: "isolated" },
     title: "OTP Input",
     description:
       "A six digit verification flow with paste support, a gliding focus ring, and animated helper and error copy.",
@@ -2742,6 +2844,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "login-centered",
+    preview: { strategy: "isolated" },
     title: "Centered Login",
     description:
       "A passkey-first sign in and sign up card on a quiet ring backdrop that morphs through email and a six digit code.",
@@ -2780,6 +2883,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "login-split",
+    preview: { strategy: "isolated" },
     title: "Login Split",
     description:
       "A split sign in screen: an email-first form that morphs into a password step beside a brand photo.",
@@ -2799,6 +2903,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "login-immersive",
+    preview: { strategy: "isolated" },
     title: "Immersive Login",
     description:
       "A glass magic link card over dusk photography that folds its envelope shut once the link is sent.",
@@ -2922,6 +3027,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "settings-command",
+    preview: { strategy: "isolated" },
     title: "Settings Command",
     description:
       "Workspace settings with a search field that grows into a command palette, grouped results, suggested changes, and inline controls.",
@@ -3048,6 +3154,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "usage-billing",
+    preview: { strategy: "isolated" },
     title: "Usage & Billing",
     description:
       "A usage and billing page with a projected spend chart, service meters, alert editing, invoice downloads, and a prorated upgrade sheet.",
@@ -3072,6 +3179,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "onboarding-survey",
+    preview: { strategy: "isolated" },
     title: "Onboarding Survey",
     description:
       "A one-question-at-a-time onboarding survey that personalizes a setup checklist, supports keyboard answers, and ends with an editable summary.",
@@ -3096,6 +3204,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "notification-preferences",
+    preview: { strategy: "isolated" },
     title: "Notification Preferences",
     description:
       "A notification routing matrix of events by channel with column ripple toggles, per-row mute, debounced autosave with undo, a project overrides drawer, and a live preview of every enabled channel.",
@@ -3142,6 +3251,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "page-header",
+    preview: { strategy: "isolated" },
     title: "Page Header",
     description:
       "A project page header that folds into a compact bar as you scroll, with tabs whose counts roll.",
@@ -3182,6 +3292,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "command-palette",
+    preview: { strategy: "isolated" },
     title: "Command Palette",
     description:
       "A complete keyboard-driven action surface with search, grouped results, icons, and shortcuts.",
@@ -3204,6 +3315,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "notification-center",
+    preview: { strategy: "isolated" },
     title: "Notification Center",
     description:
       "A bell-triggered notification popover with unread state, expandable rows, and bulk actions.",
@@ -3270,6 +3382,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "theme-switcher",
+    preview: { strategy: "isolated" },
     title: "Theme Switcher",
     description:
       "One light and dark toggle with four motion presets — reveal, eclipse, split and rise — chosen through the variant prop.",
@@ -3538,6 +3651,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "sidebar",
+    preview: { strategy: "isolated" },
     title: "Sidebar",
     description:
       "A set of four application sidebars: a compact navigation rail, a workspace navigator, an inbox, and a documentation tree with an outline.",
@@ -3586,6 +3700,7 @@ export const registry: RegistryItem[] = [
   },
   {
     name: "search-results",
+    preview: { strategy: "isolated" },
     title: "Search Results",
     description:
       "A faceted workspace search page with suggestions, filter chips, mixed doc, person and file results, keyboard navigation and a preview pane.",
