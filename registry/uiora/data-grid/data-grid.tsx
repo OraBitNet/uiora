@@ -23,15 +23,15 @@ import {
   ChevronsUpDown,
   Columns3,
   Download,
-  Filter,
+  Rows2,
+  SlidersHorizontal,
   Minus,
   Pin,
   PinOff,
-  Redo2,
+  RotateCw,
   RotateCcw,
   Search,
   Trash2,
-  Undo2,
   X,
 } from "lucide-react";
 import {
@@ -186,8 +186,18 @@ const DENSITY_LABEL: Record<DataGridDensity, string> = {
   comfortable: "Comfortable",
   spacious: "Spacious",
 };
-const SELECT_WIDTH = 42;
-const NUMBER_WIDTH = 46;
+const GUTTER_WIDTH = 48;
+const HEADER_HEIGHT = 45;
+const TOTALS_HEIGHT = 40;
+
+function cellAddress(row: number, column: number) {
+  let name = "";
+  for (let index = column + 1; index > 0; index = Math.floor((index - 1) / 26)) {
+    name = String.fromCharCode(65 + ((index - 1) % 26)) + name;
+  }
+  return name + (row + 1);
+}
+
 const FILTER_HEIGHT = 34;
 
 const clamp = (value: number, min: number, max: number) =>
@@ -303,6 +313,7 @@ function ToolButton({
       type="button"
       className={styles.toolButton}
       aria-label={label}
+      title={label}
       aria-pressed={active || undefined}
       data-active={active || undefined}
       disabled={disabled}
@@ -362,7 +373,30 @@ export function DataGrid({
   className,
 }: DataGridProps) {
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, "");
+  const toolbar = useRef<HTMLDivElement>(null);
   const scroller = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const closeMenus = (event: Event) => {
+      for (const menu of toolbar.current?.querySelectorAll<HTMLDetailsElement>("details[open]") ?? []) {
+        if (!menu.contains(event.target as Node)) menu.open = false;
+      }
+    };
+    const dismiss = (event: globalThis.KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      const menu = toolbar.current?.querySelector<HTMLDetailsElement>("details[open]");
+      if (!menu) return;
+      menu.open = false;
+      menu.querySelector("summary")?.focus();
+    };
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", closeMenus);
+    document.addEventListener("focusin", closeMenus);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", closeMenus);
+      document.removeEventListener("focusin", closeMenus);
+    };
+  }, []);
   const grid = useRef<HTMLDivElement>(null);
   const inputEditor = useRef<HTMLInputElement>(null);
   const selectEditor = useRef<HTMLSelectElement>(null);
@@ -370,14 +404,20 @@ export function DataGrid({
   const currentRows = rows ?? ownRows;
   const rowsRef = useRef(currentRows);
   rowsRef.current = currentRows;
+  const [widths, setWidths] = useState<Record<string, number>>({});
   const [historyRevision, setHistoryRevision] = useState(0);
   const undoStack = useRef<DataGridRow[][]>([]);
   const redoStack = useRef<DataGridRow[][]>([]);
   const [announcement, setAnnouncement] = useState("");
   const [range, setRange] = useState<CellRange | null>(null);
   const [editing, setEditing] = useState<EditingCell | null>(null);
-  useEffect(() => {
-    if (!editing) return;
+  const restoreGridFocus = useRef(false);
+  useLayoutEffect(() => {
+    if (!editing) {
+      if (restoreGridFocus.current) grid.current?.focus({ preventScroll: true });
+      restoreGridFocus.current = false;
+      return;
+    }
     const node = inputEditor.current ?? selectEditor.current;
     if (!node) return;
     node.focus();
@@ -500,6 +540,7 @@ export function DataGrid({
 
   const sortedRows = useMemo(() => {
     if (dataSource) return currentRows;
+    if (!query && !Object.keys(filterValues).length && !sorts.length) return currentRows;
     const filtered = currentRows.filter((row) =>
       rowMatcher(row, columns, filterValues, query),
     );
@@ -588,15 +629,15 @@ export function DataGrid({
       result.push({
         kind: "select",
         key: "__select",
-        width: SELECT_WIDTH,
+        width: GUTTER_WIDTH,
         pin: "left",
       });
     }
-    if (rowNumbers) {
+    if (rowNumbers && !selectable) {
       result.push({
         kind: "row-number",
         key: "__number",
-        width: NUMBER_WIDTH,
+        width: GUTTER_WIDTH,
         pin: "left",
       });
     }
@@ -604,13 +645,13 @@ export function DataGrid({
       result.push({
         kind: "data",
         key: column.key,
-        width: column.width ?? 160,
+        width: widths[column.key] ?? (pins[column.key] && viewport.width < 460 ? Math.min(column.width ?? 160, 118) : column.width ?? 160),
         pin: pins[column.key] ?? null,
         column,
       });
     }
     return result;
-  }, [orderedColumns, pins, rowNumbers, selectable]);
+  }, [orderedColumns, pins, rowNumbers, selectable, viewport.width, widths]);
 
   const gridIndex = useMemo(
     () => new Map(gridColumns.map((column, index) => [column.key, index])),
@@ -723,7 +764,7 @@ export function DataGrid({
     [displayDataRows],
   );
 
-  const headerHeight = rowHeight + (filterOpen ? FILTER_HEIGHT : 0);
+  const headerHeight = HEADER_HEIGHT + (filterOpen ? FILTER_HEIGHT : 0);
   const bodyTop = Math.max(0, viewport.scrollTop - headerHeight);
   const firstVisible = clamp(
     Math.floor(bodyTop / rowHeight) - overscanRows,
@@ -839,6 +880,15 @@ export function DataGrid({
     return () => observer.disconnect();
   }, [maxHeight]);
 
+  useLayoutEffect(() => {
+    if (dataSource || !visibleDataRows.length || !orderedColumns.length) return;
+    if (range && visibleDataIndex.has(range.focus.rowId) && visibleDataIndex.has(range.anchor.rowId) &&
+      orderedColumns.some((column) => column.key === range.focus.key) &&
+      orderedColumns.some((column) => column.key === range.anchor.key)) return;
+    const first = { rowId: visibleDataRows[0].id, key: orderedColumns[0].key };
+    setRange({ anchor: first, focus: first });
+  }, [dataSource, orderedColumns, range, visibleDataIndex, visibleDataRows]);
+
   const active = range?.focus ?? null;
   const activeRowIndex = active
     ? displayDataIndex.get(active.rowId) ?? -1
@@ -856,7 +906,7 @@ export function DataGrid({
       );
       if (entryIndex < 0) return;
       const column = gridColumns.find((candidate) => candidate.key === key);
-      if (!column || column.pin) return;
+      if (!column) return;
       let left = 0;
       for (const item of gridColumns) {
         if (item.key === key) break;
@@ -866,14 +916,14 @@ export function DataGrid({
       let nextTop = node.scrollTop;
       if (top < node.scrollTop + headerHeight) {
         nextTop = Math.max(0, top - headerHeight);
-      } else if (top + rowHeight > node.scrollTop + viewport.height) {
-        nextTop = top + rowHeight - viewport.height;
+      } else if (top + rowHeight > node.scrollTop + viewport.height - (showFooter ? TOTALS_HEIGHT : 0)) {
+        nextTop = top + rowHeight - viewport.height + (showFooter ? TOTALS_HEIGHT : 0);
       }
       let nextLeft = node.scrollLeft;
       const safeLeft = effectiveLeft;
-      if (left < node.scrollLeft + safeLeft) {
+      if (!column.pin && left < node.scrollLeft + safeLeft) {
         nextLeft = Math.max(0, left - safeLeft);
-      } else if (left + column.width > node.scrollLeft + viewport.width) {
+      } else if (!column.pin && left + column.width > node.scrollLeft + viewport.width) {
         nextLeft = left + column.width - viewport.width;
       }
       if (nextTop !== node.scrollTop) {
@@ -891,6 +941,7 @@ export function DataGrid({
       gridColumns,
       headerHeight,
       rowHeight,
+      showFooter,
       viewport.height,
       viewport.width,
     ],
@@ -943,28 +994,21 @@ export function DataGrid({
       ) {
         return;
       }
-      const sourceValues = Array.from(
-        { length: sourceRowEnd - sourceRowStart + 1 },
-        (_, rowOffset) =>
-          orderedColumns
-            .slice(sourceColStart, sourceColEnd + 1)
-            .map((column) => {
-              const row = currentRows.find(
-                (candidate) =>
-                  candidate.id === rowIds[sourceRowStart + rowOffset],
-              );
-              return row?.[column.key] ?? null;
-            }),
+      const sourceValues = visibleDataRows.slice(sourceRowStart, sourceRowEnd + 1).map((row) =>
+        orderedColumns.slice(sourceColStart, sourceColEnd + 1).map((column) => row[column.key] ?? null),
       );
+      if (rowStart < sourceRowStart) sourceValues.reverse();
+      if (colStart < sourceColStart) sourceValues.forEach((values) => { values.reverse(); });
       const filled = extend(
         sourceValues,
         rowEnd - rowStart + 1,
         colEnd - colStart + 1,
       );
-      const rowSet = new Set(rowIds.slice(rowStart, rowEnd + 1));
+      if (rowStart < sourceRowStart) filled.reverse();
+      if (colStart < sourceColStart) filled.forEach((values) => { values.reverse(); });
       const next = currentRows.map((row) => {
-        const rowOffset = rowIds.indexOf(row.id) - rowStart;
-        if (!rowSet.has(row.id) || rowOffset < 0) return row;
+        const rowOffset = (visibleDataIndex.get(row.id) ?? -1) - rowStart;
+        if (rowOffset < 0 || rowOffset >= filled.length) return row;
         let updated = row;
         const values = filled[rowOffset] ?? [];
         for (let columnOffset = 0; columnOffset < values.length; columnOffset += 1) {
@@ -978,6 +1022,10 @@ export function DataGrid({
         }
         return updated;
       });
+      setRange({
+        anchor: { rowId: rowIds[rowStart], key: orderedColumns[colStart].key },
+        focus: { rowId: rowIds[rowEnd], key: orderedColumns[colEnd].key },
+      });
       commitRows(
         next,
         `Filled ${rowEnd - rowStart + 1} rows across ${
@@ -990,7 +1038,7 @@ export function DataGrid({
       const element = document
         .elementFromPoint(event.clientX, event.clientY)
         ?.closest<HTMLElement>("[data-grid-cell='true']");
-      if (!element?.dataset.rowId || !element.dataset.columnKey) {
+      if (!element?.dataset.rowId || !element.dataset.columnKey || !grid.current?.contains(element)) {
         return;
       }
       setFillFocus({
@@ -1010,6 +1058,7 @@ export function DataGrid({
     commitRows,
     currentRows,
     fillFocus,
+    visibleDataIndex,
     orderedColumns,
     visibleDataRows,
   ]);
@@ -1136,11 +1185,13 @@ export function DataGrid({
     const row = currentRows.find((candidate) => candidate.id === active.rowId);
     const column = columns.find((candidate) => candidate.key === active.key);
     if (!row || !column || column.editable === false) return;
-    const value = initial ?? format(row[column.key], column, row);
+    const value = initial ?? (column.type === "date" || column.type === "select"
+      ? String(row[column.key] ?? "")
+      : format(row[column.key], column, row));
     setEditing({ ...active, value });
   };
 
-  const finishEdit = (direction: "down" | "right" | null = null) => {
+  const finishEdit = (direction: "down" | "right" | "left" | null = null) => {
     if (!editing) return;
     const row = currentRows.find((candidate) => candidate.id === editing.rowId);
     const column = columns.find(
@@ -1168,9 +1219,27 @@ export function DataGrid({
         }.`,
       );
     }
+    restoreGridFocus.current = direction !== null;
     setEditing(null);
     if (direction === "down") moveCell(1, 0);
     if (direction === "right") moveCell(0, 1);
+    if (direction === "left") moveCell(0, -1);
+  };
+
+  const onEditorKeyDown = (event: KeyboardEvent<HTMLInputElement | HTMLSelectElement>) => {
+    event.stopPropagation();
+    if (event.nativeEvent.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      restoreGridFocus.current = true;
+      setEditing(null);
+    } else if (event.key === "Enter") {
+      event.preventDefault();
+      finishEdit("down");
+    } else if (event.key === "Tab") {
+      event.preventDefault();
+      finishEdit(event.shiftKey ? "left" : "right");
+    }
   };
 
   const selectionText = useCallback((): string[][] => {
@@ -1185,7 +1254,7 @@ export function DataGrid({
   }, [orderedColumns, rangeBounds, visibleDataRows]);
 
   const clearRange = useCallback(() => {
-    if (!rangeBounds) return;
+    if (!editable || !rangeBounds) return;
     const rowIds = new Set(
       visibleDataRows
         .slice(rangeBounds.rowStart, rangeBounds.rowEnd + 1)
@@ -1211,18 +1280,19 @@ export function DataGrid({
   }, [
     commitRows,
     currentRows,
+    editable,
     orderedColumns,
     rangeBounds,
     visibleDataRows,
   ]);
 
   const pasteMatrix = (matrix: string[][]) => {
-    if (!range || matrix.length === 0) return;
+    if (!editable || !range || matrix.length === 0) return;
     const startRow = Math.max(activeRowIndex, 0);
     const startColumn = Math.max(activeColumnIndex, 0);
     let changed = 0;
-    const next = currentRows.map((row, rowIndex) => {
-      const targetRow = rowIndex - startRow;
+    const next = currentRows.map((row) => {
+      const targetRow = (visibleDataIndex.get(row.id) ?? -1) - startRow;
       if (targetRow < 0 || targetRow >= matrix.length) return row;
       let updated = row;
       const values = matrix[targetRow] ?? [];
@@ -1307,6 +1377,7 @@ export function DataGrid({
       return;
     }
     if (event.key === "Tab") {
+      if (event.shiftKey ? activeColumnIndex <= 0 : activeColumnIndex >= orderedColumns.length - 1) return;
       event.preventDefault();
       moveCell(0, event.shiftKey ? -1 : 1);
       return;
@@ -1371,6 +1442,7 @@ export function DataGrid({
     event: ClipboardEvent<HTMLDivElement>,
     cut = false,
   ) => {
+    if (editing) return;
     const matrix = selectionText();
     if (matrix.length === 0) return;
     event.preventDefault();
@@ -1379,10 +1451,11 @@ export function DataGrid({
     setAnnouncement(
       `${matrix.length} ${matrix.length === 1 ? "row" : "rows"} copied.`,
     );
-    if (cut) clearRange();
+    if (cut && editable) clearRange();
   };
 
   const handlePaste = (event: ClipboardEvent<HTMLDivElement>) => {
+    if (editing || !editable) return;
     const data = parseClipboardData(event.clipboardData);
     if (data.length === 0) {
       const text = event.clipboardData.getData("text/plain");
@@ -1393,38 +1466,51 @@ export function DataGrid({
     pasteMatrix(data);
   };
 
+  const address = rangeBounds ? cellAddress(rangeBounds.rowStart, rangeBounds.colStart) : "";
+  const endAddress = rangeBounds ? cellAddress(rangeBounds.rowEnd, rangeBounds.colEnd) : "";
   const selectionSummary = useMemo(() => {
-    if (!rangeBounds) {
-      return `${displayDataRows.length.toLocaleString("en-US")} ${
-        displayDataRows.length === 1 ? "row" : "rows"
-      }`;
+    if (!rangeBounds) return "";
+    let count = 0;
+    let sum = 0;
+    let numericCount = 0;
+    for (let rowIndex = rangeBounds.rowStart; rowIndex <= rangeBounds.rowEnd; rowIndex++) {
+      const row = visibleDataRows[rowIndex];
+      for (let columnIndex = rangeBounds.colStart; columnIndex <= rangeBounds.colEnd; columnIndex++) {
+        const value = row[orderedColumns[columnIndex].key];
+        if (value === null || value === undefined || value === "") continue;
+        count++;
+        if (typeof value === "number") {
+          sum += value;
+          numericCount++;
+        }
+      }
     }
-    const activeColumn = active
-      ? columns.find((column) => column.key === active.key)
-      : null;
-    if (!activeColumn) {
-      return `${rangeBounds.rowEnd - rangeBounds.rowStart + 1} selected`;
+    const stats = [`Count ${count.toLocaleString("en-US")}`];
+    if (numericCount) {
+      stats.push(`Sum ${sum.toLocaleString("en-US")}`, `Avg ${(sum / numericCount).toLocaleString("en-US")}`);
     }
-    const values = visibleDataRows
-      .slice(rangeBounds.rowStart, rangeBounds.rowEnd + 1)
-      .map((row) => row[activeColumn.key]);
-    if (defaultAggregate(activeColumn.type)) {
-      const method = activeColumn.aggregate ?? "sum";
-      const value = aggregate(values, method);
-      return `${aggregateLabel(method)} ${format(value, {
-        ...activeColumn,
-        aggregate: undefined,
-      }, { id: "", [activeColumn.key]: value })} · ${values.length} ${
-        values.length === 1 ? "cell" : "cells"
-      }`;
+    return stats.join("  ");
+  }, [rangeBounds, orderedColumns, visibleDataRows]);
+
+  const totals = useMemo(() => {
+    const values = new Map<string, string>();
+    if (!showFooter || dataSource) return values;
+    for (const column of orderedColumns) {
+      const method = column.aggregate ?? defaultAggregate(column.type);
+      if (!method) continue;
+      const value = aggregate(sortedRows.map((row) => row[column.key]), method);
+      const amount = new Intl.NumberFormat(column.locale ?? "en-US", {
+        notation: "compact",
+        maximumFractionDigits: 1,
+        style: method === "count" ? "decimal" : column.type === "currency" || column.type === "percent" ? column.type : "decimal",
+        currency: column.currency ?? "USD",
+      }).format(value);
+      values.set(column.key, `${method === "sum" ? "Sum" : aggregateLabel(method)} ${amount}`);
     }
-    const nonEmpty = values.filter(
-      (value) => value !== null && value !== undefined && value !== "",
-    ).length;
-    return `${nonEmpty} ${nonEmpty === 1 ? "value" : "values"} · ${
-      values.length
-    } ${values.length === 1 ? "cell" : "cells"}`;
-  }, [active, columns, displayDataRows.length, rangeBounds, visibleDataRows]);
+    return values;
+  }, [dataSource, orderedColumns, showFooter, sortedRows]);
+  const rowCount = dataSource ? sourceRows.length : sortedRows.length;
+  const rowCountLabel = `${rowCount.toLocaleString("en-US")} ${rowCount === 1 ? "row" : "rows"}`;
 
   const exportRows = useMemo(
     () =>
@@ -1588,6 +1674,7 @@ export function DataGrid({
         data-column-key={column.key}
         data-align={column.align ?? (numeric ? "right" : "left")}
         data-pinned={pin ?? undefined}
+        data-primary={column.key === columns[0]?.key || undefined}
         data-selected={inRange || undefined}
         data-active={isActive || undefined}
         data-fill={inFill || undefined}
@@ -1626,21 +1713,7 @@ export function DataGrid({
               value={editing.value}
               onChange={(event) => setEditing({ ...editing, value: event.currentTarget.value })}
               onBlur={() => finishEdit()}
-              onKeyDown={(event) => {
-                event.stopPropagation();
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  setEditing(null);
-                }
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  finishEdit("down");
-                }
-                if (event.key === "Tab") {
-                  event.preventDefault();
-                  finishEdit(event.shiftKey ? null : "right");
-                }
-              }}
+              onKeyDown={onEditorKeyDown}
             >
               <option value="">Empty</option>
               {(column.options ?? []).map((option) => (
@@ -1665,27 +1738,15 @@ export function DataGrid({
               value={editing.value}
               onChange={(event) => setEditing({ ...editing, value: event.currentTarget.value })}
               onBlur={() => finishEdit()}
-              onKeyDown={(event) => {
-                event.stopPropagation();
-                if (event.key === "Escape") {
-                  event.preventDefault();
-                  setEditing(null);
-                }
-                if (event.key === "Enter") {
-                  event.preventDefault();
-                  finishEdit("down");
-                }
-                if (event.key === "Tab") {
-                  event.preventDefault();
-                  finishEdit(event.shiftKey ? null : "right");
-                }
-              }}
+              onKeyDown={onEditorKeyDown}
             />
           )
         ) : (
-          <span className={styles.cellText}>{display}</span>
+          <span className={styles.cellText}>
+            {column.render ? column.render(row[column.key], row, display) : display}
+          </span>
         )}
-        {fillEdge && !isEditing && (
+        {editable && column.editable !== false && fillEdge && !isEditing && (
           <span
             className={styles.fillHandle}
             aria-hidden="true"
@@ -1714,7 +1775,7 @@ export function DataGrid({
       data-history-revision={historyRevision}
     >
       {showToolbar && (
-        <div className={styles.toolbar}>
+        <div ref={toolbar} className={styles.toolbar}>
           <label className={styles.search}>
             <Search size={15} strokeWidth={1.8} aria-hidden="true" />
             <span className={styles.srOnly}>Search {label}</span>
@@ -1741,71 +1802,47 @@ export function DataGrid({
             )}
           </label>
 
+          <span className={styles.rowCount}>{rowCountLabel}</span>
           <div className={styles.toolbarGroup}>
-            <ToolButton
-              label={filterOpen ? "Hide filters" : "Show filters"}
-              active={filterOpen || activeFilters > 0}
-              onClick={() => setFilterOpen((open) => !open)}
-            >
-              <Filter size={15} strokeWidth={1.8} />
-              <span className={styles.toolLabel}>Filter</span>
-              {activeFilters > 0 && (
-                <span className={styles.toolBadge}>{activeFilters}</span>
-              )}
-            </ToolButton>
-            {activeFilters > 0 && (
-              <ToolButton label="Clear filters" onClick={() => setFilterValues({})}>
-                <X size={15} strokeWidth={1.8} />
+            <div className={styles.history}>
+              <ToolButton label="Undo" disabled={!undoStack.current.length} onClick={undo}>
+                <RotateCcw size={15} strokeWidth={1.6} />
               </ToolButton>
-            )}
-
-            <label className={styles.selectTool}>
-              <span className={styles.srOnly}>Density</span>
-              <select
-                id={`${uid}-density`}
-                name="density"
-                value={rowDensity}
-                aria-label="Density"
-                onChange={(event) =>
-                  setRowDensity(event.currentTarget.value as DataGridDensity)
-                }
-              >
-                {(Object.keys(ROW_HEIGHT) as DataGridDensity[]).map((value) => (
-                  <option key={value} value={value}>
-                    {DENSITY_LABEL[value]}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <label className={styles.selectTool}>
-              <span className={styles.srOnly}>Group rows</span>
-              <select
-                id={`${uid}-grouping`}
-                name="grouping"
-                value={grouping ?? ""}
-                aria-label="Group rows"
-                disabled={!!dataSource}
-                onChange={(event) =>
-                  setGrouping(event.currentTarget.value || null)
-                }
-              >
-                <option value="">No grouping</option>
-                {visibleColumns.map((column) => (
-                  <option key={column.key} value={column.key}>
-                    Group by {column.header}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-            <details className={styles.columnMenu}>
-              <summary aria-label="Choose columns">
+              <ToolButton label="Redo" disabled={!redoStack.current.length} onClick={redo}>
+                <RotateCw size={15} strokeWidth={1.6} />
+              </ToolButton>
+            </div>
+            <ToolButton label="Filters" active={filterOpen || activeFilters > 0} onClick={() => setFilterOpen((open) => !open)}>
+              <SlidersHorizontal size={15} strokeWidth={1.6} />
+              <span className={styles.toolLabel}>Filter</span>
+              {activeFilters > 0 && <span className={styles.toolBadge}>{activeFilters}</span>}
+            </ToolButton>
+            <details className={styles.columnMenu} name={uid}>
+              <summary aria-label="Columns" title="Columns">
                 <Columns3 size={15} strokeWidth={1.8} aria-hidden="true" />
                 <span className={styles.toolLabel}>Columns</span>
-                <ChevronDown size={13} strokeWidth={1.8} aria-hidden="true" />
               </summary>
               <div className={styles.columnPanel}>
+                <label className={styles.selectTool}>
+                  <span className={styles.srOnly}>Group rows</span>
+                  <select
+                    id={`${uid}-grouping`}
+                    name="grouping"
+                    value={grouping ?? ""}
+                    aria-label="Group rows"
+                    disabled={!!dataSource}
+                    onChange={(event) =>
+                      setGrouping(event.currentTarget.value || null)
+                    }
+                  >
+                    <option value="">No grouping</option>
+                    {visibleColumns.map((column) => (
+                      <option key={column.key} value={column.key}>
+                        Group by {column.header}
+                      </option>
+                    ))}
+                  </select>
+                </label>
                 {columns.map((column) => {
                   const isHidden = hiddenSet.has(column.key);
                   const pin = pins[column.key] ?? null;
@@ -1870,39 +1907,30 @@ export function DataGrid({
               </div>
             </details>
 
-            <span className={styles.divider} aria-hidden="true" />
-            <ToolButton
-              label="Undo"
-              disabled={undoStack.current.length === 0}
-              onClick={undo}
-            >
-              <Undo2 size={15} strokeWidth={1.8} />
-            </ToolButton>
-            <ToolButton
-              label="Redo"
-              disabled={redoStack.current.length === 0}
-              onClick={redo}
-            >
-              <Redo2 size={15} strokeWidth={1.8} />
-            </ToolButton>
-            <ToolButton
-              label="Delete selected rows"
-              disabled={selection.length === 0}
-              onClick={deleteSelected}
-            >
-              <Trash2 size={15} strokeWidth={1.8} />
-            </ToolButton>
-            <div className={styles.exportGroup} role="group" aria-label="Export">
-              <span className={styles.exportMark} aria-hidden="true">
-                <Download size={14} strokeWidth={1.8} />
-              </span>
-              <button type="button" onClick={() => exportGrid("csv")}>
-                CSV
-              </button>
-              <button type="button" onClick={() => exportGrid("xlsx")}>
-                XLSX
-              </button>
-            </div>
+            <details className={styles.columnMenu} name={uid}>
+              <summary aria-label={`Row density, ${rowDensity}`} title="Row density">
+                <Rows2 size={15} strokeWidth={1.6} aria-hidden="true" />
+                <span className={styles.toolLabel}>Density</span>
+              </summary>
+              <div className={styles.menuPanel}>
+                {(Object.keys(ROW_HEIGHT) as DataGridDensity[]).map((value) => (
+                  <button key={value} type="button" aria-pressed={rowDensity === value}
+                    onClick={() => setRowDensity(value)}>
+                    {DENSITY_LABEL[value]}
+                  </button>
+                ))}
+              </div>
+            </details>
+            <details className={styles.columnMenu} name={uid}>
+              <summary aria-label="Export" title="Export">
+                <Download size={15} strokeWidth={1.6} aria-hidden="true" />
+                <span className={styles.toolLabel}>Export</span>
+              </summary>
+              <div className={styles.menuPanel}>
+                <button type="button" onClick={() => exportGrid("csv")}>CSV</button>
+                <button type="button" onClick={() => exportGrid("xlsx")}>Excel (.xlsx)</button>
+              </div>
+            </details>
           </div>
         </div>
       )}
@@ -1928,7 +1956,7 @@ export function DataGrid({
           role="grid"
           tabIndex={0}
           aria-label={label}
-          aria-rowcount={displayEntries.length + 1}
+          aria-rowcount={displayEntries.length + 1 + (showFooter && !empty && !loadingEmpty && !effectiveError ? 1 : 0)}
           aria-colcount={gridColumns.length}
           aria-multiselectable={selectable || undefined}
           aria-readonly={!editable || undefined}
@@ -1936,7 +1964,7 @@ export function DataGrid({
           style={
             {
               width: gridWidth,
-              "--row-size": `${rowHeight}px`,
+              "--row-size": `${HEADER_HEIGHT}px`,
               "--header-height": `${headerHeight}px`,
               "--viewport-width": `${viewport.width}px`,
             } as CSSProperties
@@ -1967,7 +1995,7 @@ export function DataGrid({
             style={{
               gridTemplateColumns: template,
               width: gridWidth,
-              height: rowHeight,
+              height: HEADER_HEIGHT,
             }}
           >
             {gridColumns.map((column) => {
@@ -2037,6 +2065,7 @@ export function DataGrid({
                           : "none"
                   }
                   data-pinned={column.pin ?? undefined}
+                  data-active={active?.key === column.key || undefined}
                   data-align={definition.align ?? (numeric ? "right" : "left")}
                   style={cellStyle(column.key)}
                 >
@@ -2050,16 +2079,44 @@ export function DataGrid({
                             direction === "asc" ? "ascending" : "descending"
                           }`
                         : ""
-                    }. Hold Shift to add a sort.`}
+                    }. Hold Shift to add a sort. Alt and arrows resize.`}
+                    onKeyDown={(event) => {
+                      if (!event.altKey || !["ArrowLeft", "ArrowRight"].includes(event.key)) return;
+                      event.preventDefault();
+                      const width = column.width + (event.key === "ArrowLeft" ? -12 : 12);
+                      setWidths((values) => ({ ...values, [column.key]: Math.max(definition.minWidth ?? 90, width) }));
+                    }}
                     onClick={(event) =>
                       updateSort(definition.key, event.shiftKey)
                     }
                   >
                     <span>{definition.header}</span>
                     {definition.sortable !== false && (
-                      <SortMark direction={direction} order={sortIndex + 1} />
+                      <SortMark direction={direction} order={sorts.length > 1 ? sortIndex + 1 : 0} />
                     )}
                   </button>
+                  <span
+                    className={styles.resizer}
+                    aria-hidden="true"
+                    onDoubleClick={() => setWidths((values) => {
+                      const next = { ...values };
+                      delete next[column.key];
+                      return next;
+                    })}
+                    onPointerDown={(event) => {
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      const start = event.clientX;
+                      const handle = event.currentTarget;
+                      handle.onpointermove = (move) => {
+                        const width = Math.max(definition.minWidth ?? 90, column.width + move.clientX - start);
+                        setWidths((values) => ({ ...values, [column.key]: width }));
+                      };
+                      handle.onlostpointercapture = () => {
+                        handle.onpointermove = null;
+                        handle.onlostpointercapture = null;
+                      };
+                    }}
+                  />
                 </div>
               );
             })}
@@ -2190,7 +2247,9 @@ export function DataGrid({
                         aria-colindex={(gridIndex.get("__select") ?? 0) + 1}
                         data-pinned="left"
                         style={cellStyle("__select")}
+                        data-active={active?.rowId === row.id || undefined}
                       >
+                        {rowNumbers && <span className={styles.gutterNumber}>{index + 1}</span>}
                         <RowCheckbox
                           checked={selected}
                           label={`Select ${rowAriaLabel(
@@ -2203,7 +2262,7 @@ export function DataGrid({
                         />
                       </div>
                     )}
-                    {rowNumbers && visibleGridKeys.has("__number") && (
+                    {rowNumbers && !selectable && visibleGridKeys.has("__number") && (
                       <div
                         className={styles.numberCell}
                         role="rowheader"
@@ -2274,25 +2333,37 @@ export function DataGrid({
               </div>
             )}
           </div>
+          {showFooter && !empty && !loadingEmpty && !effectiveError && (
+            <div className={styles.totals} role="row" aria-rowindex={displayEntries.length + 2} style={{ gridTemplateColumns: template, height: TOTALS_HEIGHT }}>
+              {gridColumns.map((column, index) => (
+                <div key={column.key} className={styles.cell} role="gridcell" aria-colindex={index + 1}
+                  data-pinned={column.pin ?? undefined} style={cellStyle(column.key)}>
+                  <span className={styles.cellText}>
+                    {column.key === orderedColumns[0]?.key ? rowCountLabel : totals.get(column.key)}
+                  </span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </div>
 
       {showFooter && (
         <div className={styles.footer}>
           <span className={styles.status}>
-            {selection.length > 0
-              ? `${selection.length} ${
-                  selection.length === 1 ? "row" : "rows"
-                } selected`
-              : `${displayDataRows.length.toLocaleString("en-US")} ${
-                  displayDataRows.length === 1 ? "row" : "rows"
-                }`}
+            {address}{address !== endAddress && `:${endAddress}`}
           </span>
-          <span className={styles.selectionSummary}>{selectionSummary}</span>
-          <span className={styles.footerSpacer} />
-          <span className={styles.mode}>
-            {serverLoading ? "Syncing" : dataSource ? "Live" : "Local"}
-          </span>
+          {selection.length > 0 ? (
+            <>
+              <span className={styles.selectionSummary}>{selection.length} selected</span>
+              {editable && <ToolButton label="Delete selected rows" onClick={deleteSelected}>
+                <Trash2 size={15} strokeWidth={1.8} />
+              </ToolButton>}
+            </>
+          ) : <span className={styles.selectionSummary}>{selectionSummary}</span>}
+          {activeFilters > 0 && <ToolButton label="Clear filters" onClick={() => setFilterValues({})}>
+            <X size={15} strokeWidth={1.8} />
+          </ToolButton>}
         </div>
       )}
 

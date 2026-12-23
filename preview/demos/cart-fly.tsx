@@ -1,103 +1,99 @@
-/**
- * CartFly 演示（预览专用，不进 registry files）。
- */
 import * as React from "react";
 import {
   CartFly,
   CartFlyButton,
   CartFlyCart,
 } from "../../registry/uiora/cart-fly/cart-fly";
+import "./cart-fly.demo.css";
 
-interface StudioObject {
-  id: string;
-  name: string;
-  detail: string;
-  price: string;
-  image: string;
-}
-
-const objects: StudioObject[] = [
-  {
-    id: "carafe",
-    name: "Glass carafe",
-    detail: "Hand-blown · 1.1 L",
-    price: "$84",
-    image: "/media/photos/glass-carafe.jpg",
-  },
-  {
-    id: "dusk",
-    name: "Sea at dusk",
-    detail: "Archival print · 40 × 50",
-    price: "$120",
-    image: "/media/photos/sea-at-dusk.jpg",
-  },
-  {
-    id: "waves",
-    name: "Terracotta waves",
-    detail: "Woven textile · 60 × 90",
-    price: "$160",
-    image: "/media/photos/terracotta-waves.jpg",
-  },
-  {
-    id: "notebook",
-    name: "Studio notebook",
-    detail: "Linen cover · 192 pages",
-    price: "$32",
-    image: "/media/photos/glass-carafe.jpg",
-  },
-];
+const objects = [
+  { id: "lamp", name: "Opal lamp", detail: "Opal glass", price: 186 },
+  { id: "carafe", name: "Ribbed carafe", detail: "Blown glass, 1 L", price: 64 },
+  { id: "cups", name: "Blue cups", detail: "Set of two", price: 48 },
+  { id: "throw", name: "Linen throw", detail: "Stonewashed", price: 118 },
+].map((object) => ({ ...object, image: `/media/photos/${object.id}.webp` }));
 
 export function StudioObjects() {
-  const titleId = React.useId();
-  const [lastAdded, setLastAdded] = React.useState<string | null>(null);
+  const bagId = React.useId();
+  const trigger = React.useRef<HTMLButtonElement>(null);
+  const bag = React.useRef<HTMLDivElement>(null);
+  const [open, setOpen] = React.useState(false);
+  const [items, setItems] = React.useState<Record<string, number>>({});
+  const count = Object.values(items).reduce((sum, value) => sum + value, 0);
+  const subtotal = objects.reduce((sum, object) => sum + object.price * (items[object.id] ?? 0), 0);
+
+  React.useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: Event) => {
+      if (!bag.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      trigger.current?.focus();
+    };
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    document.addEventListener("keydown", onEscape);
+    return () => {
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+      document.removeEventListener("keydown", onEscape);
+    };
+  }, [open]);
 
   return (
     <CartFly
-      className="s-demo-cartfly"
-      defaultCount={1}
-      onAdd={(item) => setLastAdded(item.label ?? "Object")}
+      className="uiora-example-cartfly"
+      count={count}
+      onAdd={({ id }) => {
+        if (id) setItems((current) => ({ ...current, [id]: (current[id] ?? 0) + 1 }));
+      }}
     >
-      <header className="s-demo-cartfly-head">
-        <div className="s-demo-heading">
-          <h3 id={titleId} className="s-demo-title">
-            Studio objects
-          </h3>
-          <p className="s-demo-meta">
-            {lastAdded ? `${lastAdded} added just now` : "Small runs, made nearby"}
-          </p>
-        </div>
-        <CartFlyCart label="Studio cart" />
-      </header>
-
-      <div className="s-demo-cartfly-grid">
-        {objects.map((object) => (
-          <article
-            key={object.id}
-            className="s-demo-cartfly-card"
-            data-cart-fly-item={object.id}
-            data-cart-fly-label={object.name}
-            data-cart-fly-image={object.image}
-          >
-            <div className="s-demo-cartfly-photo">
-              <img
-                src={object.image}
-                alt=""
-                data-cart-fly-source=""
-                loading="lazy"
-              />
-            </div>
-            <div className="s-demo-cartfly-copy">
-              <div>
-                <h4>{object.name}</h4>
-                <p>{object.detail}</p>
-              </div>
-              <span>{object.price}</span>
-            </div>
-            <CartFlyButton
-              item={{ id: object.id, label: object.name, image: object.image }}
-              addLabel="Add to cart"
-              addedLabel="Added"
+      <header className="uiora-example-cartfly-head">
+        <h3>Studio objects</h3>
+        <div ref={bag} className="uiora-example-cartfly-bag">
+          <CartFlyCart>
+            Bag
+            <button
+              ref={trigger}
+              type="button"
+              aria-label={count ? `Bag, ${count} ${count === 1 ? "item" : "items"}` : "Bag, empty"}
+              aria-expanded={open}
+              aria-controls={bagId}
+              aria-haspopup="dialog"
+              onClick={() => setOpen((value) => !value)}
             />
+          </CartFlyCart>
+          <div className="uiora-example-cartfly-popover" id={bagId} role="dialog" aria-label="Shopping bag" hidden={!open}>
+            {count === 0 ? <p>Your bag is empty.</p> : (
+              <>
+                {objects.filter((object) => items[object.id]).map((object) => (
+                  <div className="uiora-example-cartfly-item" key={object.id}>
+                    <img src={object.image} alt="" />
+                    <div>{object.name}<span>Qty {items[object.id]}</span></div>
+                    <span>${object.price * items[object.id]}</span>
+                  </div>
+                ))}
+                <div className="uiora-example-cartfly-subtotal">Subtotal<span>${subtotal}</span></div>
+                <button type="button" onClick={() => {
+                  setItems({});
+                  trigger.current?.focus();
+                }}>Clear bag</button>
+              </>
+            )}
+          </div>
+        </div>
+      </header>
+      <div className="uiora-example-cartfly-grid">
+        {objects.map((object) => (
+          <article key={object.id} className="uiora-example-cartfly-card" data-cart-fly-item={object.id}>
+            <img src={object.image} alt="" data-cart-fly-source="" />
+            <div>
+              <h4>{object.name}</h4>
+              <p><span>{object.detail}</span><span>${object.price}</span></p>
+            </div>
+            <CartFlyButton item={{ id: object.id, label: object.name, image: object.image }} />
           </article>
         ))}
       </div>

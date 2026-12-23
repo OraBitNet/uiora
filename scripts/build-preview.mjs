@@ -155,6 +155,7 @@ const result = await build({
   jsx: "automatic",
   loader: {
     ".css": "local-css",
+    ".demo.css": "css",
     ".woff": "file",
     ".woff2": "file",
     ".png": "file",

@@ -110,6 +110,30 @@ describe("quantity morph", () => {
     ]);
   });
 
+  it("clears the full quantity with Delete and returns focus for adding again", async () => {
+    setReducedMotion(true);
+    const user = userEvent.setup();
+    const onValueChange = vi.fn();
+    render(
+      <QuantityMorph
+        label="Mug quantity"
+        defaultValue={3}
+        onValueChange={onValueChange}
+      />,
+    );
+
+    await user.click(screen.getByRole("spinbutton", { name: "Mug quantity" }));
+    await user.keyboard("{Delete}");
+    expect(onValueChange).toHaveBeenLastCalledWith(0);
+    expect(screen.getByRole("button", { name: "Add" })).toHaveFocus();
+
+    await user.keyboard("{Enter}");
+    const spin = screen.getByRole("spinbutton", { name: "Mug quantity" });
+    expect(spin).toHaveFocus();
+    expect(spin).toHaveAttribute("aria-valuenow", "1");
+    expect(onValueChange.mock.calls).toEqual([[0], [1]]);
+  });
+
   it("respects a controlled quantity", async () => {
     setReducedMotion(true);
     const user = userEvent.setup();

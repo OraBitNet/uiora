@@ -1,0 +1,107 @@
+.uiora-example-cartfly {
+  container-type: inline-size;
+  width: min(100%, 720px);
+  margin-inline: auto;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  font: var(--text-sm)/var(--leading-body) var(--font-body);
+  letter-spacing: var(--tracking-body);
+  font-variant-numeric: tabular-nums;
+}
+.uiora-example-cartfly-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.uiora-example-cartfly-head {
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-8);
+  border-bottom: 1px solid var(--border-subtle);
+}
+.uiora-example-cartfly h3 {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+.uiora-example-cartfly-bag { position: relative; }
+.uiora-example-cartfly-bag [aria-haspopup] {
+  position: absolute;
+  inset: 0;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  cursor: pointer;
+}
+.uiora-example-cartfly-bag [role="group"]:is(:hover, :has([aria-expanded="true"])) {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+.uiora-example-cartfly-popover {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + var(--space-2));
+  right: 0;
+  width: min(288px, calc(100cqi - var(--space-4)));
+  padding: var(--space-3) var(--space-4) var(--space-2);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-floating);
+}
+.uiora-example-cartfly-popover p { color: var(--text-muted); text-align: center; }
+.uiora-example-cartfly-popover button {
+  width: 100%;
+  height: var(--control-height-sm);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: var(--text-secondary);
+}
+.uiora-example-cartfly-popover button:hover { background: var(--surface-muted); }
+.uiora-example-cartfly-item {
+  display: grid;
+  grid-template-columns: var(--space-12) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+}
+.uiora-example-cartfly-item img { width: 100%; aspect-ratio: 1; border-radius: var(--radius-sm); object-fit: cover; }
+.uiora-example-cartfly-item div span { display: block; color: var(--text-muted); }
+.uiora-example-cartfly-subtotal {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px solid var(--border-subtle);
+  padding: var(--space-2) 0;
+  font-weight: 500;
+}
+.uiora-example-cartfly-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-8) var(--space-4);
+  padding: var(--space-6) var(--space-8) var(--space-8);
+}
+.uiora-example-cartfly-card { display: grid; grid-template-rows: auto 1fr auto; gap: var(--space-3); }
+.uiora-example-cartfly-card img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+}
+.uiora-example-cartfly-card h4 { margin: 0; color: var(--foreground); font-size: inherit; font-weight: 500; }
+.uiora-example-cartfly-card p { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.uiora-example-cartfly-card p { display: flex; justify-content: space-between; gap: var(--space-2); }
+.uiora-example-cartfly-card p span:last-child { color: var(--foreground); }
+@container (max-width: 624px) {
+  .uiora-example-cartfly-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-6) var(--space-4); }
+}
+@container (max-width: 380px) {
+  .uiora-example-cartfly-head { padding-inline: var(--space-1); }
+  .uiora-example-cartfly-grid { padding: var(--space-3) var(--space-1); gap: var(--space-4) var(--space-3); }
+  .uiora-example-cartfly-card p span:first-child { display: none; }
+}

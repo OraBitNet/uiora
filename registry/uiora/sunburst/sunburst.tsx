@@ -1,7 +1,6 @@
 "use client";
 
 import {
-  useId,
   useImperativeHandle,
   useMemo,
   useRef,
@@ -12,6 +11,8 @@ import {
 } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
+  ChartTooltip,
+  chartSpring,
   formatNumber,
   formatShare,
   RollingNumber,
@@ -67,7 +68,21 @@ interface ArcDatum {
 }
 
 const TAU = Math.PI * 2;
-const ANGLE_GAP = 0.012;
+function nodeColor(node: TreeNode) {
+  const base = node.topIndex === 4 ? "color-mix(in oklab, var(--text-muted) 60%, var(--surface))" : seriesColor(node.topIndex);
+  const strength = Math.max(30, 100 - 25 * (node.depth - 1));
+  return `color-mix(in oklab, ${base} ${strength}%, var(--surface))`;
+}
+
+function pathTo(node: TreeNode) {
+  const path: TreeNode[] = [];
+  let current: TreeNode | null = node;
+  while (current) {
+    path.unshift(current);
+    current = current.parent;
+  }
+  return path;
+}
 
 /**
  * Ring band built from four cubic segments. Keeping the command structure
@@ -152,7 +167,7 @@ function createTree(
   );
   result.total = result.children.length
     ? result.children.reduce((sum, child) => sum + child.total, 0)
-    : Math.max(0, node.value ?? 0);
+    : Number.isFinite(node.value) ? Math.max(0, node.value ?? 0) : 0;
   return result;
 }
 
@@ -172,17 +187,14 @@ function layoutNode(
   end: number,
   depth: number,
   maxDepth: number,
-  colors: readonly string[],
   result: ArcDatum[],
 ) {
   if (depth > maxDepth || node.total <= 0) return;
   const fullSpan = end - start;
-  const gap = Math.min(ANGLE_GAP, fullSpan * 0.08);
-  let cursor = start + gap / 2;
-  const usable = Math.max(0, fullSpan - gap * node.children.length);
+  let cursor = start;
   for (const child of node.children) {
     if (child.total <= 0) continue;
-    const span = (child.total / node.total) * usable;
+    const span = (child.total / node.total) * fullSpan;
     const childStart = cursor;
     const childEnd = cursor + span;
     result.push({
@@ -190,10 +202,7 @@ function layoutNode(
       depth,
       start: childStart,
       end: childEnd,
-      color:
-        colors[child.topIndex % colors.length] ??
-        colors[0] ??
-        "var(--series-1)",
+      color: nodeColor(child),
     });
     layoutNode(
       child,
@@ -201,10 +210,9 @@ function layoutNode(
       childEnd,
       depth + 1,
       maxDepth,
-      colors,
       result,
     );
-    cursor = childEnd + gap;
+    cursor = childEnd;
   }
 }
 
@@ -224,114 +232,103 @@ export function Sunburst({
 }: SunburstProps) {
   const figure = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
+  const plot = useRef<HTMLDivElement>(null);
   useImperativeHandle(ref, () => figure.current as HTMLElement);
   const reduced = !!useReducedMotion();
-  const measured = useElementWidth(frame, size + 20);
-  const chartSize = Math.max(240, Math.min(size, measured - 8));
-  const uid = `sun-${useId().replace(/:/g, "")}`;
+  const measured = useElementWidth(frame, size);
+  const chartSize = Math.max(1, size);
+  const scale = measured / chartSize;
   const tree = useMemo(() => createTree(data, null, 0), [data]);
   const nodes = useMemo(() => flatten(tree), [tree]);
   const [ownFocus, setOwnFocus] = useState(
     defaultFocus ?? data.id,
   );
   const currentFocus = focus ?? ownFocus;
-  const focusNode =
-    nodes.find((node) => node.node.id === currentFocus) ?? tree;
-  const visibleDepth = Math.max(1, Math.min(6, depth));
+  const focused = nodes.find((node) => node.node.id === currentFocus);
+  const focusNode = focused?.children.length ? focused : focused?.parent ?? tree;
+  const arcs = useMemo(() => {
+    const result: ArcDatum[] = [];
+    layoutNode(focusNode, 0, TAU, 1, Math.max(1, Math.min(6, depth)), result);
+    return result;
+  }, [depth, focusNode]);
+  const levels = arcs.reduce((maxDepth, arc) => Math.max(maxDepth, arc.depth), 1);
   const cx = chartSize / 2;
   const cy = chartSize / 2;
-  const outer = chartSize * 0.39;
+  const outer = Math.max(1, cx - 2);
   const centerRadius = chartSize * 0.18;
-  const ringWidth = (outer - centerRadius) / visibleDepth;
+  const ringWidth = (outer - centerRadius) / levels;
   const [activeId, setActiveId] = useState<string | null>(null);
-  const activeNode =
-    nodes.find((node) => node.node.id === activeId) ?? null;
-  const colors = Array.from({ length: 4 }, (_, index) =>
-    seriesColor(index),
-  );
-  const arcs: ArcDatum[] = [];
-  layoutNode(
-    focusNode,
-    0,
-    TAU,
-    1,
-    visibleDepth,
-    colors,
-    arcs,
-  );
+  const activeArc = arcs.find((arc) => arc.node.node.id === activeId);
+  const activeNode = activeArc?.node;
+  const highlighted = activeNode ? pathTo(activeNode) : [];
+  const reading = activeNode ?? focusNode;
   const total = focusNode.total;
   const empty = total <= 0;
   const format = (value: number) =>
     formatValue ? formatValue(value) : formatNumber(value);
 
   const setFocus = (id: string) => {
+    if (figure.current?.contains(document.activeElement) && document.activeElement?.matches(":focus-visible")) {
+      plot.current?.focus({ preventScroll: true });
+    }
+    setActiveId(null);
     if (focus === undefined) setOwnFocus(id);
     onFocusChange?.(id);
   };
 
   const pathFor = (arc: ArcDatum) => {
     const inner = centerRadius + (arc.depth - 1) * ringWidth;
-    const outerRadius = inner + ringWidth - 2;
+    const outerRadius = inner + ringWidth;
     return arcBandPath(
       cx,
       cy,
       outerRadius,
       inner,
       arc.start,
-      Math.min(arc.end, TAU - 1e-4),
+      arc.end,
     );
   };
 
-  const ancestors: TreeNode[] = [];
-  let ancestor: TreeNode | null = focusNode;
-  while (ancestor) {
-    ancestors.unshift(ancestor);
-    ancestor = ancestor.parent;
-  }
-
+  const ancestors = pathTo(focusNode);
+  const activate = (node: TreeNode) => {
+    if (node.children.length > 0) setFocus(node.node.id);
+    else setActiveId(node.node.id);
+  };
+  const share = (node: TreeNode, parent = tree) =>
+    formatShare(parent.total > 0 ? node.total / parent.total : 0);
+  const readingShare = `${share(reading)} of total`;
+  const tipDetail = reading.parent && reading.parent !== tree
+    ? `${share(reading, reading.parent)} of ${reading.parent.node.label}, ${readingShare}`
+    : readingShare;
+  const tipAngle = activeArc ? (activeArc.start + activeArc.end) / 2 : 0;
+  const tipRadius = centerRadius + ((activeArc?.depth ?? 1) - 0.5) * ringWidth;
+  const tipX = Math.min(measured / 2, 102);
+  const tipY = (cy - Math.cos(tipAngle) * tipRadius) * scale;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (empty || focusNode.children.length === 0) return;
-    const index = Math.max(
-      0,
-      focusNode.children.findIndex(
-        (child) => child.node.id === activeId,
-      ),
-    );
-    const keys: Record<string, number> = {
-      ArrowRight: index + 1,
-      ArrowDown: index + 1,
-      ArrowLeft: index - 1,
-      ArrowUp: index - 1,
-      Home: 0,
-      End: focusNode.children.length - 1,
+    if (empty || !arcs.length) return;
+    if (event.target !== event.currentTarget && event.key !== "Escape" && event.key !== "Backspace") return;
+    const current = activeNode ?? arcs[0].node;
+    const siblings = arcs.filter((arc) => arc.node.parent === current.parent);
+    const index = siblings.findIndex((arc) => arc.node === current);
+    const keys: Record<string, TreeNode | undefined> = {
+      ArrowRight: siblings[(index + 1) % siblings.length].node,
+      ArrowLeft: siblings[(index + siblings.length - 1) % siblings.length].node,
+      ArrowDown: arcs.find((arc) => arc.node.parent === current)?.node,
+      ArrowUp: current.parent === focusNode ? undefined : current.parent ?? undefined,
+      Home: siblings[0].node,
+      End: siblings[siblings.length - 1].node,
     };
-    if (event.key === "Escape") {
+    if (event.key === "Escape" || event.key === "Backspace") {
       event.preventDefault();
-      setActiveId(null);
-      return;
-    }
-    if (event.key === "Backspace" && focusNode.parent) {
+      if (focusNode.parent) setFocus(focusNode.parent.node.id);
+      else setActiveId(null);
+    } else if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
-      setFocus(focusNode.parent.node.id);
-      return;
-    }
-    if (event.key === "Enter" || event.key === " ") {
+      activate(current);
+    } else if (Object.hasOwn(keys, event.key)) {
       event.preventDefault();
-      const child =
-        focusNode.children.find(
-          (candidate) => candidate.node.id === activeId,
-        ) ?? focusNode.children[0];
-      if (child) setFocus(child.node.id);
-      return;
+      setActiveId(keys[event.key]?.node.id ?? current.node.id);
     }
-    const next = keys[event.key];
-    if (next === undefined) return;
-    event.preventDefault();
-    setActiveId(
-      focusNode.children[
-        (next + focusNode.children.length) % focusNode.children.length
-      ]?.node.id ?? null,
-    );
   };
 
   const summary = empty
@@ -348,10 +345,9 @@ export function Sunburst({
         .join(". ")}.`;
 
   const activeReading = activeNode
-    ? `${activeNode.node.label}, ${format(activeNode.total)}, ${formatShare(
-        total > 0 ? activeNode.total / total : 0,
-      )} of ${focusNode.node.label}`
-    : emptyLabel;
+    ? `${reading.node.label}, ${format(reading.total)}, ${tipDetail}`
+    : summary;
+  const transition = reduced ? { duration: 0 } : chartSpring.morph;
 
   return (
     <figure
@@ -367,200 +363,158 @@ export function Sunburst({
                 /
               </span>
             )}
-            <button
-              type="button"
-              className={styles.crumb}
-              aria-current={
-                node.node.id === focusNode.node.id ? "page" : undefined
-              }
-              onClick={() => setFocus(node.node.id)}
-            >
-              {node.node.label}
-            </button>
+            {node === focusNode ? (
+              <strong className={styles.crumb} aria-current="location">{node.node.label}</strong>
+            ) : (
+              <button type="button" className={styles.crumb} onClick={() => setFocus(node.node.id)}>
+                {node.node.label}
+              </button>
+            )}
           </span>
         ))}
       </nav>
 
-      <div ref={frame} className={styles.frame}>
-        {empty ? (
-          <p className={styles.empty}>{emptyLabel}</p>
-        ) : (
-          <div
-            className={styles.plot}
-            role="application"
-            tabIndex={0}
-            aria-label={`${label}, explore levels. ${activeReading}`}
-            onFocus={() => {
-              if (!activeId) {
-                setActiveId(focusNode.children[0]?.node.id ?? null);
-              }
-            }}
-            onBlur={() => setActiveId(null)}
-            onKeyDown={onKeyDown}
-          >
-            <svg
-              className={styles.svg}
-              viewBox={`0 0 ${chartSize} ${chartSize}`}
-              width={Math.min(measured, chartSize)}
-              height={Math.min(measured, chartSize)}
-              aria-hidden="true"
+      <div className={styles.body}>
+        <div ref={frame} className={styles.frame} style={{ width: chartSize }}>
+          {empty ? (
+            <p className={styles.empty}>{emptyLabel}</p>
+          ) : (
+            <div
+              ref={plot}
+              className={styles.plot}
+              role="application"
+              tabIndex={0}
+              aria-label={`${label}, explore levels. Left and right move between siblings, up and down change rings, Enter zooms in, Escape zooms out.`}
+              onFocus={(event) => {
+                if (event.target === event.currentTarget && event.currentTarget.matches(":focus-visible")) {
+                  setActiveId(arcs[0]?.node.node.id ?? null);
+                }
+              }}
+              onBlur={() => setActiveId(null)}
+              onKeyDown={onKeyDown}
             >
-              <defs>
-                <clipPath id={uid}>
-                  <circle cx={cx} cy={cy} r={outer} />
-                </clipPath>
-              </defs>
-              <g clipPath={`url(#${uid})`}>
+              <svg className={styles.svg} viewBox={`0 0 ${chartSize} ${chartSize}`} aria-hidden="true">
                 {arcs.map((arc) => {
-                  const isActive =
-                    activeId === arc.node.node.id ||
-                    activeId === null;
+                  const selected = highlighted.includes(arc.node);
                   return (
                     <motion.path
                       key={arc.node.node.id}
                       className={styles.arc}
                       initial={false}
-                      animate={{
-                        d: pathFor(arc),
-                        opacity: isActive ? 1 : 0.35,
-                      }}
-                      style={
-                        {
-                          "--sun-color": arc.color,
-                        } as CSSProperties
-                      }
-                      data-level={arc.depth}
-                      data-active={
-                        activeId === arc.node.node.id || undefined
-                      }
-                      data-dim={!isActive || undefined}
-                      transition={{
-                        d: reduced
-                          ? { duration: 0 }
-                          : {
-                              type: "spring",
-                              stiffness: 250,
-                              damping: 30,
-                            },
-                        opacity: {
-                          duration: reduced ? 0 : 0.16,
-                        },
-                      }}
-                      onPointerEnter={() =>
-                        setActiveId(arc.node.node.id)
-                      }
+                      animate={{ d: pathFor(arc) }}
+                      transition={transition}
+                      style={{ "--sun-color": selected ? seriesColor(arc.node.topIndex) : arc.color } as CSSProperties}
+                      data-branch={arc.node.children.length > 0 || undefined}
+                      data-dim={(activeNode && !selected) || undefined}
+                      onPointerEnter={() => setActiveId(arc.node.node.id)}
                       onPointerLeave={() => setActiveId(null)}
-                      onClick={() => setFocus(arc.node.node.id)}
+                      onClick={() => activate(arc.node)}
                     />
                   );
                 })}
-              </g>
-              <circle
-                className={styles.centerHalo}
-                cx={cx}
-                cy={cy}
-                r={centerRadius - 3}
-              />
-            </svg>
-
-            <button
-              type="button"
-              className={styles.center}
-              aria-label={
-                focusNode.parent
-                  ? `Back to ${focusNode.parent.node.label}`
-                  : focusNode.node.label
-              }
-              onClick={() =>
-                focusNode.parent
-                  ? setFocus(focusNode.parent.node.id)
-                  : undefined
-              }
-            >
-              <span className={styles.centerLabel}>
-                {focusNode.node.label}
-              </span>
-              <strong>
-                {formatValue ? (
-                  <AnimatePresence mode="popLayout" initial={false}>
-                    <motion.span
-                      key={format(total)}
-                      initial={reduced ? false : { opacity: 0, y: 4 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -3 }}
-                      transition={{ duration: reduced ? 0 : 0.14 }}
+                {arcs.map((arc) => {
+                  const angle = (arc.start + arc.end) / 2;
+                  const radius = centerRadius + (arc.depth - 0.5) * ringWidth;
+                  const length = (arc.end - arc.start) * radius;
+                  const width = arc.node.node.label.length * 6 + 18;
+                  if (length < Math.max(70, width) || ringWidth < 18) return null;
+                  const labelX = cx + Math.sin(angle) * radius;
+                  const labelY = cy - Math.cos(angle) * radius;
+                  const rotation = angle * 180 / Math.PI + (Math.cos(angle) < 0 ? 180 : 0);
+                  return (
+                    <motion.text
+                      key={arc.node.node.id}
+                      className={styles.arcLabel}
+                      textAnchor="middle"
+                      dominantBaseline="middle"
+                      initial={false}
+                      animate={{
+                        transform: `translate(${labelX}px, ${labelY}px) rotate(${rotation}deg)`,
+                        opacity: activeNode && !highlighted.includes(arc.node) ? 0 : 1,
+                      }}
+                      transition={transition}
                     >
-                      {format(total)}
-                    </motion.span>
-                  </AnimatePresence>
-                ) : (
-                  <RollingNumber
-                    value={total}
-                    format={{
-                      notation: total >= 10_000 ? "compact" : "standard",
-                      maximumFractionDigits: 1,
-                    }}
-                  />
-                )}
-              </strong>
-              <span className={styles.centerMeta}>
-                {focusNode.children.length}{" "}
-                {focusNode.children.length === 1 ? "group" : "groups"}
-              </span>
-            </button>
-
-            {activeNode && activeNode !== focusNode && (
-              <p className={styles.readout} aria-live="polite">
-                <strong>{activeNode.node.label}</strong>
-                <span>
-                  {format(activeNode.total)} ·{" "}
-                  {formatShare(total > 0 ? activeNode.total / total : 0)}
+                      {arc.node.node.label}
+                    </motion.text>
+                  );
+                })}
+              </svg>
+              <button
+                type="button"
+                className={styles.center}
+                disabled={!focusNode.parent}
+                aria-label={focusNode.parent ? `Back to ${focusNode.parent.node.label}` : focusNode.node.label}
+                onClick={() => {
+                  if (focusNode.parent) setFocus(focusNode.parent.node.id);
+                }}
+              >
+                <span className={styles.centerLabel}>{reading.node.label}</span>
+                <strong>
+                  {formatValue ? (
+                    <AnimatePresence mode="popLayout" initial={false}>
+                      <motion.span
+                        className={styles.amount}
+                        key={format(reading.total)}
+                        initial={reduced ? false : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -3 }}
+                        transition={transition}
+                      >
+                        {format(reading.total)}
+                      </motion.span>
+                    </AnimatePresence>
+                  ) : (
+                    <RollingNumber value={reading.total} format={{ notation: reading.total >= 10_000 ? "compact" : "standard", maximumFractionDigits: 1 }} />
+                  )}
+                </strong>
+                <span className={styles.centerMeta}>
+                  {reading === tree
+                    ? `${tree.children.length} ${tree.children.length === 1 ? "group" : "groups"}`
+                    : readingShare}
                 </span>
-              </p>
-            )}
+              </button>
+              {activeNode && (
+                <ChartTooltip
+                  x={Math.sin(tipAngle) > 0 ? tipX : measured - tipX}
+                  y={tipY < measured / 2 ? Math.min(measured / 2 - 104, tipY) : Math.max(measured / 2 + 104, tipY)}
+                  placement={tipY < measured / 2 ? "bottom" : "top"}
+                  className={styles.tooltip}
+                  visible
+                >
+                  <small>{activeNode.parent?.node.label}</small>
+                  <span>{reading.node.label} <strong>{format(reading.total)}</strong></span>
+                  <small>{tipDetail}</small>
+                </ChartTooltip>
+              )}
+            </div>
+          )}
+        </div>
+        {legend && !empty && focusNode.children.length > 0 && (
+          <div className={styles.legend}>
+            {focusNode.children.map((child) => (
+              <button
+                key={child.node.id}
+                type="button"
+                className={styles.legendRow}
+                disabled={child.total <= 0}
+                data-active={highlighted.includes(child) || undefined}
+                data-dim={(activeNode && !highlighted.includes(child)) || undefined}
+                onPointerEnter={() => setActiveId(child.node.id)}
+                onPointerLeave={() => setActiveId(null)}
+                onFocus={() => setActiveId(child.node.id)}
+                onBlur={() => setActiveId(null)}
+                onClick={() => activate(child)}
+              >
+                <span className={styles.legendDot} style={{ "--sun-color": nodeColor(child) } as CSSProperties} aria-hidden="true" />
+                <span>{child.node.label}</span>
+                <strong>{format(child.total)}</strong>
+                <span>{share(child, focusNode)}</span>
+              </button>
+            ))}
           </div>
         )}
       </div>
-
-      {legend && focusNode.children.length > 0 && !empty && (
-        <div className={styles.legend}>
-          {focusNode.children.map((child) => (
-            <button
-              key={child.node.id}
-              type="button"
-              className={styles.legendRow}
-              data-active={
-                activeId === child.node.id || undefined
-              }
-              onPointerEnter={() => setActiveId(child.node.id)}
-              onPointerLeave={() => setActiveId(null)}
-              onFocus={() => setActiveId(child.node.id)}
-              onBlur={() => setActiveId(null)}
-              onClick={() => setFocus(child.node.id)}
-            >
-              <span
-                className={styles.legendDot}
-                style={
-                  {
-                    "--sun-color":
-                      colors[child.topIndex % colors.length],
-                  } as CSSProperties
-                }
-                aria-hidden="true"
-              />
-              <span>{child.node.label}</span>
-              <strong>{format(child.total)}</strong>
-              <span>
-                {formatShare(
-                  total > 0 ? child.total / total : 0,
-                )}
-              </span>
-            </button>
-          ))}
-        </div>
-      )}
-
-      <p className={styles.srOnly}>{summary}</p>
+      <p className={styles.srOnly} aria-live="polite">{activeReading}</p>
       <div className={styles.srOnly}>
         <table>
           <caption>{label}</caption>
@@ -568,29 +522,17 @@ export function Sunburst({
             <tr>
               <th scope="col">Path</th>
               <th scope="col">Value</th>
-              <th scope="col">Share of root</th>
+              <th scope="col">Share of parent</th>
             </tr>
           </thead>
           <tbody>
-            {nodes.map((node) => {
-              const path: string[] = [];
-              let parent: TreeNode | null = node;
-              while (parent) {
-                path.unshift(parent.node.label);
-                parent = parent.parent;
-              }
-              return (
-                <tr key={node.node.id}>
-                  <th scope="row">{path.join(" / ")}</th>
-                  <td>{format(node.total)}</td>
-                  <td>
-                    {formatShare(
-                      tree.total > 0 ? node.total / tree.total : 0,
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
+            {nodes.slice(1).map((node) => (
+              <tr key={node.node.id}>
+                <th scope="row">{pathTo(node).slice(1).map((item) => item.node.label).join(" / ")}</th>
+                <td>{format(node.total)}</td>
+                <td>{share(node, node.parent ?? tree)}</td>
+              </tr>
+            ))}
           </tbody>
         </table>
       </div>

@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 export type DataGridCellValue =
   | string
   | number
@@ -48,6 +50,7 @@ export interface DataGridColumn {
   locale?: string;
   decimals?: number;
   aggregate?: DataGridAggregate;
+  render?: (value: DataGridCellValue, row: DataGridRow, display: string) => ReactNode;
   format?: (value: DataGridCellValue, row: DataGridRow) => string;
   parse?: (input: string, row: DataGridRow) => DataGridCellValue;
 }
@@ -149,15 +152,21 @@ export function numberValue(value: DataGridCellValue): number | null {
   return null;
 }
 
+const dates = new Map<string, Intl.DateTimeFormat>();
+const numbers = new Map<string, Intl.NumberFormat>();
+
 function formatDate(value: string, locale: string): string {
   const date = parseIsoDay(value);
   if (!date) return value;
-  return new Intl.DateTimeFormat(locale, {
-    timeZone: "UTC",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  }).format(date);
+  let formatter = dates.get(locale);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      timeZone: "UTC", year: "numeric", month: "short", day: "numeric",
+    });
+    if (dates.size >= 32) dates.clear();
+    dates.set(locale, formatter);
+  }
+  return formatter.format(date);
 }
 
 /** Display text for a value, using the column formatter when one is supplied. */
@@ -179,29 +188,21 @@ export function format(
   if (type === "date") {
     return typeof value === "string" ? formatDate(value, locale) : String(value);
   }
-  if (type === "currency") {
+  if (type === "currency" || type === "percent" || type === "number") {
     const amount = numberValue(value);
     if (amount === null) return String(value);
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency: column.currency ?? "USD",
-      maximumFractionDigits: column.decimals ?? 2,
-    }).format(amount);
-  }
-  if (type === "percent") {
-    const amount = numberValue(value);
-    if (amount === null) return String(value);
-    return new Intl.NumberFormat(locale, {
-      style: "percent",
-      maximumFractionDigits: column.decimals ?? 1,
-    }).format(amount);
-  }
-  if (type === "number") {
-    const amount = numberValue(value);
-    if (amount === null) return String(value);
-    return new Intl.NumberFormat(locale, {
-      maximumFractionDigits: column.decimals ?? 2,
-    }).format(amount);
+    const key = [locale, type, column.currency, column.decimals].join(":");
+    let formatter = numbers.get(key);
+    if (!formatter) {
+      formatter = new Intl.NumberFormat(locale, {
+        style: type === "number" ? "decimal" : type,
+        currency: type === "currency" ? column.currency ?? "USD" : undefined,
+        maximumFractionDigits: column.decimals ?? (type === "percent" ? 1 : 2),
+      });
+      if (numbers.size >= 64) numbers.clear();
+      numbers.set(key, formatter);
+    }
+    return formatter.format(amount);
   }
   if (typeof value === "boolean") return value ? "Yes" : "No";
   return String(value);
@@ -451,10 +452,12 @@ export function aggregate(
   values: readonly DataGridCellValue[],
   method: DataGridAggregate,
 ): number {
+  if (method === "count") {
+    return values.filter((value) => value !== null && value !== undefined && value !== "").length;
+  }
   const numbers = values
     .map(numberValue)
     .filter((value): value is number => value !== null);
-  if (method === "count") return numbers.length;
   if (numbers.length === 0) return 0;
   if (method === "sum") {
     return numbers.reduce((total, value) => total + value, 0);

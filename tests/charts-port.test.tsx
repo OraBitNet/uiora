@@ -65,6 +65,31 @@ describe("beeswarm", () => {
     expect(within(plot).getByText("Alpha")).toBeInTheDocument();
   });
 
+  it("summarizes the default brush and restores only visible items on Escape", () => {
+    setReducedMotion(true);
+    const summarize = vi.fn(() => "Summary");
+    const onBrushChange = vi.fn();
+    render(
+      <Beeswarm
+        data={beeItems}
+        metrics={beeMetrics}
+        metric="score"
+        categories={beeCategories}
+        label="Scores"
+        defaultHiddenCategories={["growth"]}
+        defaultBrush={[24, 42]}
+        summarize={summarize}
+        onBrushChange={onBrushChange}
+      />,
+    );
+
+    expect(summarize).toHaveBeenLastCalledWith([beeItems[1]], true);
+    fireEvent.keyDown(screen.getByRole("application"), { key: "Escape" });
+    const visible = [beeItems[0], beeItems[1]];
+    expect(onBrushChange).toHaveBeenCalledWith(null, visible);
+    expect(summarize).toHaveBeenLastCalledWith(visible, false);
+  });
+
   it("keeps category visibility controlled and reports changes", async () => {
     setReducedMotion(true);
     const user = userEvent.setup();

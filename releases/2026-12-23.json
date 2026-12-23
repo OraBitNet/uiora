@@ -1,0 +1,141 @@
+{
+  "id": "2026-12-23",
+  "date": "2026-12-23",
+  "summary": "更新 11 个图表、表格和购物交互组件，统一预览与可复制示例的布局、样式和交互。",
+  "contentHash": "1049256a0b08e849879b6897336dcf5820825c27809cefcb68e518d65e7e1c86",
+  "changes": [
+    {
+      "item": "beeswarm",
+      "kind": "component",
+      "type": "fixed",
+      "title": "客户分布图",
+      "body": "补齐指标、分组和图例交互，框选后汇总只统计选中的客户。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/beeswarm/beeswarm.module.css",
+        "registry/uiora/beeswarm/beeswarm.tsx"
+      ]
+    },
+    {
+      "item": "cart-fly",
+      "kind": "component",
+      "type": "fixed",
+      "title": "购物车飞入动效",
+      "body": "同步商品图片、加入反馈、购物袋数量和明细，支持连续加购与清空。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/cart-fly/cart-fly.module.css",
+        "registry/uiora/cart-fly/cart-fly.tsx"
+      ]
+    },
+    {
+      "item": "chord-diagram",
+      "kind": "component",
+      "type": "fixed",
+      "title": "弦图",
+      "body": "统一分组色、弦带、标签和明细联动，支持切换季度及键盘浏览。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/chord-diagram/chord-diagram.module.css",
+        "registry/uiora/chord-diagram/chord-diagram.tsx"
+      ]
+    },
+    {
+      "item": "data-grid",
+      "kind": "component",
+      "type": "changed",
+      "title": "数据网格",
+      "body": "支持自定义单元格显示，修复键盘编辑提交与取消行为，调整窄屏工具栏。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/data-grid/data-grid-model.ts",
+        "registry/uiora/data-grid/data-grid.module.css",
+        "registry/uiora/data-grid/data-grid.tsx"
+      ]
+    },
+    {
+      "item": "funnel-chart",
+      "kind": "component",
+      "type": "fixed",
+      "title": "转化漏斗",
+      "body": "支持切换用户群体、分段对比与流动效果，窄屏改为纵向布局。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/funnel-chart/funnel-chart.module.css",
+        "registry/uiora/funnel-chart/funnel-chart.tsx"
+      ]
+    },
+    {
+      "item": "quantity-morph",
+      "kind": "component",
+      "type": "fixed",
+      "title": "数量步进器",
+      "body": "调整添加、移除与数字切换，支持键盘清零与限量反馈。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/quantity-morph/quantity-morph.module.css",
+        "registry/uiora/quantity-morph/quantity-morph.tsx"
+      ]
+    },
+    {
+      "item": "race-bar-chart",
+      "kind": "component",
+      "type": "fixed",
+      "title": "动态排名图",
+      "body": "同步排名、数值与时间轴，支持播放、暂停、跳转和键盘操作。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/race-bar-chart/race-bar-chart.module.css",
+        "registry/uiora/race-bar-chart/race-bar-chart.tsx"
+      ]
+    },
+    {
+      "item": "radar-chart",
+      "kind": "component",
+      "type": "fixed",
+      "title": "雷达图",
+      "body": "同步城市切换、轴标签、系列高亮与提示信息。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/radar-chart/radar-chart.module.css",
+        "registry/uiora/radar-chart/radar-chart.tsx"
+      ]
+    },
+    {
+      "item": "realtime-stream",
+      "kind": "component",
+      "type": "fixed",
+      "title": "实时曲线",
+      "body": "更新实时读数、暂停与恢复操作，以及历史采样点提示。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/realtime-stream/realtime-stream.module.css",
+        "registry/uiora/realtime-stream/realtime-stream.tsx"
+      ]
+    },
+    {
+      "item": "sankey-flow",
+      "kind": "component",
+      "type": "fixed",
+      "title": "桑基图",
+      "body": "调整流带、节点、粒子与流向高亮，窄屏使用纵向布局。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/sankey-flow/sankey-flow.module.css",
+        "registry/uiora/sankey-flow/sankey-flow.tsx"
+      ]
+    },
+    {
+      "item": "sunburst",
+      "kind": "component",
+      "type": "fixed",
+      "title": "旭日图",
+      "body": "完善层级下钻、路径返回、扇区标签与占比明细。",
+      "action": "reinstall",
+      "files": [
+        "registry/uiora/sunburst/sunburst.module.css",
+        "registry/uiora/sunburst/sunburst.tsx"
+      ]
+    }
+  ]
+}

@@ -61,10 +61,24 @@ function PlusMark() {
   return (
     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
-        d="M8 3.4v9.2M3.4 8h9.2"
+        d="M8 2.5v11M2.5 8h11"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.2"
         strokeLinecap="round"
+      />
+    </svg>
+  );
+}
+
+function RemoveMark() {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path
+        d="M2 4h12M6 4V2h4v2M3.5 4l.6 8.5Q4.2 14 6 14h4q1.8 0 1.9-1.5l.6-8.5M6.5 7v4m3-4v4"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
       />
     </svg>
   );
@@ -74,9 +88,9 @@ function MinusMark() {
   return (
     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
-        d="M3.4 8h9.2"
+        d="M2.5 8h11"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.2"
         strokeLinecap="round"
       />
     </svg>
@@ -101,6 +115,7 @@ export const QuantityMorph = forwardRef<HTMLDivElement, QuantityMorphProps>(
       size = "md",
       disabled = false,
       className,
+      "aria-label": addAriaLabel,
       ...props
     },
     ref,
@@ -113,7 +128,7 @@ export const QuantityMorph = forwardRef<HTMLDivElement, QuantityMorphProps>(
     const reduced = !!useReducedMotion();
     const [ownValue, setOwnValue] = useState(defaultValue);
     const current = value ?? ownValue;
-    const safeMin = Number.isFinite(min) ? min : 0;
+    const safeMin = Number.isFinite(min) && min > 0 ? min : 1;
     const safeMax = Math.max(
       safeMin,
       Number.isFinite(max) ? max : safeMin,
@@ -183,15 +198,20 @@ export const QuantityMorph = forwardRef<HTMLDivElement, QuantityMorphProps>(
       setAnnouncement(`${label}: ${next}.`);
     };
 
+    const remove = () => {
+      pendingFocus.current = "add";
+      if (value === undefined) setOwnValue(0);
+      onValueChange?.(0);
+      setAnnouncement(`${label} removed.`);
+    };
+
+    const canRemove = current - safeStep < safeMin && removable;
     const decrease = () => {
       if (disabled) return;
       const next = current - safeStep;
       if (next < safeMin) {
         if (removable) {
-          pendingFocus.current = "add";
-          if (value === undefined) setOwnValue(0);
-          onValueChange?.(0);
-          setAnnouncement(`${label} removed.`);
+          remove();
         } else {
           refuse("min");
         }
@@ -205,6 +225,12 @@ export const QuantityMorph = forwardRef<HTMLDivElement, QuantityMorphProps>(
       if (disabled) return;
       const page = safeStep * 5;
       switch (event.key) {
+        case "Delete":
+        case "Backspace":
+          event.preventDefault();
+          if (removable) remove();
+          else refuse("min");
+          break;
         case "ArrowUp":
         case "ArrowRight":
           event.preventDefault();
@@ -227,10 +253,7 @@ export const QuantityMorph = forwardRef<HTMLDivElement, QuantityMorphProps>(
           event.preventDefault();
           if (current - page < safeMin) {
             if (removable) {
-              pendingFocus.current = "add";
-              if (value === undefined) setOwnValue(0);
-              onValueChange?.(0);
-              setAnnouncement(`${label} removed.`);
+              remove();
             } else {
               refuse("min");
             }
@@ -284,14 +307,15 @@ export const QuantityMorph = forwardRef<HTMLDivElement, QuantityMorphProps>(
                 type="button"
                 className={styles.step}
                 aria-label={
-                  current - safeStep < safeMin && removable
+                  canRemove
                     ? `Remove ${label.toLowerCase()}`
                     : `Decrease ${label.toLowerCase()}`
                 }
                 disabled={disabled}
+                data-remove={canRemove || undefined}
                 onClick={decrease}
               >
-                <MinusMark />
+                {canRemove ? <RemoveMark /> : <MinusMark />}
               </button>
               <span
                 ref={spin}
@@ -358,6 +382,7 @@ export const QuantityMorph = forwardRef<HTMLDivElement, QuantityMorphProps>(
                 ease: [...motionTokens.ease.enter],
               }}
               disabled={disabled}
+              aria-label={addAriaLabel}
               onClick={addOne}
             >
               <span>{addLabel}</span>

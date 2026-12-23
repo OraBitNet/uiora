@@ -1,0 +1,107 @@
+.uiora-example-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  margin-inline: auto;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background-color: var(--surface);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  width: min(100%, 720px);
+}
+
+.uiora-example-card-beeswarm,
+.uiora-example-card-race,
+.uiora-example-card-chord { gap: var(--space-5); }
+.uiora-example-card-funnel,
+.uiora-example-card-radar { gap: var(--space-6); }
+.uiora-example-card-chord,
+.uiora-example-card-sankey { width: min(100%, 744px); }
+.uiora-example-card-radar { width: min(100%, 600px); }
+.uiora-example-card-realtime { width: min(100%, 640px); }
+.uiora-example-card-sunburst { width: min(100%, 760px); }
+
+.uiora-example-top {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.uiora-example-top-start {
+  align-items: flex-start;
+}
+
+.uiora-example-heading {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.uiora-example-title {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  line-height: 1.1;
+}
+
+.uiora-example-meta {
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  font-variant-numeric: tabular-nums;
+}
+
+.uiora-example-controls {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+}
+
+.uiora-example-controls-tight {
+  gap: var(--space-2);
+}
+
+.uiora-example-top [role="group"] button[data-value] {
+  min-height: calc(var(--control-height-sm) - 2px);
+}
+
+.uiora-example-top [role="group"] button[data-value][aria-pressed="true"] {
+  color: var(--accent);
+}
+
+@media (pointer: coarse) {
+  .uiora-example-top [role="group"] button[data-value],
+  .uiora-example-top [role="switch"] {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+:is(.uiora-example-card-realtime, .uiora-example-card-sankey) .uiora-example-title {
+  font-size: var(--text-lg);
+}
+
+:is(.uiora-example-card-realtime, .uiora-example-card-sankey) .uiora-example-meta {
+  font-size: var(--text-xs);
+}
+
+@media (max-width: 420px) {
+  .uiora-example-card { padding: var(--space-5) var(--space-4); }
+  .uiora-example-card-realtime, .uiora-example-card-sankey { padding: var(--space-3); }
+}

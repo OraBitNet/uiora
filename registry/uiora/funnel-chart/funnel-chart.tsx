@@ -1,22 +1,24 @@
 "use client";
 
 import {
+  useEffect,
   useId,
   useImperativeHandle,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type PointerEvent,
   type Ref,
 } from "react";
-import { useReducedMotion } from "motion/react";
+import { motion, useInView, useReducedMotion } from "motion/react";
 import {
-  formatCompact,
+  chartSpring,
   formatNumber,
   formatShare,
-  linePath,
+  RollingNumber,
+  seriesColor,
   useElementWidth,
+  VisuallyHidden,
 } from "../chart-primitives/chart-primitives";
 import { cx } from "../lib/cx";
 import styles from "./funnel-chart.module.css";
@@ -62,119 +64,79 @@ export interface FunnelChartProps {
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
-function stageTotal(
-  stage: FunnelStage,
-  segments?: readonly FunnelSegment[],
-) {
-  if (segments?.length) {
-    return segments.reduce(
-      (total, segment) => total + Math.max(0, stage.values?.[segment.key] ?? 0),
-      0,
-    );
-  }
-  return Math.max(0, stage.value ?? 0);
+function amount(value?: number) {
+  return value && Number.isFinite(value) ? Math.max(0, value) : 0;
 }
 
-function funnelPath(
-  halfHeights: readonly number[],
-  width: number,
-  center: number,
-): string {
-  if (halfHeights.length === 0) return "";
-  const count = halfHeights.length;
-  const step = width / count;
-  const firstHalf = halfHeights[0] ?? 0;
-  const lastHalf = halfHeights[count - 1] ?? 0;
-  const top: [number, number][] = [
-    [0, center - firstHalf],
-    ...halfHeights.map(
-      (half, index): [number, number] => [
-        (index + 0.5) * step,
-        center - half,
-      ],
-    ),
-    [width, center - lastHalf],
-  ];
-  const bottom: [number, number][] = [
-    [width, center + lastHalf],
-    ...halfHeights
-      .map(
-        (half, index): [number, number] => [
-          (index + 0.5) * step,
-          center + half,
-        ],
-      )
-      .reverse(),
-    [0, center + firstHalf],
-  ];
-  const firstBottom = bottom[0];
-  const bottomLine = firstBottom
-    ? ` L${firstBottom[0].toFixed(2)} ${firstBottom[1].toFixed(2)}`
-    : "";
-  return `${linePath(top, "smooth")}${bottomLine} ${linePath(
-    bottom.slice(1),
-    "smooth",
-  ).replace(/^M/, "")} Z`;
+function ratio(value: number, start: number) {
+  return start ? value / start : 0;
 }
 
-function splitBandPath(
-  stages: readonly FunnelStage[],
-  segments: readonly FunnelSegment[],
-  segmentIndex: number,
-  width: number,
-  center: number,
-  scaleTop: number,
-  plotHeight: number,
-): string {
-  const count = stages.length;
-  if (count === 0) return "";
-  const step = width / count;
-  const factor = plotHeight / Math.max(1, scaleTop);
-  const tops: [number, number][] = [];
-  const bottoms: [number, number][] = [];
+function share(value: number) {
+  return formatShare(value, "en-US", value < 0.1 ? 1 : 0);
+}
 
-  stages.forEach((stage, index) => {
-    const total = stageTotal(stage, segments);
-    let before = 0;
-    for (let cursor = 0; cursor < segmentIndex; cursor += 1) {
-      const key = segments[cursor]?.key ?? "";
-      before += Math.max(0, stage.values?.[key] ?? 0);
-    }
-    const key = segments[segmentIndex]?.key ?? "";
-    const value = Math.max(0, stage.values?.[key] ?? 0);
-    const stackTop = center - (total * factor) / 2;
-    const x = (index + 0.5) * step;
-    tops.push([x, stackTop + before * factor]);
-    bottoms.push([x, stackTop + (before + value) * factor]);
-  });
+function bandPath(upper: number[], lower: number[], step: number) {
+  const boundary = (points: number[], reverse: boolean) => {
+    const direction = reverse ? -1 : 1;
+    const offset = reverse ? step * points.length : 0;
+    const edge = (index: number) => offset + index * direction * step;
+    return points.map((value, index) => {
+      const next = points[index + 1];
+      const end = edge(index + 1);
+      if (next === undefined) return `L${end} ${value}`;
+      return `L${end - direction * step * 0.24} ${value} C${end} ${value} ${end} ${next} ${end + direction * step * 0.24} ${next}`;
+    }).join(" ");
+  };
+  return `M0 ${upper[0]} ${boundary(upper, false)} L${step * lower.length} ${lower.at(-1)} ${boundary([...lower].reverse(), true)} Z`;
+}
 
-  if (tops.every((point, index) => point[1] === bottoms[index]?.[1])) {
-    return "";
-  }
-
-  const firstTop = tops[0];
-  const lastTop = tops[tops.length - 1];
-  const firstBottom = bottoms[0];
-  const lastBottom = bottoms[bottoms.length - 1];
-  if (!firstTop || !lastTop || !firstBottom || !lastBottom) return "";
-
-  const top: [number, number][] = [
-    [0, firstTop[1]],
-    ...tops,
-    [width, lastTop[1]],
-  ];
-  const bottom: [number, number][] = [
-    [width, lastBottom[1]],
-    ...bottoms.slice().reverse(),
-    [0, firstBottom[1]],
-  ];
-  const firstBottomPoint = bottom[0] as [number, number];
-  return `${linePath(top, "smooth")} L${firstBottomPoint[0].toFixed(
-    2,
-  )} ${firstBottomPoint[1].toFixed(2)} ${linePath(
-    bottom.slice(1),
-    "smooth",
-  ).replace(/^M/, "")} Z`;
+function FlowDots({ length, breadth, sizes, vertical }: {
+  length: number;
+  breadth: number;
+  sizes: number[];
+  vertical: boolean;
+}) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const visible = useInView(canvas);
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element || !visible) return;
+    const context = element.getContext("2d");
+    if (!context) return;
+    const density = Math.min(devicePixelRatio, 3);
+    element.width = Math.round((vertical ? breadth : length) * density);
+    element.height = Math.round((vertical ? length : breadth) * density);
+    if (vertical) context.setTransform(0, density, density, 0, 0, 0);
+    else context.scale(density, density);
+    context.fillStyle = "currentColor";
+    const step = length / sizes.length;
+    let animation = 0;
+    const paint = (now: number) => {
+      context.clearRect(0, 0, length, breadth);
+      for (let index = 0; index < 164; index++) {
+        const phase = (index * 0.618 + now / (5100 + (index % 7) * 230)) % 1;
+        const position = phase * length;
+        const stage = Math.floor(position / step);
+        const current = sizes[stage];
+        const next = sizes[stage + 1] ?? current;
+        const previous = sizes[stage - 1] ?? current;
+        const local = position / step - stage;
+        const weight = clamp((Math.abs(local - 0.5) - 0.26) / 0.48, 0, 1);
+        const size = current + ((local < 0.5 ? previous : next) - current) * weight * weight * (3 - 2 * weight);
+        const offset = ((index * 73) % 163) / 163 - 0.5;
+        if (Math.abs(offset) * 2 > size) continue;
+        context.globalAlpha = Math.min(0.72, phase * 12, (1 - phase) * 12);
+        context.beginPath();
+        context.arc(position, breadth / 2 + offset * (breadth - 18), 1.55, 0, Math.PI * 2);
+        context.fill();
+      }
+      animation = requestAnimationFrame(paint);
+    };
+    animation = requestAnimationFrame(paint);
+    return () => cancelAnimationFrame(animation);
+  }, [breadth, length, sizes, vertical, visible]);
+  return <canvas ref={canvas} className={styles.dots} />;
 }
 
 export function FunnelChart({
@@ -211,435 +173,203 @@ export function FunnelChart({
     currentActive === null
       ? null
       : clamp(currentActive, 0, Math.max(0, stages.length - 1));
-  const totals = stages.map((stage) => stageTotal(stage, segments));
-  const first = totals[0] ?? 0;
-  const empty = stages.length === 0 || first <= 0;
-  const isolated =
-    segments?.find((segment) => segment.key === view) ?? null;
-  const split = view === "split" && !!segments?.length;
-  const values =
-    isolated && segments
-      ? stages.map((stage) => Math.max(0, stage.values?.[isolated.key] ?? 0))
-      : totals;
-  const scaleTop = Math.max(1, values[0] ?? 1);
-  const format = (value: number) =>
-    formatValue
-      ? formatValue(value)
-      : formatNumber(value, "en-US", { maximumFractionDigits: 0 });
-  const compact = (value: number) =>
-    formatValue ? formatValue(value) : formatCompact(value);
-
+  const isolated = segments?.find((segment) => segment.key === view);
+  const split = view === "split" && Boolean(segments?.length);
+  const values = stages.map((stage) => {
+    if (isolated) return amount(stage.values?.[isolated.key]);
+    if (!segments?.length) return amount(stage.value);
+    return segments.reduce((sum, segment) => sum + amount(stage.values?.[segment.key]), 0);
+  });
+  const first = values[0];
+  const format = (value: number) => formatValue?.(value) ?? formatNumber(value);
   const setActive = (next: number | null) => {
     if (activeIndex === undefined) setOwnActive(next);
     onActiveChange?.(next);
   };
 
+  if (!first) {
+    return (
+      <figure ref={figure} className={cx(styles.figure, className)} aria-label={label}>
+        <p className={styles.empty}>{emptyLabel}</p>
+      </figure>
+    );
+  }
+
+  const width = Math.max(1, measured);
+  const length = vertical ? stages.length * 84 : width;
+  const breadth = vertical ? Math.min(120, width * 0.45) : Math.max(100, height);
+  const step = length / stages.length;
+  const peak = Math.max(...values);
+  const sizes = values.map((value) => value / peak);
+  const scale = (breadth - 16) / peak;
+  const bands = segments?.length ? segments : [{ key: "total", label: "Total" }];
+  const paths = bands.map((segment, bandIndex) => {
+    const top = values.map((value, index) => {
+      const start = (breadth - value * scale) / 2;
+      if (!split) return start + (bandIndex ? value * scale : 0);
+      const previous = bands.slice(0, bandIndex).reduce(
+        (sum, entry) => sum + amount(stages[index].values?.[entry.key]), 0,
+      );
+      return start + previous * scale + 2 * bandIndex - (bands.length - 1);
+    });
+    const bottom = top.map((value, index) => value + scale * (split
+      ? amount(stages[index].values?.[segment.key])
+      : bandIndex ? 0 : values[index]));
+    return { key: segment.key, path: bandPath(top, bottom, step) };
+  });
+  const transition = reduced ? { duration: 0 } : chartSpring.morph;
+  const kept = (index: number) => ratio(values[index], values[index - 1] ?? first);
+  const reading = active === null ? "" : `${stages[active].label}: ${format(values[active])}${unit ? ` ${unit}` : ""}`;
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (empty) return;
     const from = active ?? -1;
     const keys: Record<string, number> = {
-      ArrowRight: from + 1,
-      ArrowDown: from + 1,
-      ArrowLeft: from - 1,
-      ArrowUp: from - 1,
-      Home: 0,
-      End: stages.length - 1,
+      ArrowRight: from + 1, ArrowDown: from + 1,
+      ArrowLeft: from - 1, ArrowUp: from - 1,
+      Home: 0, End: stages.length - 1,
     };
-    if (event.key === "Escape") {
-      event.preventDefault();
-      setActive(null);
-      return;
-    }
-    const next = keys[event.key];
-    if (next === undefined) return;
+    if (event.key !== "Escape" && keys[event.key] === undefined) return;
     event.preventDefault();
-    setActive(clamp(next, 0, stages.length - 1));
+    setActive(event.key === "Escape" ? null : clamp(keys[event.key], 0, stages.length - 1));
   };
-
-  const pickStage = (event: PointerEvent<HTMLDivElement>) => {
-    if (empty) return;
+  const pick = (event: PointerEvent<HTMLDivElement>) => {
     const bounds = event.currentTarget.getBoundingClientRect();
-    const x = event.clientX - bounds.left;
-    const index = Math.floor((x / Math.max(1, bounds.width)) * stages.length);
-    setActive(clamp(index, 0, stages.length - 1));
+    const offset = vertical ? event.clientY - bounds.top : event.clientX - bounds.left;
+    const next = clamp(Math.floor(offset / step), 0, stages.length - 1);
+    if (next !== active) setActive(next);
   };
-
-  const width = Math.max(280, measured);
-  const padding = 18;
-  const plotWidth = Math.max(1, width - padding * 2);
-  const plotHeight = Math.max(100, height);
-  const center = plotHeight / 2;
-  const halfHeights =
-    split || isolated
-      ? values.map(() => 0)
-      : values.map((value) => (value / scaleTop) * (plotHeight / 2));
-  const path = funnelPath(halfHeights, plotWidth, center);
-  const stageWidth = plotWidth / Math.max(1, stages.length);
-
-  const summary =
-    empty
-      ? `${label}. ${emptyLabel}.`
-      : `${label}. ${stages
-          .map((stage, index) => {
-            const total = totals[index] ?? 0;
-            const share = first > 0 ? total / first : 0;
-            return `${stage.label}, ${format(total)}${
-              unit ? ` ${unit}` : ""
-            }, ${formatShare(share)} of the start`;
-          })
-          .join(". ")}.`;
-
-  const reading =
-    active === null
-      ? null
-      : `${stages[active]?.label ?? ""}: ${format(totals[active] ?? 0)}${
-          unit ? ` ${unit}` : ""
-        }`;
-
-  if (empty) {
-    return (
-      <figure
-        ref={figure}
-        className={cx(styles.figure, className)}
-        aria-label={label}
-      >
-        <p className={styles.empty}>{emptyLabel}</p>
-        <p className={styles.srOnly}>{summary}</p>
-      </figure>
-    );
-  }
-
-  if (vertical) {
-    return (
-      <figure
-        ref={figure}
-        className={cx(styles.figure, styles.vertical, className)}
-        aria-label={label}
-      >
-        <div className={styles.verticalStages}>
-          {stages.map((stage, index) => {
-            const total = totals[index] ?? 0;
-            const value = values[index] ?? 0;
-            const next = values[index + 1] ?? 0;
-            const share = first > 0 ? total / first : 0;
-            const widthShare = value / scaleTop;
-            return (
-              <div
-                key={stage.key}
-                className={styles.verticalStage}
-                data-active={active === index || undefined}
-              >
-                <button
-                  type="button"
-                  className={styles.verticalLabel}
-                  onFocus={() => setActive(index)}
-                  onBlur={() => setActive(null)}
-                  onClick={() =>
-                    setActive(active === index ? null : index)
-                  }
-                >
-                  <span>{stage.label}</span>
-                  <strong>{compact(value)}</strong>
-                  <span>{formatShare(share)} of start</span>
-                </button>
-                <span
-                  className={styles.verticalTrack}
-                  data-flow={flow && !reduced ? true : undefined}
-                  aria-hidden="true"
-                >
-                  <span
-                    className={styles.verticalBar}
-                    style={{ width: `${Math.max(4, widthShare * 100)}%` }}
-                  />
-                </span>
-                {index < stages.length - 1 && (
-                  <span className={styles.drop} aria-hidden="true">
-                    ↓{" "}
-                    {formatShare(
-                      value > 0
-                        ? Math.max(
-                            0,
-                            (value - next) / value,
-                          )
-                        : 0,
-                    )}
-                  </span>
-                )}
-              </div>
-            );
-          })}
-        </div>
-        <p className={styles.srOnly}>{summary}</p>
-        <p className={styles.srOnly} aria-live="polite">
-          {reading ?? ""}
-        </p>
-        <div className={styles.srOnly}>
-          <table>
-            <caption>{label}</caption>
-            <thead>
-              <tr>
-                <th scope="col">Step</th>
-                <th scope="col">Value</th>
-                <th scope="col">Share of start</th>
-              </tr>
-            </thead>
-            <tbody>
-              {stages.map((stage, index) => (
-                <tr key={stage.key}>
-                  <th scope="row">{stage.label}</th>
-                  <td>
-                    {format(totals[index] ?? 0)} {unit}
-                  </td>
-                  <td>
-                    {formatShare(
-                      first > 0 ? (totals[index] ?? 0) / first : 0,
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </figure>
-    );
-  }
-
-  const ticks = [0, 0.25, 0.5, 0.75, 1];
-
+  const position = (active ?? 0) * step;
+  const tipWidth = Math.min(width, 168);
+  const tipStart = position + step + tipWidth < width ? position + step - 6 : position - tipWidth + 6;
   return (
-    <figure
-      ref={figure}
-      className={cx(styles.figure, className)}
-      aria-label={label}
-    >
-      <div
-        className={styles.stageHeader}
-        style={{ "--stage-count": stages.length } as CSSProperties}
-      >
-        {stages.map((stage, index) => {
-          const total = totals[index] ?? 0;
-          const share = first > 0 ? total / first : 0;
-          return (
-            <div
-              key={stage.key}
-              className={styles.stageSummary}
-              data-active={active === index || undefined}
-            >
-              <span>{stage.label}</span>
-              <strong>{compact(total)}</strong>
-              <span>{formatShare(share)} of start</span>
-            </div>
-          );
-        })}
-      </div>
-
+    <figure ref={figure} className={cx(styles.figure, className)} aria-label={label}>
       <div
         className={styles.plot}
+        data-vertical={vertical || undefined}
         role="slider"
         tabIndex={0}
         aria-label={`${label}, explore steps`}
-        aria-orientation="horizontal"
+        aria-orientation={vertical ? "vertical" : "horizontal"}
         aria-valuemin={1}
         aria-valuemax={stages.length}
         aria-valuenow={(active ?? 0) + 1}
-        aria-valuetext={reading ?? "No step selected"}
-        onPointerMove={pickStage}
+        aria-valuetext={reading || "No step selected"}
+        onPointerDown={pick}
+        onPointerMove={pick}
         onPointerLeave={() => setActive(null)}
         onKeyDown={onKeyDown}
         onFocus={() => {
           if (active === null) setActive(0);
         }}
         onBlur={() => setActive(null)}
+        style={vertical ? { gridTemplateColumns: `${breadth}px 1fr`, height: length } : undefined}
       >
-        <svg
-          className={styles.svg}
-          viewBox={`0 0 ${width} ${plotHeight + 20}`}
-          width="100%"
-          height={plotHeight + 20}
+        <motion.div
+          className={styles.highlight}
           aria-hidden="true"
-          preserveAspectRatio="none"
-        >
-          <defs>
-            <clipPath id={uid}>
-              {split || isolated ? null : <path d={path} />}
-            </clipPath>
-          </defs>
-
-          {[0.25, 0.5, 0.75].map((ratio) => (
-            <line
-              key={ratio}
-              className={styles.grid}
-              x1={padding}
-              x2={padding + plotWidth}
-              y1={ratio * plotHeight}
-              y2={ratio * plotHeight}
-            />
+          initial={false}
+          style={vertical ? { height: step, width: "100%" } : { width: step, height: "100%" }}
+          animate={{ x: vertical ? 0 : position, y: vertical ? position : 0, opacity: active === null ? 0 : 1 }}
+          transition={transition}
+        />
+        <div className={styles.headings} aria-hidden="true">
+          {stages.map((stage, index) => (
+            <div key={stage.key} className={styles.summary} data-dim={active !== null && active !== index || undefined}>
+              <span title={stage.label}>{stage.label}</span>
+              <strong>
+                {formatValue ? formatValue(values[index]) : (
+                  <RollingNumber value={values[index]} format={{ notation: "compact", maximumFractionDigits: 1 }} />
+                )}
+              </strong>
+              {!vertical && <span>{index ? `${share(values[index] / first)} of start` : "Start"}</span>}
+            </div>
           ))}
-
-          {split && segments
-            ? segments.map((segment, segmentIndex) => (
-                <path
-                  key={segment.key}
-                  d={splitBandPath(
-                    stages,
-                    segments,
-                    segmentIndex,
-                    plotWidth,
-                    center,
-                    scaleTop,
-                    plotHeight,
-                  )}
-                  className={styles.segment}
-                  style={
-                    {
-                      "--funnel-color": `var(--series-${Math.min(
-                        4,
-                        segmentIndex + 1,
-                      )})`,
-                    } as CSSProperties
-                  }
-                  data-active={active !== null || undefined}
-                />
-              ))
-            : (
-              <path
-                className={styles.band}
-                d={
-                  isolated
-                    ? funnelPath(halfHeights, plotWidth, center)
-                    : path
-                }
-                transform={`translate(${padding} 0)`}
-                data-active={active !== null || undefined}
-              />
-            )}
-
-          {flow && !split && !reduced && (
-            <g
-              className={styles.dots}
-              transform={`translate(${padding} 0)`}
-              clipPath={
-                isolated
-                  ? undefined
-                  : `url(#${uid})`
-              }
-            >
-              {Array.from({ length: 36 }, (_, index) => {
-                const y =
-                  center +
-                  ((((index * 37) % 100) / 100) - 0.5) *
-                    Math.max(16, (halfHeights[0] ?? 0) * 1.15);
+        </div>
+        <div className={styles.band} aria-hidden="true" style={{ height: vertical ? length : breadth }}>
+          <svg width="100%" height="100%" className={styles.svg} aria-hidden="true">
+            <g transform={vertical ? "matrix(0 1 1 0 0 0)" : undefined}>
+              <defs>
+                <clipPath id={uid}>
+                  <motion.rect initial={false} animate={{ x: position, width: step }} height={breadth} transition={transition} />
+                </clipPath>
+              </defs>
+              {paths.map(({ key, path }, index) => {
+                const color = seriesColor(isolated ? bands.indexOf(isolated) : index);
                 return (
-                  <circle
-                    key={index}
-                    cx={0}
-                    cy={y}
-                    r={1.35}
-                    className={styles.dot}
-                    style={
-                      {
-                        "--dot-distance": `${plotWidth + 20}px`,
-                        "--dot-delay": `${-((index * 0.137) % 4.8)}s`,
-                        "--dot-duration": `${3.8 + (index % 5) * 0.26}s`,
-                      } as CSSProperties
-                    }
-                  />
+                  <motion.g
+                    key={key}
+                    initial={reduced ? false : { scaleY: 0 }}
+                    whileInView={{ scaleY: 1 }}
+                    viewport={{ once: true }}
+                    transition={transition}
+                  >
+                    <motion.path fill={color} initial={false} animate={{ d: path, opacity: split ? 0.4 : 0.22 }} transition={transition} />
+                    <motion.path fill={color} clipPath={`url(#${uid})`} initial={false} animate={{ d: path, opacity: active === null ? 0 : 1 }} transition={transition} />
+                  </motion.g>
                 );
               })}
             </g>
-          )}
-
-          {!split &&
-            stages.map((stage, index) => {
-              return (
-                <rect
-                  key={stage.key}
-                  className={styles.hit}
-                  x={padding + index * stageWidth}
-                  y={0}
-                  width={stageWidth}
-                  height={plotHeight + 20}
-                  onPointerEnter={() => setActive(index)}
-                />
-              );
-            })}
-
-          {ticks.slice(1).map((ratio) => (
-            <line
-              key={`axis-${ratio}`}
-              className={styles.axisTick}
-              x1={padding - 4}
-              x2={padding}
-              y1={ratio * plotHeight}
-              y2={ratio * plotHeight}
-            />
-          ))}
-        </svg>
-      </div>
-
-      <div
-        className={styles.dropRow}
-        style={{ "--steps": Math.max(1, stages.length - 1) } as CSSProperties}
-      >
-        {stages.slice(1).map((stage, index) => {
-          const before = values[index] ?? 0;
-          const after = values[index + 1] ?? 0;
-          const drop = before > 0 ? Math.max(0, (before - after) / before) : 0;
-          return (
-            <span key={stage.key} className={styles.dropCell}>
-              ↓ {formatShare(drop)}
+          </svg>
+          {flow && !reduced && <FlowDots length={length} breadth={breadth} sizes={sizes} vertical={vertical} />}
+        </div>
+        <div className={styles.drops} aria-hidden="true">
+          {stages.slice(1).map((stage, index) => (
+            <span key={stage.key} style={vertical ? { top: (index + 1) * step } : { left: (index + 1) * step }}>
+              ↓ {share(Math.max(0, 1 - kept(index + 1)))}
             </span>
-          );
-        })}
+          ))}
+        </div>
+        {active !== null && (
+          <motion.div
+            aria-hidden="true"
+            className={styles.tip}
+            style={{ width: tipWidth }}
+            initial={false}
+            animate={{
+              x: vertical ? width - tipWidth : clamp(tipStart, 0, width - tipWidth),
+              y: vertical ? clamp(position + (active < stages.length / 2 ? step : -112), 0, Math.max(0, length - 112)) : 63 + breadth / 2,
+            }}
+            transition={transition}
+          >
+            <span>{stages[active].label}</span>
+            {split && bands.map((segment) => (
+              <span key={segment.key}>{segment.label}<strong>{format(amount(stages[active].values?.[segment.key]))}</strong></span>
+            ))}
+            <span>{isolated?.label ?? "Total"}<strong>{format(values[active])}</strong></span>
+            {active > 0 && <span>{share(kept(active))} kept from {stages[active - 1].label.toLowerCase()}</span>}
+          </motion.div>
+        )}
       </div>
-
-      <p className={styles.srOnly}>{summary}</p>
-      <p className={styles.srOnly} aria-live="polite" aria-atomic="true">
-        {reading ?? ""}
-      </p>
-      <div className={styles.srOnly}>
+      <VisuallyHidden>
+        <p>{label}. {share(values[values.length - 1] / first)} reach the last step.</p>
+        <p aria-live="polite" aria-atomic="true">
+          {active !== null && `${reading}, ${share(kept(active))} kept, ${share(values[active] / first)} of start.`}
+        </p>
         <table>
           <caption>{label}</caption>
           <thead>
             <tr>
               <th scope="col">Step</th>
-              {segments?.length ? (
-                segments.map((segment) => (
-                  <th key={segment.key} scope="col">
-                    {segment.label}
-                  </th>
-                ))
-              ) : (
-                <th scope="col">Value</th>
-              )}
-              <th scope="col">Share of start</th>
+              {segments?.map((segment) => <th scope="col" key={segment.key}>{segment.label}</th>)}
+              <th scope="col">Shown total</th>
+              <th scope="col">Kept from previous</th>
+              <th scope="col">Of first step</th>
             </tr>
           </thead>
           <tbody>
             {stages.map((stage, index) => (
               <tr key={stage.key}>
                 <th scope="row">{stage.label}</th>
-                {segments?.length ? (
-                  segments.map((segment) => (
-                    <td key={segment.key}>
-                      {format(stage.values?.[segment.key] ?? 0)} {unit}
-                    </td>
-                  ))
-                ) : (
-                  <td>
-                    {format(totals[index] ?? 0)} {unit}
-                  </td>
-                )}
-                <td>
-                  {formatShare(
-                    first > 0 ? (totals[index] ?? 0) / first : 0,
-                  )}
-                </td>
+                {segments?.map((segment) => (
+                  <td key={segment.key}>{format(amount(stage.values?.[segment.key]))} {unit}</td>
+                ))}
+                <td>{format(values[index])} {unit}</td>
+                <td>{share(kept(index))}</td>
+                <td>{share(values[index] / first)}</td>
               </tr>
             ))}
           </tbody>
         </table>
-      </div>
+      </VisuallyHidden>
     </figure>
   );
 }
