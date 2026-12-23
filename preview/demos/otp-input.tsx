@@ -9,7 +9,7 @@ import { OtpInput } from "../../registry/uiora/blocks/otp-input/otp-input";
 export function Default() {
   const [code, setCode] = useState("482");
   return (
-    <div style={{ display: "grid", minHeight: "100vh", placeItems: "center", padding: 24, boxSizing: "border-box" }}>
+    <div style={{ display: "grid", width: "100%", gridTemplateColumns: "minmax(0, 1fr)", minHeight: "var(--preview-min-height, 100vh)", placeItems: "center", padding: "var(--preview-padding, 24px)", boxSizing: "border-box" }}>
       <div style={{ width: "100%", maxWidth: 360 }}>
         <OtpInput label="Verification code" description="Use the six digit code from your email." value={code} onChange={setCode} autoFocus />
       </div>

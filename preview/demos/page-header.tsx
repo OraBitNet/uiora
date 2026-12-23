@@ -7,7 +7,7 @@ import { PageHeader } from "../../registry/uiora/blocks/page-header/page-header"
 
 export function Default() {
   return (
-    <div style={{ display: "grid", minHeight: "100vh", placeItems: "center", padding: 24, boxSizing: "border-box" }}>
+    <div style={{ display: "grid", width: "100%", gridTemplateColumns: "minmax(0, 1fr)", minHeight: "var(--preview-min-height, 100vh)", placeItems: "center", padding: "var(--preview-padding, 24px)", boxSizing: "border-box" }}>
       <PageHeader />
     </div>
   );

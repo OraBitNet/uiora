@@ -11,11 +11,13 @@ export function Default() {
     <div
       style={{
         display: "grid",
-        minHeight: "100vh",
+        width: "100%",
+        gridTemplateColumns: "minmax(0, 1fr)",
+        minHeight: "var(--preview-min-height, 100vh)",
         placeItems: "center",
         alignContent: "end",
         gap: 10,
-        padding: "24px 24px 92px",
+        padding: "var(--preview-padding, 24px 24px 92px)",
         boxSizing: "border-box",
         background: "var(--surface-muted)",
       }}

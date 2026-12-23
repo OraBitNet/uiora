@@ -42,6 +42,7 @@ for (const item of registry) {
   items.push({
     name: item.name,
     kind: kindOf(item),
+    strategy: item.preview?.strategy ?? (kindOf(item) === "screen" ? "screen" : "inline"),
     entry: tsx.path,
     exportName: pascalCase(item.name),
     demo: await exists(path.join(ROOT, "preview", "demos", `${item.name}.tsx`))
@@ -77,7 +78,7 @@ for (const item of items) {
   const demoRelative = item.demo
     ? path.relative(ENTRIES, path.join(ROOT, item.demo)).split(path.sep).join("/")
     : null;
-  const source = `import { createElement } from "react";
+  const source = `import { createElement, useLayoutEffect } from "react";
 import { createRoot } from "react-dom/client";
 import * as Mod from ${JSON.stringify(relative)};
 ${demoRelative ? `import * as Demos from ${JSON.stringify(demoRelative)};` : ""}
@@ -98,14 +99,20 @@ function resolve(name) {
   );
 }
 
-/** 一个 root 一个实例，更新时复用同一个组件类型，内部状态不丢。 */
-function render(root, Component, props) {
-  const instance = createRoot(root);
-  instance.render(createElement(Component, props));
+function Mounted({ onReady, children }) {
+  useLayoutEffect(() => { onReady?.(); }, [onReady]);
+  return children;
+}
+
+/** Notify the host after React commits, even for demos that render into a portal. */
+function render(root, Component, props, events) {
+  const instance = createRoot(root, { onUncaughtError: events?.onError });
+  function update(next) {
+    instance.render(createElement(Mounted, { onReady: events?.onReady }, createElement(Component, next)));
+  }
+  update(props);
   return {
-    update(next) {
-      instance.render(createElement(Component, next));
-    },
+    update,
     unmount() {
       instance.unmount();
     },
@@ -130,10 +137,10 @@ ${
   demoRelative
     ? `
 /** 演示同样是预编译产物：站点只给容器，组合与样式都留在包里。 */
-export function mountDemo(root, name, props = {}) {
-  const Component = Demos[name];
+export function mountDemo(root, name, props = {}, events) {
+  const Component = Object.hasOwn(Demos, name) ? Demos[name] : null;
   if (!Component) throw new Error("Preview demo not found: ${item.name}/" + name);
-  return render(root, Component, props);
+  return render(root, Component, props, events);
 }
 `
     : ""
@@ -201,6 +208,7 @@ for (const item of items) {
   }
   index[item.name] = {
     kind: item.kind,
+    strategy: item.strategy,
     entry: output.file,
     css: output.css,
     exportName: item.exportName,

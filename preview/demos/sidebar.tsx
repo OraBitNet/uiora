@@ -20,10 +20,12 @@ export function Default() {
     <div
       style={{
         display: "grid",
-        minHeight: "100vh",
+        width: "100%",
+        gridTemplateColumns: "minmax(0, 1fr)",
+        minHeight: "var(--preview-min-height, 100vh)",
         placeItems: "center",
         gap: 16,
-        padding: 24,
+        padding: "var(--preview-padding, 24px)",
         boxSizing: "border-box",
       }}
     >
