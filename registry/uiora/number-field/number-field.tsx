@@ -458,7 +458,6 @@ export function NumberField({ label, value, defaultValue = 0, onValueChange, min
     <div ref={controlRef} className={styles.control} data-scrubbing={scrubbing || undefined} data-disabled={disabled || undefined} data-warn={outside ? (outside > 0 ? "max" : "min") : undefined}>
       <StepButton {...stepper(-1)} iconRef={minusIcon} onPress={() => startHold(-1, step, "button")} onRelease={stopHold} onActivate={() => { commitDraft(); nudge(-1, 1, "button"); }} />
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: the wrapper only forwards pointer clicks to the real input beside it; the input itself carries the keyboard interaction. */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only forwards pointer clicks to the real input beside it; the input itself carries the keyboard interaction. */}
       <div className={styles.valueWrap} onMouseDown={event => { if (event.target !== inputRef.current) event.preventDefault(); }} onClick={event => { if (!disabled && event.target !== inputRef.current) { inputRef.current?.focus(); inputRef.current?.select(); } }}>
         <motion.span ref={groupRef} className={styles.value} style={{ x, y: bumpY }}>
           <AffixText text={affixText(prefix, shown)} direction={direction} className={styles.affix} />

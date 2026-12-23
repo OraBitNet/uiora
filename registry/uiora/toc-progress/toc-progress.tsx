@@ -55,7 +55,6 @@ interface Geometry {
 
 const LANE = 9;
 const LANE_STEP = 12;
-const BEND = 10;
 
 function laneOf(level: number) {
   return LANE + (Math.min(Math.max(level, 1), 3) - 1) * LANE_STEP;

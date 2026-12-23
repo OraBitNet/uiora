@@ -510,6 +510,7 @@ export const docsArticle = {
       code: {
         label: "verify.ts",
         language: "ts",
+        // biome-ignore lint/suspicious/noTemplateCurlyInString: The copied example intentionally contains a JavaScript template literal.
         code: 'import { createHmac, timingSafeEqual } from "node:crypto";\n\nconst expected = createHmac("sha256", secret).update(`${t}.${body}`).digest();\nconst valid = timingSafeEqual(expected, Buffer.from(v1, "hex"));',
       },
     },

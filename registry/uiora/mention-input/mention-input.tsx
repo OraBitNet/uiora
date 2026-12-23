@@ -356,15 +356,15 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
   useLayoutEffect(() => {
     const backdrop = backdropRef.current;
     if (!backdrop || !limits.min) return;
-    const fit = () => {
+    const measure = () => {
       const target = Math.min(limits.max, Math.max(limits.min, backdrop.offsetHeight));
       const current = height.get();
       if (!measured.current || reduced || typeof current !== "number") { animate(height, target, INSTANT); measured.current = true; return; }
       if (Math.abs(current - target) > .5) animate(height, target, GROW);
     };
-    fit();
+    measure();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(fit);
+    const observer = new ResizeObserver(measure);
     observer.observe(backdrop);
     return () => observer.disconnect();
   }, [height, limits, reduced]);
@@ -413,14 +413,14 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
     if (!shown) { panelSized.current = false; placed.current = false; return; }
     const body = bodyRef.current;
     if (!body) return;
-    const fit = () => {
+    const measure = () => {
       const target = body.offsetHeight;
       if (!panelSized.current || reduced) { animate(panelHeight, target, INSTANT); panelSized.current = true; return; }
       animate(panelHeight, target, GROW);
     };
-    fit();
+    measure();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(fit);
+    const observer = new ResizeObserver(measure);
     observer.observe(body);
     return () => observer.disconnect();
   }, [panelHeight, reduced, shown, trigger?.start]);
@@ -497,7 +497,6 @@ export const MentionInput = forwardRef<MentionInputHandle, MentionInputProps>(fu
                 <motion.li aria-hidden="true" className={styles.highlight} style={{ y: hy, height: hh }} />
                 {suggestions.map((suggestion, index) => {
                   // biome-ignore lint/a11y/useKeyWithClickEvents: options follow the listbox's aria-activedescendant pattern, so the textarea owns keyboard movement.
-                  // biome-ignore lint/a11y/useFocusableInteractive: options are reached through aria-activedescendant instead of their own tab stop.
                   // biome-ignore lint/a11y/noNoninteractiveElementToInteractiveRole: the option role is what aria-activedescendant targets in this popup.
                   return <li role="option"
                     key={`${suggestion.kind}-${suggestion.item.id}`}

@@ -325,7 +325,7 @@ export function DonutChart({ data, label, unit = "", formatValue = value => grou
   const svg = useRef<SVGSVGElement>(null);
   const hit = (event: { clientX: number; clientY: number }) => {
     const box = svg.current?.getBoundingClientRect();
-    if (!box || !box.width) return undefined;
+    if (!box?.width) return undefined;
     const scale = size / box.width, x = (event.clientX - box.left) * scale - c, y = (event.clientY - box.top) * scale - c;
     const radius = Math.hypot(x, y);
     if (radius < inner - 6 || radius > c) return null;

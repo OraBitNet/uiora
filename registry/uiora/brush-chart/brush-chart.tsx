@@ -181,7 +181,7 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   const empty = points.length < 2;
   const first = points[0]?.t ?? 0, lastT = points[points.length - 1]?.t ?? 1;
   const whole: [number, number] = [first, lastT];
-  const fit = ([start, end]: [number, number]): [number, number] => {
+  const clampRange = ([start, end]: [number, number]): [number, number] => {
     const span = clamp(end - start, Math.min(minSpan, lastT - first), lastT - first);
     const s = clamp(start, first, lastT - span);
     return [s, s + span];
@@ -199,18 +199,18 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
     flight.current = animate(0, 1, { ...settle, onUpdate: t => place([from[0] + (next[0] - from[0]) * t, from[1] + (next[1] - from[1]) * t]) });
   };
   const commit = (next: [number, number], smooth: boolean) => {
-    const target = fit(next);
+    const target = clampRange(next);
     if (smooth) glideTo(target); else { flight.current?.stop(); place(target); }
     onRangeChange?.(target);
   };
   const rangeKey = range ? `${range[0]}:${range[1]}` : "";
   useEffect(() => {
     if (!range || empty) return;
-    const target = fit(range), now = viewRef.current;
+    const target = clampRange(range), now = viewRef.current;
     if (Math.abs(target[0] - now[0]) + Math.abs(target[1] - now[1]) > 1000) glideTo(target);
   }, [rangeKey, empty]); // eslint-disable-line react-hooks/exhaustive-deps
   // Data that no longer covers the window pulls it back inside.
-  useEffect(() => { if (!empty) { const target = fit(viewRef.current); if (target[0] !== viewRef.current[0] || target[1] !== viewRef.current[1]) place(target); } }, [first, lastT]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (!empty) { const target = clampRange(viewRef.current); if (target[0] !== viewRef.current[0] || target[1] !== viewRef.current[1]) place(target); } }, [first, lastT]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const [start, end] = view;
   const span = Math.max(1, end - start);
@@ -369,7 +369,7 @@ export function BrushChart({ data, label, unit = "", formatValue = value => grou
   const format = (value: number) => `${formatValue(value)}${unit ? ` ${unit}` : ""}`;
   const reading = index === null ? null : points[index];
   const previous = index !== null && index >= 7 ? points[index - 7] : null;
-  const change = reading && previous && previous.value ? (reading.value - previous.value) / previous.value : null;
+  const change = reading && previous?.value ? (reading.value - previous.value) / previous.value : null;
   const windowText = `${shortDate.format(start)} to ${shortDate.format(end)}`;
   const inWindow = events.filter(event => event.t >= start && event.t <= end);
   // Event labels are placed left to right and skipped when they would collide with the one before.

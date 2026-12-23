@@ -78,7 +78,12 @@ const colorOf = (item: StreamgraphSeries, index: number) => item.color ?? (index
 function stackOrder(count: number, mode: StreamgraphProps["offset"]) {
   const order = Array.from({ length: count }, (_, index) => index);
   if (mode === "zero") return order;
-  return order.reduce<number[]>((list, index) => index === 0 ? [0] : index % 2 ? [...list, index] : [index, ...list], []);
+  const stacked: number[] = [];
+  for (const index of order) {
+    if (index === 0 || index % 2) stacked.push(index);
+    else stacked.unshift(index);
+  }
+  return stacked;
 }
 const grouped = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const clamp = (value: number, low: number, high: number) => Math.min(high, Math.max(low, value));

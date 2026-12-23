@@ -381,7 +381,6 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
   const changeForLayer: Change = change.value === selected ? change : { ...change, fly: null };
   const rootStyle = { "--ms-panel-w": `${panelWidth}px`, "--ms-list-max": `${maxListHeight}px` } as CSSProperties;
 
-  // biome-ignore lint/a11y/noStaticElementInteractions: blur only tracks focus leaving the whole field; the trigger and input inside carry the interaction.
   return <div ref={rootRef} className={[styles.root, className].filter(Boolean).join(" ")} style={rootStyle} data-open={open || undefined} data-align={align} data-disabled={disabled || undefined} onBlur={onBlur}>
     <span id={labelId} className={hideLabel ? styles.srOnly : styles.label}>{label}</span>
 
@@ -441,7 +440,6 @@ export function MorphSelect({ label, hideLabel = false, items, value, defaultVal
                   const index = indexOf.get(option.value) ?? 0;
                   const isSelected = option.value === selected, isActive = option.value === current;
                   // biome-ignore lint/a11y/useKeyWithClickEvents: options follow the listbox's aria-activedescendant pattern, so the trigger or search field owns keyboard movement.
-                  // biome-ignore lint/a11y/useFocusableInteractive: options are reached through aria-activedescendant instead of their own tab stop.
                   return <div key={option.value} id={optionId(index)} role="option" aria-selected={isSelected} aria-disabled={option.disabled || undefined}
                     className={styles.option} data-active={isActive || undefined}
                     ref={node => { if (node) optionRefs.current.set(option.value, node); else optionRefs.current.delete(option.value); }}

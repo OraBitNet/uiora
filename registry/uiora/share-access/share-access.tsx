@@ -680,19 +680,17 @@ export function ShareAccess({
                   {fixed ? (
                     <span className={styles.ownerRole}>{ROLE_LABEL.owner}</span>
                   ) : (
-                    <>
-                      <RoleMenu
-                        value={member.role}
-                        roles={INVITE_ROLES}
-                        label={`Role for ${labelFor(member)}`}
-                        disabled={sending}
-                        onChange={(role) => {
-                          writeMembers(members.map((entry) => (entry.id === member.id ? { ...entry, role } : entry)));
-                          setAnnouncement(`${labelFor(member)} can now ${ROLE_LABEL[role].toLowerCase().replace("can ", "")}`);
-                        }}
-                        onRemove={() => removeMember(member)}
-                      />
-                    </>
+                    <RoleMenu
+                      value={member.role}
+                      roles={INVITE_ROLES}
+                      label={`Role for ${labelFor(member)}`}
+                      disabled={sending}
+                      onChange={(role) => {
+                        writeMembers(members.map((entry) => (entry.id === member.id ? { ...entry, role } : entry)));
+                        setAnnouncement(`${labelFor(member)} can now ${ROLE_LABEL[role].toLowerCase().replace("can ", "")}`);
+                      }}
+                      onRemove={() => removeMember(member)}
+                    />
                   )}
                 </motion.li>
               );

@@ -110,7 +110,11 @@ const focusVisible = (element: Element) => { try { return element.matches(":focu
  */
 function layoutStack(toasts: ToastRecord[], heights: Record<string, number>, expanded: boolean, visibleToasts: number) {
   const front = toasts.length ? heights[toasts[0]!.id] ?? 0 : 0;
-  const tops = toasts.reduce<number[]>((sum, item, index) => [...sum, sum[index]! + (index < visibleToasts ? (heights[item.id] ?? 0) + GAP : 0)], [0]);
+  const tops = [0];
+  for (const [index, item] of toasts.entries()) {
+    const previous = tops[index] ?? 0;
+    tops.push(previous + (index < visibleToasts ? (heights[item.id] ?? 0) + GAP : 0));
+  }
   const targets = toasts.map((item, index): Target => {
     const visible = index < visibleToasts;
     const depth = Math.min(index, visibleToasts);

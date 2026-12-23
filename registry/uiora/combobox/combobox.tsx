@@ -258,7 +258,6 @@ export const Combobox = forwardRef<HTMLInputElement, ComboboxProps>(function Com
             <div id={listboxId} className={styles.listbox} role="listbox" aria-label={`${label} options`}>
               {filteredOptions.length ? filteredOptions.map((option, index) => {
                 // biome-ignore lint/a11y/useKeyWithClickEvents: options follow the listbox's aria-activedescendant pattern, so the input owns keyboard movement.
-                // biome-ignore lint/a11y/useFocusableInteractive: options are reached through aria-activedescendant instead of their own tab stop.
                 return <div
                   key={option.value}
                   ref={(element) => { optionRefs.current[option.value] = element; }}

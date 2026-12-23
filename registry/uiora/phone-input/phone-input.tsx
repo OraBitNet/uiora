@@ -354,7 +354,7 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     // Autofill and dropped text arrive as a change: an international number chooses its own country.
     if (raw.includes("+") || (/^\s*00/.test(raw) && onlyDigits(raw).length > 6)) {
       const parsed = parsePhoneNumber(raw.slice(Math.max(0, raw.indexOf("+"))), pool);
-      if (parsed && parsed.national) {
+      if (parsed?.national) {
         if (parsed.country.iso !== current.iso) setAnnouncement(`Country set to ${parsed.country.name}`);
         setNumber(parsed.national, parsed.national.length, parsed.country);
         return;
@@ -602,7 +602,6 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
     <span className={styles.dial}>+{entry.dial}</span>
   </>;
 
-  // biome-ignore lint/a11y/noStaticElementInteractions: blur only tracks focus leaving the whole field; the country button and number input inside carry the interaction.
   return <div ref={rootRef} className={[styles.field, className].filter(Boolean).join(" ")} style={rootStyle} data-open={open || undefined} data-disabled={disabled || undefined} onBlur={onRootBlur}>
     <label htmlFor={inputId} className={hideLabel ? styles.srOnly : styles.label}>{label}</label>
 
@@ -658,7 +657,6 @@ export const PhoneInput = forwardRef<HTMLInputElement, PhoneInputProps>(function
                   const body = section.rows.map(row => {
                     const selected = row.entry.iso === current.iso;
                     // biome-ignore lint/a11y/useKeyWithClickEvents: options follow the picker's aria-activedescendant pattern, so the search field owns keyboard movement.
-                    // biome-ignore lint/a11y/useFocusableInteractive: options are reached through the picker's aria-activedescendant instead of their own tab stop.
                     return <div key={row.key} id={optionId(row.key)} role="option" aria-selected={selected} className={styles.option} data-active={row.key === activeKey || undefined}
                       ref={node => { if (node) rowRefs.current.set(row.key, node); else rowRefs.current.delete(row.key); }}
                       onPointerMove={event => { if (event.pointerType !== "mouse") return; keyNav.current = false; if (row.key !== activeKey) setActive(row.key); }}

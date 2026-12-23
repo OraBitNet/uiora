@@ -67,7 +67,7 @@ export function TimePicker({ label, value, defaultValue = "09:00", onChange, des
   const choose = (next: string) => { if (value === undefined) setInternal(next); onChange?.(next); setOpen(false); };
   const openMenu = () => {
     const selectedIndex = options.indexOf(selected);
-    setActiveIndex(selectedIndex >= 0 ? selectedIndex : 0);
+    setActiveIndex(Math.max(selectedIndex, 0));
     centerOnOpen.current = true;
     setOpen(true);
   };
