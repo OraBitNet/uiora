@@ -46,7 +46,7 @@ export function SegmentedControl({ options, value, onValueChange, label, onOptio
     const button = node?.querySelector<HTMLElement>('[aria-pressed="true"]');
     if (!node || !button || node.scrollWidth <= node.clientWidth) { first.current = false; return; }
     const room = 20, start = button.offsetLeft - room, end = button.offsetLeft + button.offsetWidth + room - node.clientWidth;
-    const left = node.scrollLeft > start ? start : node.scrollLeft < end ? end : node.scrollLeft;
+    const left = node.scrollLeft > start ? start : Math.max(node.scrollLeft, end);
     if (left !== node.scrollLeft) node.scrollTo({ left: Math.max(0, left), behavior: first.current || reduced ? "auto" : "smooth" });
     first.current = false;
   }, [value, reduced]);

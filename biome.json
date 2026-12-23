@@ -44,6 +44,27 @@
           "suspicious": {
             "noArrayIndexKey": "off",
             "noConfusingVoidType": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off"
+          },
+          "performance": {
+            "noImgElement": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "preview/**/*.{ts,tsx}"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noNonNullAssertion": "off"
+          },
+          "performance": {
+            "noImgElement": "off"
           }
         }
       }

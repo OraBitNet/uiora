@@ -131,7 +131,7 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
   const nodes = useMemo(() => [...flat.values()].filter(node => node.depth > 0), [flat]);
   const [ownFocus, setOwnFocus] = useState(defaultFocus ?? data.id);
   const wanted = flat.get(focus ?? ownFocus);
-  const center = wanted && wanted.children.length ? wanted : root;
+  const center = wanted?.children.length ? wanted : root;
   const zoomTo = (id: string) => { if (focus === undefined) setOwnFocus(id); onFocusChange?.(id); };
   const [active, setActive] = useState<string | null>(null);
   const [pointer, setPointer] = useState<{ x: number; y: number } | null>(null);
@@ -251,7 +251,7 @@ export function Treemap({ data, label, formatValue = value => grouped.format(val
 
   // Keyboard: arrows hop to the nearest tile in that direction on the top level, Enter zooms in, Escape zooms out.
   const topTiles = center.children.map(id => flat.get(id)!).filter(node => node.value > 0);
-  const topOf = (node: Flat | null) => { let at = node; while (at && at.parent && at.parent !== center.id) at = flat.get(at.parent) ?? null; return at && at.parent === center.id ? at : null; };
+  const topOf = (node: Flat | null) => { let at = node; while (at?.parent && at.parent !== center.id) at = flat.get(at.parent) ?? null; return at && at.parent === center.id ? at : null; };
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const current = topOf(activeNode);
     const dirs: Record<string, [number, number]> = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowDown: [0, 1], ArrowUp: [0, -1] };

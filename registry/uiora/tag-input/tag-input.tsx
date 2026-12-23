@@ -132,7 +132,6 @@ export function TagInput({ label, value, defaultValue = [], onValueChange, place
     <label htmlFor={inputId}>{label}</label>
     <motion.div ref={scope} className={styles.control} initial={false} animate={{ height }} transition={glide}>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: clicking empty space only moves focus into the text input inside the same control. */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: clicking empty space only moves focus into the text input inside the same control. */}
       <div ref={contentRef} className={styles.content} onClick={event => { if (event.target === event.currentTarget) inputRef.current?.focus(); }}>
         <span ref={ringRef} className={styles.ring} aria-hidden="true" />
         <AnimatePresence initial={false}>{!draft && !tags.length && <motion.span key="placeholder" className={styles.placeholder} aria-hidden="true"

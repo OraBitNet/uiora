@@ -313,8 +313,7 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
     "aria-describedby": describedBy(editHintId), autoComplete: "off", spellCheck: variant === "body",
   };
 
-  return <>
-    {/* biome-ignore lint/a11y/noStaticElementInteractions: blur only tracks focus leaving the whole field; the input and buttons inside carry the interaction. */}
+  return (
     <div ref={root} className={[styles.root, className].filter(Boolean).join(" ")} data-variant={variant} data-multiline={multiline || undefined} data-editing={editing || undefined}
     data-phase={phase} data-invalid={error ? "" : undefined} data-flash={flash ?? undefined} onBlur={onBlur}>
     <Tag className={styles.line}>
@@ -357,7 +356,7 @@ export function InlineEdit({ value, onSave, label, validate, placeholder = "", m
     <span id={editHintId} className={styles.srOnly}>{multiline ? "Enter saves, Shift+Enter adds a line break, Escape cancels." : "Enter saves, Escape cancels."}</span>
     <span className={styles.srOnly} role="status">{announcement}</span>
   </div>
-  </>;
+  );
 }
 
 export default InlineEdit;

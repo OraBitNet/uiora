@@ -487,7 +487,6 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
 
     <div className={styles.control} data-invalid={invalid || undefined} data-focused={focused || undefined}>
       {/* biome-ignore lint/a11y/useKeyWithClickEvents: the wrapper only routes pointer clicks to the real input beside it; the input carries the keyboard interaction. */}
-      {/* biome-ignore lint/a11y/noStaticElementInteractions: the wrapper only routes pointer clicks to the real input beside it; the input carries the keyboard interaction. */}
       <div ref={wrapRef} className={styles.amountWrap} onMouseDown={event => { if (event.target !== inputRef.current) event.preventDefault(); }}
         onClick={event => { if (!disabled && event.target !== inputRef.current) { const input = inputRef.current; input?.focus(); input?.setSelectionRange(input.value.length, input.value.length); } }}>
         <motion.div ref={groupRef} className={styles.group} style={{ scale, x: bumpX }}>
@@ -522,7 +521,6 @@ export const MoneyInput = forwardRef<HTMLInputElement, MoneyInputProps>(function
               <motion.span className={styles.highlight} style={{ y: hy, height: hh, opacity: ho }} aria-hidden="true" />
               {options.map(option => {
                 // biome-ignore lint/a11y/useKeyWithClickEvents: options follow the list's aria-activedescendant pattern, so the list owns keyboard movement.
-                // biome-ignore lint/a11y/useFocusableInteractive: options are reached through the list's aria-activedescendant instead of their own tab stop.
                 return <div key={option.code} id={`${uid}-cur-${option.code}`} role="option" aria-selected={option.code === code} className={styles.option}
                 data-active={option.code === activeCode || undefined} ref={node => { if (node) optionRefs.current.set(option.code, node); else optionRefs.current.delete(option.code); }}
                 onPointerMove={event => { keyNav.current = false; if (event.pointerType === "mouse" && option.code !== activeCode) setActiveCode(option.code); }}

@@ -97,7 +97,6 @@ function Portrait({ user }: { user: UserMenuUser }) {
     const initials = user.name.trim().split(/\s+/).slice(0, 2).map(part => part[0]?.toUpperCase()).join("");
     return <span className={`${styles.portrait} ${styles.initials}`}>{initials}</span>;
   }
-  // biome-ignore lint/performance/noImgElement: registry source stays framework agnostic; pass optimized URLs as avatarSrc and avatarSrcSet.
   return <img className={styles.portrait} src={user.avatarSrc} srcSet={user.avatarSrcSet} alt="" decoding="async" draggable={false} onError={() => setFailed(user.avatarSrc)} />;
 }
 
@@ -362,7 +361,6 @@ export const UserMenu = forwardRef<HTMLButtonElement, UserMenuProps>(function Us
         <span className={styles.email} title={user.email}>{user.email}</span>
       </div>
     </motion.div>
-    {/* biome-ignore lint/a11y/noStaticElementInteractions: focus and pointer handlers only track the shared highlight; the rows themselves carry menuitem roles. */}
     <div ref={listRef} className={styles.list} onFocus={onListFocus} onPointerMove={onListPointerMove} onPointerLeave={onListPointerLeave}>
       <motion.span className={styles.highlight} data-tone={highlight?.tone} aria-hidden="true" initial={false}
         animate={highlight ? { y: highlight.top, height: highlight.height, opacity: 1 } : { opacity: 0 }}

@@ -252,14 +252,14 @@ function useAutoHeight(mirror: RefObject<HTMLElement | null>, maxHeight: number,
   useLayoutEffect(() => {
     const node = mirror.current;
     if (!node) return;
-    const fit = () => {
+    const measure = () => {
       const target = Math.min(maxHeight, node.offsetHeight);
       if (!measured.current || reduced) { height.jump(target); measured.current = true; return; }
       animate(height, target, GROW);
     };
-    fit();
+    measure();
     if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(fit);
+    const observer = new ResizeObserver(measure);
     observer.observe(node);
     return () => observer.disconnect();
   }, [height, maxHeight, mirror, reduced]);

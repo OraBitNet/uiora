@@ -72,10 +72,10 @@ export function ExpandableCard({ title, description, children, defaultExpanded =
   }, []);
 
   const openCap = expandedWidth ?? width;
-  const fit = (cap: number | undefined) => room === null ? undefined : Math.min(room, cap ?? room);
-  const boxWidth = fit(expanded ? openCap : width);
+  const fitWidth = (cap: number | undefined) => room === null ? undefined : Math.min(room, cap ?? room);
+  const boxWidth = fitWidth(expanded ? openCap : width);
   // The details are laid out at their final width the whole time, so nothing reflows while the box changes size.
-  const innerWidth = fit(openCap);
+  const innerWidth = fitWidth(openCap);
 
   // The width lives in a motion value: the first measurement lands without motion, later changes spring from the current width and velocity.
   const boxWidthValue = useMotionValue<number | string>("100%");

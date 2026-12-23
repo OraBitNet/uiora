@@ -99,7 +99,8 @@ export function ToggleGroup(props: ToggleGroupProps) {
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const list = items(root.current);
-    const index = list.findIndex(item => item === document.activeElement);
+    const activeElement = document.activeElement;
+    const index = activeElement instanceof HTMLButtonElement ? list.indexOf(activeElement) : -1;
     if (index < 0) return;
     const last = list.length - 1;
     const target = event.key === "ArrowRight" || event.key === "ArrowDown" ? (index === last ? 0 : index + 1)
@@ -112,7 +113,6 @@ export function ToggleGroup(props: ToggleGroupProps) {
 
   const classes = [styles.group, styles[size], className].filter(Boolean).join(" ");
   return <Context.Provider value={{ type, id, pressed, toggle, tabStop, setFocused, disabled, reduced }}>
-    {/* biome-ignore lint/a11y/noStaticElementInteractions: focus stays on the items; the group only routes arrow keys between them. */}
     {/* biome-ignore lint/a11y/useAriaPropsSupportedByRole: the role is a radiogroup in single mode and a group in multiple mode, and both support the group label. */}
     <div ref={root} className={classes} role={type === "single" ? "radiogroup" : "group"} aria-label={label} aria-disabled={disabled || undefined} data-type={type} onKeyDown={onKeyDown}>
       <LayoutGroup id={id}>{children}</LayoutGroup>
