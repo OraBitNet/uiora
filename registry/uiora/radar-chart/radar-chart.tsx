@@ -13,6 +13,7 @@ import {
 import { motion, useReducedMotion } from "motion/react";
 import {
   ChartTooltip,
+  chartSpring,
   formatNumber,
   seriesColor,
   useElementWidth,
@@ -68,7 +69,7 @@ export interface RadarChartProps {
 const TAU = Math.PI * 2;
 const DEFAULT_SIZE = 320;
 const VIEW_PAD_X = 92;
-const VIEW_PAD_Y = 66;
+const PLOT_PADDING = 128;
 
 function polar(
   cx: number,
@@ -129,30 +130,24 @@ export function RadarChart({
   useImperativeHandle(ref, () => figure.current as HTMLElement);
 
   const reduced = !!useReducedMotion();
-  const measured = useElementWidth(frame, size + VIEW_PAD_X);
-  const chartSize = Math.max(220, Math.min(size, measured - VIEW_PAD_X));
-  const viewWidth = chartSize + VIEW_PAD_X;
-  const viewHeight = chartSize + VIEW_PAD_Y;
+  const viewWidth = useElementWidth(frame, size + PLOT_PADDING);
+  const chartSize = Math.max(0, Math.min(size, viewWidth - VIEW_PAD_X));
+  const viewHeight = Math.min(viewWidth, size + PLOT_PADDING);
   const cx = viewWidth / 2;
   const cy = viewHeight / 2;
-  const radius = chartSize * 0.37;
-  const actualWidth = Math.min(measured, viewWidth);
-  const actualHeight = (actualWidth / viewWidth) * viewHeight;
-  const scale = actualWidth / viewWidth;
+  const radius = chartSize / 2;
 
   const [ownActive, setOwnActive] = useState<string | null>(defaultActiveAxis);
-  const [focusSeries, setFocusSeries] = useState<string | null>(null);
+  const [hoverSeries, setHoverSeries] = useState<string | null>(null);
+  const [pinnedSeries, setPinnedSeries] = useState<string | null>(null);
+  const visibleSeries = series.slice(0, 3);
+  const focusSeries = visibleSeries.some((profile) => profile.key === (hoverSeries ?? pinnedSeries))
+    ? hoverSeries ?? pinnedSeries
+    : null;
   const currentActive = activeAxis === undefined ? ownActive : activeAxis;
   const validAxes = axes.length >= 3 && axes.length <= 8;
-  const visibleSeries = series.slice(0, 3);
   const empty = !validAxes || visibleSeries.length === 0;
-  const activeIndex =
-    currentActive === null
-      ? -1
-      : Math.max(
-          0,
-          axes.findIndex((axis) => axis.key === currentActive),
-        );
+  const activeIndex = axes.findIndex((axis) => axis.key === currentActive);
   const currentAxis = validAxes && activeIndex >= 0 ? axes[activeIndex] : null;
 
   const maxes = useMemo(
@@ -170,6 +165,7 @@ export function RadarChart({
   );
 
   const setActive = (key: string | null) => {
+    if (currentActive === key) return;
     if (activeAxis === undefined) setOwnActive(key);
     onActiveAxisChange?.(key);
   };
@@ -181,6 +177,11 @@ export function RadarChart({
     const y = event.clientY - bounds.top;
     const chartX = (x / Math.max(1, bounds.width)) * viewWidth;
     const chartY = (y / Math.max(1, bounds.height)) * viewHeight;
+    const distanceFromCenter = Math.hypot(chartX - cx, chartY - cy);
+    if (distanceFromCenter > radius + 30 || distanceFromCenter < 5) {
+      if (currentActive !== null) setActive(null);
+      return;
+    }
     let nearest = 0;
     let distance = Number.POSITIVE_INFINITY;
     axes.forEach((_, index) => {
@@ -196,7 +197,7 @@ export function RadarChart({
         nearest = index;
       }
     });
-    setActive(axes[nearest]?.key ?? null);
+    if (activeIndex !== nearest) setActive(axes[nearest]?.key ?? null);
   };
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -204,18 +205,19 @@ export function RadarChart({
     const keys: Record<string, number> = {
       ArrowRight: activeIndex + 1,
       ArrowDown: activeIndex + 1,
-      ArrowLeft: activeIndex - 1,
-      ArrowUp: activeIndex - 1,
+      ArrowLeft: Math.max(0, activeIndex) - 1,
+      ArrowUp: Math.max(0, activeIndex) - 1,
       Home: 0,
       End: axes.length - 1,
     };
     if (event.key === "Escape") {
       event.preventDefault();
       setActive(null);
+      setPinnedSeries(null);
       return;
     }
+    if (!Object.hasOwn(keys, event.key)) return;
     const next = keys[event.key];
-    if (next === undefined) return;
     event.preventDefault();
     setActive(axes[(next + axes.length) % axes.length]?.key ?? null);
   };
@@ -223,15 +225,16 @@ export function RadarChart({
   const format = (value: number, axis: RadarAxis) =>
     formatValue ? formatValue(value, axis) : formatNumber(value);
 
-  const activePoint =
-    currentAxis && !empty
-      ? polar(
-          cx,
-          cy,
-          radius + 14,
-          (activeIndex / axes.length) * TAU,
-        )
-      : null;
+  const readings = currentAxis
+    ? visibleSeries.map((profile, index) => ({
+        profile,
+        value: profile.values[currentAxis.key] ?? 0,
+        color: seriesColor(index, profile.color),
+      })).sort((first, second) => second.value - first.value)
+    : [];
+  const best = readings[0]?.value ?? 0;
+  const [axisX, axisY] = polar(cx, cy, radius, (activeIndex / (axes.length || 1)) * TAU);
+  const tooltipX = cx + (axisX <= cx ? 1 : -1) * Math.max(0, Math.min(142, cx - 84));
 
   const valueText =
     currentAxis && !empty
@@ -272,31 +275,6 @@ export function RadarChart({
       className={classNames(styles.figure, className)}
       aria-label={label}
     >
-      {legend && !empty && (
-        <div className={styles.legend} role="group" aria-label={`${label} profiles`}>
-          {visibleSeries.map((profile, index) => (
-            <button
-              key={profile.key}
-              type="button"
-              className={styles.legendItem}
-              data-dim={focusSeries !== null && focusSeries !== profile.key}
-              onPointerEnter={() => setFocusSeries(profile.key)}
-              onPointerLeave={() => setFocusSeries(null)}
-              onFocus={() => setFocusSeries(profile.key)}
-              onBlur={() => setFocusSeries(null)}
-              style={
-                {
-                  "--radar-color": seriesColor(index, profile.color),
-                } as CSSProperties
-              }
-            >
-              <span className={styles.legendLine} aria-hidden="true" />
-              {profile.label}
-            </button>
-          ))}
-        </div>
-      )}
-
       <div
         ref={frame}
         className={styles.frame}
@@ -317,9 +295,10 @@ export function RadarChart({
             aria-valuenow={Math.max(1, activeIndex + 1)}
             aria-valuetext={valueText}
             onPointerMove={nearestAxis}
+            onPointerDown={nearestAxis}
             onPointerLeave={() => setActive(null)}
-            onFocus={() => {
-              if (currentActive === null) setActive(axes[0]?.key ?? null);
+            onFocus={(event) => {
+              if (currentActive === null && event.currentTarget.matches(":focus-visible")) setActive(axes[0]?.key ?? null);
             }}
             onBlur={() => setActive(null)}
             onKeyDown={onKeyDown}
@@ -327,8 +306,8 @@ export function RadarChart({
             <svg
               className={styles.svg}
               viewBox={`0 0 ${viewWidth} ${viewHeight}`}
-              width={actualWidth}
-              height={actualHeight}
+              width={viewWidth}
+              height={viewHeight}
               aria-hidden="true"
             >
               <g className={styles.rings}>
@@ -358,6 +337,7 @@ export function RadarChart({
                     <line
                       key={axis.key}
                       className={styles.spoke}
+                      data-active={axis.key === currentAxis?.key || undefined}
                       x1={cx}
                       y1={cy}
                       x2={x}
@@ -378,68 +358,44 @@ export function RadarChart({
                 );
                 return (
                   <motion.path
-                    key={profile.key}
+                    key={index}
                     className={styles.profile}
-                    data-focused={
-                      focusSeries === null || focusSeries === profile.key
-                        ? undefined
-                        : "false"
-                    }
-                    d={path}
+                    data-focused={focusSeries === null ? undefined : focusSeries === profile.key}
                     style={{ "--radar-color": color } as CSSProperties}
                     initial={false}
-                    animate={{ d: path, opacity: 1 }}
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : { type: "spring", stiffness: 280, damping: 32 }
-                    }
+                    animate={{ d: path }}
+                    transition={reduced ? { duration: 0 } : chartSpring.morph}
                   />
                 );
               })}
 
-              {visibleSeries.map((profile, index) =>
-                axes.map((axis, axisIndex) => {
-                  const value = profile.values[axis.key] ?? 0;
-                  const amount = Math.max(
-                    0,
-                    Math.min(1, value / (maxes[axisIndex] || 1)),
-                  );
-                  const [x, y] = polar(
-                    cx,
-                    cy,
-                    radius * amount,
-                    (axisIndex / axes.length) * TAU,
-                  );
-                  return (
-                    <circle
-                      key={`${profile.key}:${axis.key}`}
-                      className={styles.profileDot}
-                      cx={x}
-                      cy={y}
-                      r={axis.key === currentAxis?.key ? 3.2 : 2.2}
-                      style={
-                        {
-                          "--radar-color": seriesColor(index, profile.color),
-                        } as CSSProperties
-                      }
-                    />
-                  );
-                }),
-              )}
+              {readings.map(({ profile, value, color }) => {
+                const amount = Math.max(0, Math.min(1, value / (maxes[activeIndex] || 1)));
+                return (
+                  <circle
+                    key={profile.key}
+                    className={styles.profileDot}
+                    cx={cx + (axisX - cx) * amount}
+                    cy={cy + (axisY - cy) * amount}
+                    r={4.5}
+                    style={{ "--radar-color": color } as CSSProperties}
+                  />
+                );
+              })}
 
               {axes.map((axis, index) => {
                 const angle = (index / axes.length) * TAU;
-                const [x, y] = polar(cx, cy, radius + 22, angle);
+                const [x, y] = polar(cx, cy, radius + (Math.abs(Math.sin(angle)) < 0.24 ? 20 : 10), angle);
                 const anchor =
                   Math.sin(angle) > 0.24
                     ? "start"
                     : Math.sin(angle) < -0.24
                       ? "end"
                       : "middle";
+                const available = anchor === "middle" ? viewWidth : Math.min(x, viewWidth - x) + 12;
                 const lines = axis.label.split(/\s+/);
                 const split =
-                  lines.length > 2
+                  anchor !== "middle" && lines.length > 1 && axis.label.length > (viewWidth < 350 ? 9 : 13)
                     ? [lines.slice(0, Math.ceil(lines.length / 2)).join(" "), lines.slice(Math.ceil(lines.length / 2)).join(" ")]
                     : [axis.label];
                 return (
@@ -451,6 +407,7 @@ export function RadarChart({
                     }
                     x={x}
                     y={y - (split.length - 1) * 7}
+                    opacity={currentAxis && currentAxis.key !== axis.key ? 0.5 : 1}
                     textAnchor={anchor}
                     dominantBaseline="middle"
                   >
@@ -458,6 +415,8 @@ export function RadarChart({
                       <tspan
                         key={`${line}-${lineIndex}`}
                         x={x}
+                        textLength={line.length * 6 > available ? Math.max(1, available) : undefined}
+                        lengthAdjust="spacingAndGlyphs"
                         dy={lineIndex === 0 ? 0 : 14}
                       >
                         {line}
@@ -468,29 +427,21 @@ export function RadarChart({
               })}
             </svg>
 
-            {activePoint && currentAxis && (
+            {currentAxis && (
               <ChartTooltip
-                x={activePoint[0] * scale}
-                y={activePoint[1] * scale}
+                x={tooltipX}
+                y={axisY <= cy ? 0 : viewHeight}
                 visible
-                placement={activePoint[1] < viewHeight / 2 ? "bottom" : "top"}
+                placement={axisY <= cy ? "bottom" : "top"}
                 className={styles.tooltip}
               >
                 <span className={styles.tooltipTitle}>{currentAxis.label}</span>
-                {visibleSeries.map((profile, index) => (
+                {readings.map(({ profile, value, color }) => (
                   <span key={profile.key} className={styles.tooltipRow}>
-                    <span
-                      className={styles.tooltipLine}
-                      style={
-                        {
-                          "--radar-color": seriesColor(index, profile.color),
-                        } as CSSProperties
-                      }
-                    />
+                    <span className={styles.tooltipLine} style={{ "--radar-color": color } as CSSProperties} />
                     <span>{profile.label}</span>
-                    <strong>
-                      {format(profile.values[currentAxis.key] ?? 0, currentAxis)}
-                    </strong>
+                    <strong>{format(value, currentAxis)}</strong>
+                    <span>{value < best ? `−${format(best - value, currentAxis)}` : ""}</span>
                   </span>
                 ))}
               </ChartTooltip>
@@ -499,6 +450,34 @@ export function RadarChart({
         )}
       </div>
 
+      {legend && !empty && (
+        <div className={styles.legend} role="group" aria-label={`${label} profiles`}>
+          {visibleSeries.map((profile, index) => (
+            <button
+              key={profile.key}
+              type="button"
+              className={styles.legendItem}
+              aria-pressed={pinnedSeries === profile.key}
+              data-dim={(focusSeries !== null && focusSeries !== profile.key) || undefined}
+              onPointerEnter={() => setHoverSeries(profile.key)}
+              onPointerLeave={() => setHoverSeries(null)}
+              onFocus={() => setHoverSeries(profile.key)}
+              onBlur={() => setHoverSeries(null)}
+              onClick={() => setPinnedSeries(pinnedSeries === profile.key ? null : profile.key)}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  setHoverSeries(null);
+                  setPinnedSeries(null);
+                }
+              }}
+              style={{ "--radar-color": seriesColor(index, profile.color) } as CSSProperties}
+            >
+              <span className={styles.legendLine} aria-hidden="true" />
+              {profile.label}
+            </button>
+          ))}
+        </div>
+      )}
       <p className={styles.srOnly}>{summary}</p>
       {!empty && (
         <div className={styles.srOnly}>
@@ -507,7 +486,7 @@ export function RadarChart({
             <thead>
               <tr>
                 <th scope="col">Measure</th>
-                {visibleSeries.map((profile) => (
+                {series.map((profile) => (
                   <th key={profile.key} scope="col">
                     {profile.label}
                   </th>
@@ -518,7 +497,7 @@ export function RadarChart({
               {axes.map((axis) => (
                 <tr key={axis.key}>
                   <th scope="row">{axis.label}</th>
-                  {visibleSeries.map((profile) => (
+                  {series.map((profile) => (
                     <td key={profile.key}>
                       {format(profile.values[axis.key] ?? 0, axis)}
                     </td>

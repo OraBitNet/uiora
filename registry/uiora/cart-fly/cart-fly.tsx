@@ -81,14 +81,12 @@ function CartMark() {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
-        d="M4.2 5.1h2.1l1.55 9.2a1.9 1.9 0 0 0 1.88 1.58h6.9a1.9 1.9 0 0 0 1.87-1.55L19.8 8H7.1"
+        d="M7 3h10q2 0 2.5 2.5L21 16q.7 5-4 5H7q-4.7 0-4-5L4.5 5.5Q5 3 7 3ZM9 7a3 3 0 0 0 6 0"
         stroke="currentColor"
-        strokeWidth="1.65"
+        strokeWidth="1.5"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="10" cy="19" r="1.25" fill="currentColor" />
-      <circle cx="17" cy="19" r="1.25" fill="currentColor" />
     </svg>
   );
 }
@@ -197,8 +195,8 @@ export function CartFly({
         card?.querySelector<HTMLElement>(sourceSelector) ??
         button.querySelector<HTMLElement>(sourceSelector) ??
         null;
-      const sourceRect = source?.getBoundingClientRect();
-      const targetRect = target.getBoundingClientRect();
+      const sourceRect = (source ?? button).getBoundingClientRect();
+      const targetRect = (target.querySelector("[data-cart-fly-icon]") ?? target).getBoundingClientRect();
       if (
         !sourceRect ||
         !intersectsViewport(sourceRect) ||
@@ -226,8 +224,7 @@ export function CartFly({
       const endX = targetRect.left + targetRect.width / 2;
       const endY = targetRect.top + targetRect.height / 2;
       const distance = Math.hypot(endX - startCenterX, endY - startCenterY);
-      const midX = (startCenterX + endX) / 2;
-      const midY = Math.min(startCenterY, endY) - 34 - distance * 0.08;
+      const lift = Math.min(150, 42 + distance * 0.18);
       const duration = 580 + Math.min(1, distance / 1400) * 280;
 
       clone.setAttribute("aria-hidden", "true");
@@ -241,44 +238,33 @@ export function CartFly({
         zIndex: "9999",
         pointerEvents: "none",
         objectFit: "cover",
-        borderRadius: "var(--radius-sm)",
+        borderRadius: "var(--radius-control)",
         boxShadow: "var(--shadow-floating)",
         willChange: "transform, opacity",
         transformOrigin: "center",
       });
       document.body.appendChild(clone);
 
-      const done = () => {
+      const finish = () => {
+        if (!clone.isConnected) return;
         clone.remove();
-        land(item);
+        if (root.current) land(item);
       };
       try {
-        const controls = animate(
-          clone,
-          {
-            x: [
-              0,
-              midX - startCenterX,
-              endX - startCenterX,
-            ],
-            y: [
-              0,
-              midY - startCenterY,
-              endY - startCenterY,
-            ],
-            scale: [1, 0.7, 0.16],
-            rotate: [0, -4, 0],
-            opacity: [1, 1, 0.5],
+        const controls = animate(0, 1, {
+          duration: duration / 1000,
+          ease: [...motionTokens.ease.inOut],
+          onUpdate(progress) {
+            const offsetX = (endX - startCenterX) * progress;
+            const offsetY = (endY - startCenterY) * progress - lift * 4 * progress * (1 - progress);
+            const scale = 0.12 + 0.88 * (1 - progress) ** 2;
+            clone.style.transform = `translate3d(${offsetX}px, ${offsetY}px, 0) scale(${scale})`;
+            clone.style.opacity = String(Math.min(1, (1 - progress) * 8));
           },
-          {
-            duration: duration / 1000,
-            times: [0, 0.46, 1],
-            ease: [...motionTokens.ease.inOut],
-          },
-        );
-        controls.then(done).catch(done);
+        });
+        controls.then(finish, finish);
       } catch {
-        done();
+        finish();
       }
     },
     [land, reduced],
@@ -342,7 +328,7 @@ export const CartFlyCart = forwardRef<HTMLDivElement, CartFlyCartProps>(
         aria-label={`${label}, ${countLabel(count)}`}
         {...props}
       >
-        <span className={styles.cartMark} aria-hidden="true">
+        <span className={styles.cartMark} data-cart-fly-icon="" aria-hidden="true">
           {icon ?? <CartMark />}
         </span>
         <span
@@ -376,9 +362,9 @@ function PlusMark() {
   return (
     <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
       <path
-        d="M8 3.2v9.6M3.2 8h9.6"
+        d="M8 2.5v11M2.5 8h11"
         stroke="currentColor"
-        strokeWidth="1.6"
+        strokeWidth="1.2"
         strokeLinecap="round"
       />
     </svg>
@@ -391,7 +377,7 @@ function CheckMark() {
       <path
         d="m3.6 8.2 2.7 2.7 6.1-6.1"
         stroke="currentColor"
-        strokeWidth="1.7"
+        strokeWidth="1.3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
@@ -457,7 +443,7 @@ export const CartFlyButton = forwardRef<HTMLButtonElement, CartFlyButtonProps>(
         className={cx(styles.button, className)}
         data-added={added || undefined}
         disabled={disabled}
-        style={lockedWidth ? { width: lockedWidth } : undefined}
+        style={lockedWidth ? { ...props.style, width: lockedWidth, maxWidth: "100%" } : props.style}
         onClick={handleClick}
       >
         <span className={styles.buttonContent} aria-hidden="true">

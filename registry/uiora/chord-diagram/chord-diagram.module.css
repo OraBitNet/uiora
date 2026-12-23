@@ -1,109 +1,135 @@
 .figure {
   display: grid;
   min-width: 0;
-  gap: var(--space-4);
+  gap: var(--space-6);
   margin: 0;
   color: var(--foreground);
 }
 
-.frame {
-  position: relative;
-  display: grid;
+.body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-8);
   min-width: 0;
-  place-items: center;
+}
+
+.frame {
+  min-width: 0;
+  max-width: 100%;
 }
 
 .plot {
+  position: relative;
   width: 100%;
-  outline: none;
   touch-action: manipulation;
 }
 
 .svg {
   display: block;
-  max-width: 100%;
-  margin-inline: auto;
-  overflow: visible;
+  width: 100%;
+}
+
+.track {
+  fill: none;
+  stroke: var(--surface-muted);
+  stroke-width: 12;
 }
 
 .ribbon {
-  fill: color-mix(in oklab, var(--chord-color) 34%, var(--surface));
-  stroke: color-mix(in oklab, var(--chord-color) 48%, transparent);
-  stroke-width: 0.7;
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    fill var(--duration-fast) var(--ease-standard);
-  cursor: default;
-  vector-effect: non-scaling-stroke;
+  fill: var(--chord-color);
+  opacity: 0.3;
+  stroke: var(--surface);
+  stroke-width: 0.5;
+  cursor: pointer;
+  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
-.ribbon[data-active="true"] {
-  fill: color-mix(in oklab, var(--chord-color) 46%, var(--surface));
+.ribbon[data-dim] {
+  opacity: 0.065;
+}
+
+.ribbon[data-active="group"] {
+  opacity: 0.56;
+}
+
+.ribbon[data-active="flow"] {
+  opacity: 0.8;
 }
 
 .arc {
   fill: var(--chord-color);
-  stroke: var(--surface);
-  stroke-width: 1.5;
   cursor: pointer;
-  transition:
-    opacity var(--duration-fast) var(--ease-standard),
-    filter var(--duration-fast) var(--ease-standard);
-  vector-effect: non-scaling-stroke;
+  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
-.arc[data-active] {
-  filter: brightness(1.05);
-  stroke: var(--foreground);
+.svg g[data-dim] .arc {
+  opacity: 0.38;
 }
 
 .arcLabel {
   fill: var(--text-secondary);
   font-family: var(--font-body);
-  font-size: 11px;
-  font-weight: 500;
-  letter-spacing: var(--tracking-body);
-  pointer-events: none;
+  font-size: var(--text-xs);
+  cursor: pointer;
   transition: fill var(--duration-fast) var(--ease-standard);
 }
 
-.arcLabel[data-active] {
+.svg g[data-active] .arcLabel {
   fill: var(--foreground);
-  font-weight: 600;
+  font-weight: 500;
 }
 
-.readout {
+.tooltip {
+  display: grid;
+  gap: 2px;
+  min-width: min(100%, 168px);
+  max-width: min(100%, 210px);
+  width: max-content;
+  border-radius: var(--radius-control);
+  padding: 10px var(--space-3);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.tooltip span {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: var(--space-1) var(--space-3);
-  min-height: calc(1em * var(--leading-body));
-  margin: var(--space-2) 0 0;
-  color: var(--text-muted);
-  font-size: var(--text-xs);
-  line-height: var(--leading-body);
+  gap: var(--space-3);
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
-.readout strong {
+.tooltip small {
+  font-size: var(--text-xs);
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+.tooltip strong {
   color: var(--foreground);
-  font-weight: 550;
+  font-weight: 500;
 }
 
 .legendGrid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
-  gap: var(--space-2);
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 min(100%, 200px);
+  max-width: 280px;
 }
 
 .legendRow {
   display: grid;
-  grid-template-columns: 8px minmax(0, 1fr) auto;
+  grid-template-columns: 10px minmax(0, 1fr) auto;
   align-items: center;
-  gap: var(--space-2);
-  min-height: var(--control-height-sm);
-  padding: 0 var(--space-2);
+  gap: 10px;
+  min-height: calc(var(--control-height-sm) + var(--space-1));
+  padding: 0 10px;
   border: 0;
-  border-radius: var(--radius-sm);
+  border-radius: var(--radius-control);
   background: transparent;
   color: var(--text-secondary);
   cursor: pointer;
@@ -123,19 +149,23 @@
 
 .legendRow strong {
   color: var(--foreground);
-  font-weight: 500;
+  font-weight: 400;
   font-variant-numeric: tabular-nums;
 }
 
 .legendRow[data-active] {
-  background: var(--surface-muted);
-  color: var(--foreground);
+  background: var(--accent-soft);
+  color: var(--link-accent);
+}
+
+.legendRow[data-dim] {
+  opacity: 0.5;
 }
 
 .legendDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+  width: 10px;
+  height: 10px;
+  border-radius: 30%;
   background: var(--chord-color);
 }
 
@@ -143,8 +173,7 @@
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-2) var(--space-5);
-  padding-top: var(--space-1);
+  gap: var(--space-2) var(--space-4);
 }
 
 .categoryItem {
@@ -178,11 +207,8 @@
   border: 0;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .legendRow:hover {
-    background: var(--surface-muted);
-    color: var(--foreground);
-  }
+@media (pointer: coarse) {
+  .legendRow { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

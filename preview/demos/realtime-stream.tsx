@@ -4,80 +4,51 @@
 import * as React from "react";
 import { RealtimeStream } from "../../registry/uiora/realtime-stream/realtime-stream";
 import type { RealtimeStreamPoint } from "../../registry/uiora/realtime-stream/realtime-stream";
+import "./chart.demo.css";
 
-const INTERVAL = 1000;
+const INTERVAL = 500;
 
-function reading(index: number): number {
-  const wave = Math.sin(index / 4.2) * 28 + Math.sin(index / 11) * 18;
-  const baseline = 186 + wave;
-  return Math.round(index === 48 || index === 91 ? baseline + 138 : baseline);
-}
-
-function initialPoints(): RealtimeStreamPoint[] {
-  const now = Date.now();
-  return Array.from({ length: 72 }, (_, index) => ({
-    t: now - (71 - index) * INTERVAL,
-    value: reading(index),
-    anomaly: index === 48,
-  }));
+function reading(index: number, time: number): RealtimeStreamPoint {
+  const phase = (index + 18) % 49;
+  const baseline = 142 + 18 * Math.sin(index / 6) + 7 * Math.cos(index / 3) + 5 * Math.sin(index * 2.3);
+  return {
+    t: time,
+    value: Math.round(baseline + (phase < 3 ? 238 + 52 * Math.cos(phase * Math.PI) : 0)),
+    anomaly: index > 60 && phase === 2,
+  };
 }
 
 export function CheckoutApi() {
   const titleId = React.useId();
-  const [points, setPoints] = React.useState(initialPoints);
+  const [points, setPoints] = React.useState<RealtimeStreamPoint[]>([]);
 
   React.useEffect(() => {
+    const now = Date.now();
+    let index = 60;
+    setPoints(Array.from({ length: index + 1 }, (_, position) =>
+      reading(position, now - (index - position) * INTERVAL),
+    ));
     const timer = setInterval(() => {
-      setPoints((current) => {
-        const last = current.at(-1);
-        const tick = Math.round((last?.t ?? Date.now()) / INTERVAL) + 1;
-        const anomaly = tick % 37 === 0;
-        return [
-          ...current.slice(-95),
-          {
-            t: (last?.t ?? Date.now()) + INTERVAL,
-            value: anomaly ? 344 : reading(tick),
-            anomaly,
-          },
-        ];
-      });
-    }, 1250);
+      index += 1;
+      const next = reading(index, Date.now());
+      setPoints((current) => [...current.slice(-120), next]);
+    }, INTERVAL);
     return () => clearInterval(timer);
   }, []);
 
-  const latest = points.at(-1);
-
   return (
-    <section className="s-demo-card s-demo-card-realtime" aria-labelledby={titleId}>
-      <div className="s-demo-top">
-        <div className="s-demo-heading">
-          <h3 id={titleId} className="s-demo-title">Checkout API</h3>
-          <p className="s-demo-meta">p95 latency · production</p>
-        </div>
-        <div className="s-demo-readout">
-          <strong>{latest ? `${Math.round(latest.value)} ms` : "—"}</strong>
-          <span>{latest?.anomaly ? "Spike detected" : "Within range"}</span>
-        </div>
+    <section className="uiora-example-card uiora-example-card-realtime" aria-labelledby={titleId}>
+      <div className="uiora-example-heading">
+        <h3 id={titleId} className="uiora-example-title">Checkout API</h3>
+        <p className="uiora-example-meta">p95 latency, simulated feed</p>
       </div>
       <RealtimeStream
         points={points}
         label="Checkout API p95 latency"
         unit="ms"
-        windowMs={60000}
+        windowMs={30000}
         interval={INTERVAL}
-        height={196}
-        min={80}
-        max={420}
-        pauseOnHover
-        formatValue={(value) => `${Math.round(value)}`}
-        formatTime={(timestamp) =>
-          new Intl.DateTimeFormat("en-US", {
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: false,
-          }).format(timestamp)
-        }
+        emptyLabel="Waiting for data"
       />
     </section>
   );

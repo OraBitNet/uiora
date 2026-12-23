@@ -8,38 +8,42 @@ import type {
   ChordGroup,
 } from "../../registry/uiora/chord-diagram/chord-diagram";
 import { SegmentedControl } from "../../registry/uiora/segmented-control/segmented-control";
+import "./chart.demo.css";
 
 const groups: ChordGroup[] = [
-  { id: "product", label: "Product", category: "product" },
-  { id: "design", label: "Design", category: "product" },
-  { id: "engineering", label: "Engineering", category: "product" },
-  { id: "data", label: "Data", category: "operations" },
-  { id: "sales", label: "Sales", category: "market" },
+  { id: "design", label: "Design", category: "build" },
+  { id: "product", label: "Product", category: "build" },
+  { id: "engineering", label: "Engineering", category: "build" },
+  { id: "qa", label: "QA", category: "build" },
   { id: "support", label: "Support", category: "market" },
+  { id: "sales", label: "Sales", category: "market" },
+  { id: "data", label: "Data", category: "insight" },
 ];
 
 const categories: ChordCategory[] = [
-  { id: "product", label: "Product" },
+  { id: "build", label: "Build" },
   { id: "market", label: "Go to market" },
-  { id: "operations", label: "Operations" },
+  { id: "insight", label: "Insight" },
 ];
 
 const matrices: Record<"q2" | "q3", number[][]> = {
   q2: [
-    [0, 18, 34, 10, 8, 6],
-    [14, 0, 28, 2, 1, 3],
-    [22, 9, 0, 17, 4, 12],
-    [16, 3, 12, 0, 9, 5],
-    [12, 2, 3, 6, 0, 22],
-    [20, 1, 9, 4, 14, 0],
+    [0, 42, 118, 6, 4, 12, 8],
+    [56, 0, 164, 18, 22, 30, 26],
+    [38, 61, 0, 142, 20, 6, 34],
+    [4, 12, 126, 0, 9, 0, 3],
+    [8, 47, 88, 24, 0, 31, 12],
+    [14, 72, 18, 0, 36, 0, 21],
+    [6, 29, 40, 2, 5, 17, 0],
   ],
   q3: [
-    [0, 24, 41, 16, 7, 5],
-    [19, 0, 33, 4, 2, 4],
-    [29, 12, 0, 24, 5, 15],
-    [21, 5, 18, 0, 12, 7],
-    [15, 3, 4, 9, 0, 26],
-    [25, 2, 13, 6, 18, 0],
+    [0, 48, 132, 8, 6, 10, 12],
+    [61, 0, 181, 20, 30, 26, 38],
+    [44, 70, 0, 168, 36, 8, 52],
+    [5, 15, 149, 0, 14, 0, 4],
+    [10, 66, 141, 39, 0, 44, 18],
+    [12, 64, 20, 0, 52, 0, 26],
+    [9, 44, 71, 3, 8, 24, 0],
   ],
 };
 
@@ -48,18 +52,17 @@ const periodOptions = [
   { value: "q3", label: "Q3" },
 ];
 
-const handoffs = new Intl.NumberFormat("en-US");
-
 export function TeamHandoffs() {
   const titleId = React.useId();
   const [period, setPeriod] = React.useState<"q2" | "q3">("q3");
+  const quarter = `${period.toUpperCase()} 2026`;
 
   return (
-    <section className="s-demo-card s-demo-card-chord" aria-labelledby={titleId}>
-      <div className="s-demo-top">
-        <div className="s-demo-heading">
-          <h3 id={titleId} className="s-demo-title">Team handoffs</h3>
-          <p className="s-demo-meta">Cross-team work routed through the quarter.</p>
+    <section className="uiora-example-card uiora-example-card-chord" aria-labelledby={titleId}>
+      <div className="uiora-example-top">
+        <div className="uiora-example-heading">
+          <h3 id={titleId} className="uiora-example-title">Team handoffs</h3>
+          <p className="uiora-example-meta">Tickets, {quarter}</p>
         </div>
         <SegmentedControl
           label="Quarter"
@@ -72,9 +75,7 @@ export function TeamHandoffs() {
         groups={groups}
         matrix={matrices[period]}
         categories={categories}
-        label={`Team handoffs, ${period.toUpperCase()}`}
-        formatValue={(value) => `${handoffs.format(value)} handoffs`}
-        defaultActive="product"
+        label={`Tickets handed between teams, ${quarter}`}
         legend
       />
     </section>

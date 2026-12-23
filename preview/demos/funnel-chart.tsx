@@ -9,6 +9,8 @@ import type {
   FunnelView,
 } from "../../registry/uiora/funnel-chart/funnel-chart";
 import { SegmentedControl } from "../../registry/uiora/segmented-control/segmented-control";
+import { Switch } from "../../registry/uiora/switch/switch";
+import "./chart.demo.css";
 
 const segments: FunnelSegment[] = [
   { key: "mobile", label: "Mobile" },
@@ -16,63 +18,55 @@ const segments: FunnelSegment[] = [
 ];
 
 const stages: FunnelStage[] = [
-  { key: "visited", label: "Visited store", values: { mobile: 11230, desktop: 7190 } },
-  { key: "product", label: "Viewed product", values: { mobile: 6120, desktop: 3740 } },
-  { key: "cart", label: "Added to cart", values: { mobile: 3850, desktop: 2390 } },
-  { key: "checkout", label: "Started checkout", values: { mobile: 2480, desktop: 1640 } },
-  { key: "purchased", label: "Purchased", values: { mobile: 1640, desktop: 1140 } },
+  { key: "visits", label: "Visits", values: { mobile: 68420, desktop: 31580 } },
+  { key: "product", label: "Product views", values: { mobile: 39710, desktop: 21460 } },
+  { key: "cart", label: "Cart", values: { mobile: 9140, desktop: 7280 } },
+  { key: "checkout", label: "Checkout", values: { mobile: 4310, desktop: 4090 } },
+  { key: "orders", label: "Orders", values: { mobile: 1540, desktop: 2050 } },
 ];
 
 const audienceOptions = [
-  { value: "all", label: "All" },
-  { value: "mobile", label: "Mobile" },
-  { value: "desktop", label: "Desktop" },
+  { value: "total", label: "All" },
+  ...segments.map(({ key, label }) => ({ value: key, label })),
 ];
-
-const number = new Intl.NumberFormat("en-US");
 
 export function CheckoutFunnel() {
   const titleId = React.useId();
-  const [audience, setAudience] = React.useState("all");
+  const [view, setView] = React.useState<FunnelView>("total");
   const [flow, setFlow] = React.useState(true);
-  const view: FunnelView = audience === "all" ? "split" : audience;
-  const visited = stages[0]?.values ?? {};
-  const purchased = stages.at(-1)?.values ?? {};
-  const totalVisited = Object.values(visited).reduce((sum, value) => sum + value, 0);
-  const totalPurchased = Object.values(purchased).reduce((sum, value) => sum + value, 0);
-  const conversion = (totalPurchased / totalVisited) * 100;
+  const split = view === "split";
+  const count = (stage: FunnelStage) => view === "total" || split
+    ? Object.values(stage.values ?? {}).reduce((sum, value) => sum + value, 0)
+    : stage.values?.[view] ?? 0;
+  const conversion = count(stages[stages.length - 1]) / count(stages[0]);
 
   return (
-    <section className="s-demo-card s-demo-card-funnel" aria-labelledby={titleId}>
-      <div className="s-demo-top">
-        <div className="s-demo-heading">
-          <h3 id={titleId} className="s-demo-title">Checkout funnel</h3>
-          <p className="s-demo-meta">
-            {number.format(totalPurchased)} purchases · {conversion.toFixed(1)}% conversion
-          </p>
+    <section className="uiora-example-card uiora-example-card-funnel" aria-labelledby={titleId}>
+      <div className="uiora-example-top">
+        <div className="uiora-example-heading">
+          <h3 id={titleId} className="uiora-example-title">Checkout funnel</h3>
+          <p className="uiora-example-meta">{(conversion * 100).toFixed(1)}% conversion</p>
         </div>
-        <div className="s-demo-controls s-demo-controls-tight">
+        <div className="uiora-example-controls">
           <SegmentedControl
             label="Audience"
             options={audienceOptions}
-            value={audience}
-            onValueChange={setAudience}
+            value={split ? "total" : view}
+            onValueChange={setView}
           />
-          <div className="s-demo-seg">
-            <button type="button" aria-pressed={flow} onClick={() => setFlow((value) => !value)}>
-              <span>Flow</span>
-            </button>
+          <div className="uiora-example-controls">
+            <Switch label="Split" checked={split} onCheckedChange={(on) => setView(on ? "split" : "total")} />
+            <Switch label="Flow" checked={flow} onCheckedChange={setFlow} />
           </div>
         </div>
       </div>
       <FunnelChart
         stages={stages}
         segments={segments}
-        label="Checkout funnel"
+        label="Checkout funnel, last 30 days"
         unit="sessions"
         view={view}
         flow={flow}
-        formatValue={(value) => number.format(value)}
       />
     </section>
   );

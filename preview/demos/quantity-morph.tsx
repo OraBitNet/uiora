@@ -1,82 +1,49 @@
-/**
- * QuantityMorph 演示（预览专用，不进 registry files）。
- */
 import * as React from "react";
 import { QuantityMorph } from "../../registry/uiora/quantity-morph/quantity-morph";
+import "./quantity-morph.demo.css";
 
 const dishes = [
-  {
-    id: "burrata",
-    name: "Burrata & heirloom tomato",
-    detail: "Basil oil, sea salt, grilled sourdough",
-    price: "$16",
-    image: "/media/photos/terracotta-waves.jpg",
-  },
-  {
-    id: "cavatelli",
-    name: "Handmade cavatelli",
-    detail: "Sweet corn, brown butter, parmesan",
-    price: "$24",
-    image: "/media/photos/glass-carafe.jpg",
-  },
-  {
-    id: "cake",
-    name: "Olive oil cake",
-    detail: "Whipped crème fraîche, lemon zest",
-    price: "$12",
-    image: "/media/photos/sea-at-dusk.jpg",
-  },
+  { id: "salmon", name: "Seared salmon", detail: "Charred lemon", price: 24, limit: 9 },
+  { id: "tasting-plate", name: "Tasting plate", detail: "Five courses", price: 38, limit: 3 },
+  { id: "house-red", name: "House red", detail: "500 ml", price: 22, limit: 9 },
 ];
 
 export function TonightsMenu() {
   const titleId = React.useId();
-  const [quantities, setQuantities] = React.useState<Record<string, number>>({
-    burrata: 1,
-    cavatelli: 0,
-    cake: 0,
-  });
-
-  const setQuantity = (id: string, next: number) =>
-    setQuantities((current) => ({ ...current, [id]: next }));
-  const itemCount = Object.values(quantities).reduce(
-    (sum, value) => sum + value,
-    0,
-  );
+  const [quantities, setQuantities] = React.useState<Record<string, number>>({ salmon: 1 });
+  const count = Object.values(quantities).reduce((sum, value) => sum + value, 0);
+  const total = dishes.reduce((sum, dish) => sum + dish.price * (quantities[dish.id] ?? 0), 0);
 
   return (
-    <section className="s-demo-card s-demo-card-menu" aria-labelledby={titleId}>
-      <div className="s-demo-top">
-        <div className="s-demo-heading">
-          <h3 id={titleId} className="s-demo-title">Tonight’s menu</h3>
-          <p className="s-demo-meta">Table 12 · service until 10:30</p>
-        </div>
-        <span className="s-demo-menu-count">
-          {itemCount} {itemCount === 1 ? "item" : "items"}
-        </span>
-      </div>
-      <div className="s-demo-menu">
+    <section className="uiora-example-card-menu" aria-labelledby={titleId}>
+      <header>
+        <h3 id={titleId}>Tonight’s menu</h3>
+        <span>Ready in 25 min</span>
+      </header>
+      <ul className="uiora-example-menu">
         {dishes.map((dish) => (
-          <article className="s-demo-menu-row" key={dish.id}>
-            <img className="s-demo-menu-photo" src={dish.image} alt="" />
-            <div className="s-demo-menu-copy">
-              <div className="s-demo-menu-title">
-                <h4>{dish.name}</h4>
-                <span>{dish.price}</span>
-              </div>
+          <li className="uiora-example-menu-row" key={dish.id}>
+            <img src={`/media/photos/${dish.id}.webp`} alt="" />
+            <div>
+              <h4>{dish.name}</h4>
               <p>{dish.detail}</p>
+              <span>${dish.price}</span>
             </div>
             <QuantityMorph
               value={quantities[dish.id] ?? 0}
-              onValueChange={(value) => setQuantity(dish.id, value)}
-              min={1}
-              max={8}
-              addLabel="Add"
+              onValueChange={(value) => setQuantities((current) => ({ ...current, [dish.id]: value }))}
+              max={dish.limit}
+              aria-label={`Add ${dish.name}`}
               label={`${dish.name} quantity`}
               size="sm"
             />
-          </article>
+          </li>
         ))}
-      </div>
+      </ul>
+      <footer aria-live="polite" aria-atomic="true">
+        <span>{count ? `${count} ${count === 1 ? "item" : "items"}` : "Nothing added yet"}</span>
+        <strong>${total}</strong>
+      </footer>
     </section>
   );
 }

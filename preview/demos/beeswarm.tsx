@@ -1,79 +1,81 @@
-/**
- * Beeswarm 演示（预览专用，不进 registry files）。
- */
 import * as React from "react";
 import { Beeswarm } from "../../registry/uiora/beeswarm/beeswarm";
-import type {
-  BeeswarmCategory,
-  BeeswarmItem,
-  BeeswarmMetric,
-} from "../../registry/uiora/beeswarm/beeswarm";
+import type { BeeswarmItem, BeeswarmMetric } from "../../registry/uiora/beeswarm/beeswarm";
 import { SegmentedControl } from "../../registry/uiora/segmented-control/segmented-control";
+import "./chart.demo.css";
 
-const usd = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-
-const customers: BeeswarmItem[] = [
-  { id: "northstar", label: "Northstar Labs", category: "scale", values: { mrr: 24800, seats: 92, tenure: 31 }, groups: { plan: "Scale", region: "North America" } },
-  { id: "fieldwork", label: "Fieldwork Studio", category: "growth", values: { mrr: 6800, seats: 28, tenure: 19 }, groups: { plan: "Growth", region: "Europe" } },
-  { id: "copper", label: "Copper & Pine", category: "starter", values: { mrr: 890, seats: 6, tenure: 8 }, groups: { plan: "Starter", region: "North America" } },
-  { id: "harbor", label: "Harbor Health", category: "scale", values: { mrr: 31500, seats: 118, tenure: 42 }, groups: { plan: "Scale", region: "North America" } },
-  { id: "lumen", label: "Lumen Works", category: "growth", values: { mrr: 9200, seats: 34, tenure: 23 }, groups: { plan: "Growth", region: "Asia Pacific" } },
-  { id: "atelier", label: "Atelier Nine", category: "starter", values: { mrr: 640, seats: 4, tenure: 5 }, groups: { plan: "Starter", region: "Europe" } },
-  { id: "civic", label: "Civic Thread", category: "growth", values: { mrr: 10400, seats: 41, tenure: 28 }, groups: { plan: "Growth", region: "North America" } },
-  { id: "sora", label: "Sora Systems", category: "scale", values: { mrr: 18900, seats: 74, tenure: 35 }, groups: { plan: "Scale", region: "Asia Pacific" } },
-  { id: "bright", label: "Bright Ledger", category: "starter", values: { mrr: 1220, seats: 9, tenure: 11 }, groups: { plan: "Starter", region: "North America" } },
-  { id: "verdant", label: "Verdant Food", category: "growth", values: { mrr: 5900, seats: 22, tenure: 16 }, groups: { plan: "Growth", region: "Europe" } },
-  { id: "orbit", label: "Orbit Freight", category: "scale", values: { mrr: 27600, seats: 101, tenure: 39 }, groups: { plan: "Scale", region: "Europe" } },
-  { id: "paper", label: "Paper Kite", category: "starter", values: { mrr: 740, seats: 5, tenure: 6 }, groups: { plan: "Starter", region: "Asia Pacific" } },
-  { id: "monument", label: "Monument Data", category: "scale", values: { mrr: 22300, seats: 87, tenure: 29 }, groups: { plan: "Scale", region: "North America" } },
-  { id: "tandem", label: "Tandem Legal", category: "growth", values: { mrr: 7600, seats: 31, tenure: 21 }, groups: { plan: "Growth", region: "North America" } },
-  { id: "sunday", label: "Sunday Market", category: "starter", values: { mrr: 980, seats: 8, tenure: 9 }, groups: { plan: "Starter", region: "Europe" } },
-  { id: "kite", label: "Kite & Compass", category: "growth", values: { mrr: 11400, seats: 45, tenure: 26 }, groups: { plan: "Growth", region: "Asia Pacific" } },
-  { id: "meridian", label: "Meridian Rail", category: "scale", values: { mrr: 34800, seats: 126, tenure: 47 }, groups: { plan: "Scale", region: "Europe" } },
-  { id: "small", label: "Small Hours", category: "starter", values: { mrr: 520, seats: 3, tenure: 4 }, groups: { plan: "Starter", region: "North America" } },
-  { id: "amber", label: "Amber Bank", category: "growth", values: { mrr: 8700, seats: 37, tenure: 24 }, groups: { plan: "Growth", region: "Asia Pacific" } },
-  { id: "plains", label: "Plains Supply", category: "growth", values: { mrr: 6300, seats: 25, tenure: 18 }, groups: { plan: "Growth", region: "North America" } },
+const categories = [
+  { key: "self", label: "Self-serve", count: 186, revenue: 28913, spread: 0.61, months: 5.5, maxMonths: 44 },
+  { key: "mid", label: "Mid-market", count: 79, revenue: 194481, spread: 0.4, months: 8.5, maxMonths: 48 },
+  { key: "enterprise", label: "Enterprise", count: 35, revenue: 657014, spread: 0.42, months: 15.5, maxMonths: 72 },
 ];
+const regions = ["North America", "Europe", "Asia Pacific"];
+const prefixes = ["Aspen", "Bright", "Meadow", "North", "Iron", "Summit", "Cedar", "Silver", "Copper", "Paper", "Clear", "Oak", "Wave", "Atlas", "Green", "Elm", "Stone", "Blue", "River", "Field"];
+const industries = ["Analytics", "Health", "Bio", "Robotics", "Studio", "Media", "Labs", "Energy", "Cloud", "Design", "Capital", "Foods", "Works", "Data", "Systems"];
 
-const categories: BeeswarmCategory[] = [
-  { key: "starter", label: "Starter" },
-  { key: "growth", label: "Growth" },
-  { key: "scale", label: "Scale" },
-];
+function makeCustomers(): BeeswarmItem[] {
+  let seed = 83;
+  let nextId = 0;
+  const random = () => {
+    seed = (seed * 16807) % 2147483647;
+    return seed / 2147483647;
+  };
+  return categories.flatMap((plan, planIndex) => {
+    const weights = Array.from({ length: plan.count }, () => {
+      const normal = Math.sqrt(-2 * Math.log(random())) * Math.cos(2 * Math.PI * random());
+      const low = plan.key === "mid" ? -2 : -2.7;
+      const high = plan.key === "enterprise" ? 1.65 : 2.55;
+      return Math.exp(Math.max(low, Math.min(high, normal)) * plan.spread);
+    }).sort((first, second) => first - second);
+    const sum = weights.reduce((total, value) => total + value, 0);
+    let remaining = plan.revenue;
+    return weights.map((weight, index) => {
+      const id = nextId++;
+      const region = (id * 137) % 300;
+      const mrr = index === plan.count - 1 ? remaining : Math.round(plan.revenue * weight / sum);
+      remaining -= mrr;
+      return {
+        id: String(id),
+        label: `${prefixes[id % prefixes.length]} ${industries[(id + Math.floor(id / 60)) % industries.length]}`,
+        category: plan.key,
+        values: {
+          mrr,
+          seats: Math.max(1, Math.round(mrr / (18 + planIndex * 9 + random() * 20))),
+          tenure: Math.min(plan.maxMonths, Math.round(2 + planIndex - Math.log(random() * random()) * plan.months)),
+        },
+        groups: { plan: plan.label, region: regions[region < 129 ? 0 : region < 234 ? 1 : 2] },
+      };
+    });
+  });
+}
 
+const customers = makeCustomers();
+const compact = new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 1 });
 const metrics: BeeswarmMetric[] = [
-  { key: "mrr", label: "MRR", format: (value) => usd.format(value), formatTick: (value) => `$${Math.round(value / 1000)}k` },
-  { key: "seats", label: "Seats", format: (value) => `${value} seats`, formatTick: (value) => `${value}` },
-  { key: "tenure", label: "Tenure", format: (value) => `${value} months`, formatTick: (value) => `${value} mo` },
+  { key: "mrr", label: "MRR", scale: "log", format: (value) => `$${value.toLocaleString("en-US")}`, formatTick: (value) => `$${compact.format(value)}` },
+  { key: "seats", label: "Seats", scale: "log", formatTick: String },
+  { key: "tenure", label: "Months", formatTick: String },
 ];
-
-const metricOptions = metrics.map((metric) => ({ value: metric.key, label: metric.label }));
+const metricOptions = metrics.map(({ key, label }) => ({ value: key, label: key === "tenure" ? "Tenure" : label }));
 const groupOptions = [
   { value: "all", label: "All" },
   { value: "plan", label: "Plan" },
   { value: "region", label: "Region" },
 ];
+const groupOrder = { plan: categories.map((plan) => plan.label).reverse(), region: regions };
 
 export function CustomerSpread() {
   const titleId = React.useId();
   const [metric, setMetric] = React.useState("mrr");
   const [group, setGroup] = React.useState("all");
-  const metricDefinition = metrics.find((item) => item.key === metric) ?? metrics[0];
 
   return (
-    <section className="s-demo-card s-demo-card-beeswarm" aria-labelledby={titleId}>
-      <div className="s-demo-top">
-        <div className="s-demo-heading">
-          <h3 id={titleId} className="s-demo-title">Customers</h3>
-          <p className="s-demo-meta">Every active account, grouped by plan or region.</p>
-        </div>
-        <div className="s-demo-controls s-demo-controls-tight">
+    <section className="uiora-example-card uiora-example-card-beeswarm" aria-labelledby={titleId}>
+      <div className="uiora-example-top">
+        <h3 id={titleId} className="uiora-example-title">Customers</h3>
+        <div className="uiora-example-controls uiora-example-controls-tight">
           <SegmentedControl label="Metric" options={metricOptions} value={metric} onValueChange={setMetric} />
-          <SegmentedControl label="Grouping" options={groupOptions} value={group} onValueChange={setGroup} />
+          <SegmentedControl label="Rows" options={groupOptions} value={group} onValueChange={setGroup} />
         </div>
       </div>
       <Beeswarm
@@ -82,16 +84,13 @@ export function CustomerSpread() {
         metric={metric}
         categories={categories}
         groupBy={group === "all" ? null : group}
-        groupOrder={{
-          plan: ["Starter", "Growth", "Scale"],
-          region: ["North America", "Europe", "Asia Pacific"],
+        groupOrder={groupOrder}
+        height={288}
+        label={`Customers by ${metrics.find((entry) => entry.key === metric)?.label}`}
+        summarize={(items, brushed) => {
+          const mrr = items.reduce((sum, item) => sum + item.values.mrr, 0);
+          return `${items.length} ${brushed ? "selected" : items.length === 1 ? "customer" : "customers"}, $${compact.format(mrr)} MRR`;
         }}
-        label={`Customers by ${metricDefinition?.label ?? "MRR"}`}
-        summarize={(items, brushed) =>
-          brushed
-            ? `${items.length} accounts selected · ${usd.format(items.reduce((sum, item) => sum + item.values.mrr, 0))} MRR`
-            : `${items.length} accounts · ${usd.format(items.reduce((sum, item) => sum + item.values.mrr, 0))} MRR`
-        }
       />
     </section>
   );

@@ -14,6 +14,7 @@ import {
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import {
   ChartTooltip,
+  chartSpring,
   formatNumber,
   linearScale,
   niceTicks,
@@ -75,8 +76,36 @@ export interface BeeswarmPosition {
   row: string;
 }
 
-const DOT_RADIUS = 4.15;
-const DOT_STEP = 8.7;
+function metricDomain(items: readonly BeeswarmItem[], metric: BeeswarmMetric) {
+  const values = items.map((item) => item.values[metric.key]).filter((value) =>
+    Number.isFinite(value) && (metric.scale !== "log" || value > 0),
+  );
+  if (!values.length) return { min: metric.scale === "log" ? 1 : 0, max: 10 };
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  if (metric.scale === "log") {
+    const padding = Math.max(1.1, (max / min) ** 0.038);
+    return {
+      min: min === max || !Number.isInteger(Math.log10(min)) ? min / padding : min,
+      max: max * padding,
+    };
+  }
+  const low = Math.min(0, min);
+  const high = Math.max(0, max) || 1;
+  const ticks = niceTicks(low, high, 5);
+  const step = ticks.length > 1 ? ticks[1] - ticks[0] : 1;
+  return { min: Math.floor(low / step) * step, max: Math.ceil(high / step) * step };
+}
+
+function logTicks(min: number, max: number) {
+  const first = Math.ceil(Math.log10(min));
+  const last = Math.floor(Math.log10(max));
+  if (last < first) return [min, max];
+  const stride = Math.max(1, Math.ceil((last - first) / 5));
+  return Array.from({ length: Math.floor((last - first) / stride) + 1 }, (_, index) =>
+    10 ** (first + index * stride),
+  );
+}
 
 export function layoutBeeswarm(
   items: readonly BeeswarmItem[],
@@ -85,98 +114,61 @@ export function layoutBeeswarm(
   groupOrder: Record<string, string[]> | undefined,
   width: number,
   height: number,
-): { positions: BeeswarmPosition[]; min: number; max: number; rows: string[] } {
-  const values = items
-    .map((item) => item.values[metric.key])
-    .filter((value): value is number => Number.isFinite(value));
-  const positive = values.filter((value) => value > 0);
-  const source =
-    metric.scale === "log" && positive.length > 0 ? positive : values;
-  const min = source.length ? Math.min(...source) : 0;
-  const max = source.length ? Math.max(...source) : 1;
-
-  const appearances: string[] = [];
-  if (groupBy) {
-    for (const item of items) {
-      const value = item.groups?.[groupBy] ?? "Other";
-      if (!appearances.includes(value)) appearances.push(value);
-    }
+  domain = metricDomain(items, metric),
+) {
+  const { min, max } = domain;
+  const project = metric.scale === "log" ? Math.log : (value: number) => value;
+  const scale = linearScale([project(min), project(max)], [0, width]);
+  const groups = new Map<string, Array<{ id: string; x: number }>>();
+  for (const item of items) {
+    const value = item.values[metric.key];
+    if (!Number.isFinite(value) || (metric.scale === "log" && value <= 0)) continue;
+    const row = groupBy ? item.groups?.[groupBy] ?? "Other" : "all";
+    const group = groups.get(row) ?? [];
+    group.push({ id: item.id, x: scale(project(value)) });
+    groups.set(row, group);
   }
   const ordered = groupOrder?.[groupBy ?? ""] ?? [];
-  const rows = groupBy
-    ? [
-        ...ordered.filter((row) => appearances.includes(row)),
-        ...appearances.filter((row) => !ordered.includes(row)),
-      ]
-    : ["all"];
-  const rowCount = Math.max(1, rows.length);
-  const rowHeight = height / rowCount;
-  const positions: BeeswarmPosition[] = [];
-
-  const scaleValue = (value: number) => {
-    if (metric.scale === "log") {
-      const low = Math.log(Math.max(min, Number.MIN_VALUE));
-      const high = Math.log(Math.max(max, min * 1.0001));
-      const safe = Math.log(Math.max(value, min, Number.MIN_VALUE));
-      return linearScale([low, high], [0, Math.max(1, width)])(safe);
-    }
-    return linearScale([min, max], [0, Math.max(1, width)])(value);
-  };
-
-  for (const row of rows) {
-    const members = items
-      .filter(
-        (item) =>
-          !groupBy || (item.groups?.[groupBy] ?? "Other") === row,
-      )
-      .filter((item) => {
-        const value = item.values[metric.key];
-        return (
-          Number.isFinite(value) &&
-          (metric.scale !== "log" || (value ?? 0) > 0)
-        );
-      })
-      .map((item) => ({
-        item,
-        x: scaleValue(item.values[metric.key] ?? min),
-      }))
-      .sort((a, b) => a.x - b.x || a.item.id.localeCompare(b.item.id));
-
-    const placed: BeeswarmPosition[] = [];
-    const center = (rows.indexOf(row) + 0.5) * rowHeight;
-    for (const point of members) {
-      let chosen = center;
-      for (let rank = 0; rank < 60; rank += 1) {
-        const offset =
-          rank === 0 ? 0 : (rank % 2 === 1 ? 1 : -1) * Math.ceil(rank / 2);
-        const candidate = center + offset * DOT_STEP;
-        const inside =
-          candidate - DOT_RADIUS >= rows.indexOf(row) * rowHeight &&
-          candidate + DOT_RADIUS <=
-            (rows.indexOf(row) + 1) * rowHeight;
-        if (!inside) continue;
-        const collides = placed.some(
-          (position) =>
-            (position.x - point.x) ** 2 + (position.y - candidate) ** 2 <
-            (DOT_RADIUS * 2 + 0.8) ** 2,
-        );
-        if (!collides) {
-          chosen = candidate;
-          break;
-        }
-      }
-      const position = {
-        id: point.item.id,
-        x: point.x,
-        y: chosen,
-        row,
-      };
-      placed.push(position);
-      positions.push(position);
-    }
+  const rows = [...new Set([...ordered, ...groups.keys()])].filter((row) => groups.has(row));
+  const rowHeight = height / Math.max(1, rows.length);
+  const labelHeight = groupBy ? Math.min(22, rowHeight * 0.3) : 0;
+  const limit = (rowHeight - labelHeight) / 2;
+  for (const group of groups.values()) {
+    group.sort((first, second) => first.x - second.x || first.id.localeCompare(second.id));
   }
 
-  return { positions, min, max, rows };
+  const pack = (spacing: number) => {
+    const positions: BeeswarmPosition[] = [];
+    for (const [rowIndex, row] of rows.entries()) {
+      const center = (rowIndex + 0.5) * rowHeight + labelHeight / 2;
+      let nearby: BeeswarmPosition[] = [];
+      for (const point of groups.get(row) ?? []) {
+        nearby = nearby.filter((placed) => point.x - placed.x < spacing);
+        const candidates = [center];
+        for (const placed of nearby) {
+          const offset = Math.sqrt(spacing ** 2 - (point.x - placed.x) ** 2);
+          candidates.push(placed.y - offset, placed.y + offset);
+        }
+        candidates.sort((first, second) => Math.abs(first - center) - Math.abs(second - center));
+        const vertical = candidates.find((candidate) =>
+          Math.abs(candidate - center) + spacing / 2 <= limit &&
+          nearby.every((placed) => (point.x - placed.x) ** 2 + (candidate - placed.y) ** 2 >= spacing ** 2 - 0.0001),
+        );
+        if (vertical === undefined) return null;
+        const position = { ...point, row, y: vertical };
+        nearby.push(position);
+        positions.push(position);
+      }
+    }
+    return positions;
+  };
+  let spacing = groupBy ? 5.2 : Math.min(10.25, 3.8 + width / 100);
+  let positions = pack(spacing);
+  while (!positions && spacing > 0.1) {
+    spacing *= 0.93;
+    positions = pack(spacing);
+  }
+  return { positions: positions ?? [], min, max, rows, radius: spacing * 0.44 };
 }
 
 const clamp = (value: number, min: number, max: number) =>
@@ -219,6 +211,8 @@ export function Beeswarm({
   const [activeId, setActiveId] = useState<string | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
   const dragStart = useRef<number | null>(null);
+  const oldMetric = useRef(metric);
+  const keyboard = useRef(true);
 
   const toggleCategory = (key: string) => {
     const next = hidden.includes(key)
@@ -228,31 +222,24 @@ export function Beeswarm({
     onHiddenCategoriesChange?.(next);
   };
 
-  const shownData = data.filter((item) => !hidden.includes(item.category));
-  const left = groupBy ? 112 : 18;
-  const right = 14;
-  const top = 18;
-  const bottom = 34;
-  const plotWidth = Math.max(120, measured - left - right);
-  const plotHeight = Math.max(100, height - top - bottom);
+  const shownData = useMemo(() => data.filter((item) => {
+    const value = item.values[metric];
+    return Number.isFinite(value) && (metricDefinition?.scale !== "log" || value > 0) && !hidden.includes(item.category);
+  }), [data, hidden, metric, metricDefinition]);
+  const left = 8;
+  const plotWidth = Math.max(1, measured - 2 * left);
+  const plotHeight = Math.max(1, height - 28);
   const layout = useMemo(
-    () =>
-      metricDefinition
-        ? layoutBeeswarm(
-            shownData,
-            metricDefinition,
-            groupBy,
-            groupOrder,
-            plotWidth,
-            plotHeight,
-          )
-        : { positions: [], min: 0, max: 1, rows: ["all"] },
-    [groupBy, groupOrder, metricDefinition, plotHeight, plotWidth, shownData],
+    () => metricDefinition
+      ? layoutBeeswarm(shownData, metricDefinition, groupBy, groupOrder, plotWidth, plotHeight, metricDomain(data, metricDefinition))
+      : { positions: [], min: 0, max: 1, rows: [], radius: 0 },
+    [data, groupBy, groupOrder, metricDefinition, plotHeight, plotWidth, shownData],
   );
+  const itemsById = useMemo(() => new Map(data.map((item) => [item.id, item])), [data]);
 
   const setBrush = (
     range: [number, number] | null,
-    items = data.filter((item) => {
+    items = shownData.filter((item) => {
       const value = item.values[metric] ?? 0;
       return (
         !hidden.includes(item.category) &&
@@ -266,8 +253,10 @@ export function Beeswarm({
   };
 
   useEffect(() => {
+    if (oldMetric.current === metric) return;
+    oldMetric.current = metric;
     if (currentBrush !== null) setBrush(null, shownData);
-  }, [metric]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [metric]);
 
   const inverse = (clientX: number) => {
     const bounds = frame.current?.getBoundingClientRect();
@@ -282,28 +271,44 @@ export function Beeswarm({
   };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    if (shownData.length === 0) return;
+    if (!shownData.length || event.button !== 0) return;
+    keyboard.current = false;
+    setActiveId(null);
     event.currentTarget.setPointerCapture?.(event.pointerId);
-    dragStart.current = inverse(event.clientX);
-    setBrush([dragStart.current, dragStart.current], []);
+    dragStart.current = event.clientX;
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
-    const itemId = (event.target as Element | null)?.closest<SVGCircleElement>(
-      "[data-bee-id]",
-    )?.dataset.beeId;
-    setHoverId(itemId ?? null);
-    if (dragStart.current === null) return;
-    const next = inverse(event.clientX);
-    const range: [number, number] = [
-      Math.min(dragStart.current, next),
-      Math.max(dragStart.current, next),
-    ];
-    setBrush(range);
+    if (dragStart.current === null) {
+      const bounds = event.currentTarget.getBoundingClientRect();
+      const pointerX = event.clientX - bounds.left - left;
+      const pointerY = event.clientY - bounds.top;
+      let nearest: string | null = null;
+      let threshold = Math.max(8, layout.radius * 1.5);
+      for (const point of layout.positions) {
+        const distance = Math.hypot(point.x - pointerX, point.y - pointerY);
+        if (distance < threshold) {
+          nearest = point.id;
+          threshold = distance;
+        }
+      }
+      setHoverId(nearest);
+      return;
+    }
+    if (Math.abs(dragStart.current - event.clientX) < 3) return;
+    setHoverId(null);
+    const start = inverse(dragStart.current);
+    const end = inverse(event.clientX);
+    setBrush([Math.min(start, end), Math.max(start, end)]);
   };
 
-  const onPointerUp = () => {
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (dragStart.current !== null && Math.abs(dragStart.current - event.clientX) < 3) {
+      if (currentBrush) setBrush(null);
+      else setActiveId(hoverId);
+    }
     dragStart.current = null;
+    keyboard.current = true;
   };
 
   const ordered = [...shownData].sort(
@@ -318,10 +323,10 @@ export function Beeswarm({
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (ordered.length === 0) return;
+    setHoverId(null);
     const item = ordered[activeIndex] ?? ordered[0];
     if (!item) return;
     const value = item.values[metric] ?? layout.min;
-    const span = layout.max - layout.min || 1;
     if (event.key === "Escape") {
       event.preventDefault();
       setBrush(null, shownData);
@@ -347,15 +352,13 @@ export function Beeswarm({
     if (!direction) return;
     event.preventDefault();
     if (event.shiftKey) {
-      const step = span * 0.06;
-      const low = currentBrush ? currentBrush[0] : value - step;
-      const high = currentBrush ? currentBrush[1] : value + step;
-      const next: [number, number] =
-        direction > 0
-          ? [low, Math.min(layout.max, high + step)]
-          : [Math.max(layout.min, low - step), high];
-      setBrush(next);
-      setActiveId(item.id);
+      const next = ordered[clamp(activeIndex + direction, 0, ordered.length - 1)];
+      const anchor = currentBrush && value === currentBrush[0]
+        ? currentBrush[1]
+        : currentBrush?.[0] ?? value;
+      const end = next.values[metric];
+      setBrush([Math.min(anchor, end), Math.max(anchor, end)]);
+      setActiveId(next.id);
       return;
     }
     const nextIndex = clamp(activeIndex + direction, 0, ordered.length - 1);
@@ -370,20 +373,20 @@ export function Beeswarm({
   const activePosition = layout.positions.find(
     (position) => position.id === (hoverId ?? activeId),
   );
-  const visibleIds = new Set(
-    shownData.map((item) => item.id),
-  );
-  const selected = data.filter((item) => {
-    if (!currentBrush || !visibleIds.has(item.id)) return false;
-    const value = item.values[metric] ?? 0;
-    return (
-      Math.min(...currentBrush) <= value &&
-      value <= Math.max(...currentBrush)
-    );
-  });
-  const summaryText =
-    summarize?.(shownData, Boolean(currentBrush)) ??
-    `${shownData.length} ${shownData.length === 1 ? "item" : "items"}`;
+  const categoryIndex = categories.findIndex((category) => category.key === activeItem?.category);
+  const category = categories[categoryIndex];
+  const tooltipLabels = activeItem
+    ? [...new Set([category?.label ?? activeItem.category, ...Object.values(activeItem.groups ?? {})])]
+    : [];
+  const tooltipAnchor = left + (activePosition?.x ?? 0);
+  const tooltipCenter = measured < 200 ? measured / 2 : tooltipAnchor + (tooltipAnchor + 182 <= measured ? 100 : -100);
+  const selected = currentBrush ? shownData.filter((item) => {
+    const value = item.values[metric];
+    return Math.min(...currentBrush) <= value && value <= Math.max(...currentBrush);
+  }) : shownData;
+  const selectedIds = new Set(selected.map((item) => item.id));
+  const summaryText = summarize?.(selected, Boolean(currentBrush)) ??
+    `${selected.length} ${selected.length === 1 ? "item" : "items"}${currentBrush ? " selected" : ""}`;
   const empty = shownData.length === 0;
   const valueToX = (value: number) =>
     metricDefinition?.scale === "log"
@@ -399,20 +402,9 @@ export function Beeswarm({
     currentBrush && metricDefinition ? valueToX(currentBrush[0]) : 0;
   const brushEnd =
     currentBrush && metricDefinition ? valueToX(currentBrush[1]) : 0;
-  const ticks =
-    metricDefinition?.scale === "log"
-      ? [
-          layout.min,
-          layout.min * 2,
-          layout.min * 5,
-          layout.max,
-        ].filter(
-          (value, index, all) =>
-            value <= layout.max &&
-            all.findIndex((item) => Math.abs(item - value) < 1e-9) === index,
-        )
-      : niceTicks(layout.min, layout.max, 4);
-  const ticksToX = valueToX;
+  const ticks = metricDefinition?.scale === "log"
+    ? logTicks(layout.min, layout.max)
+    : niceTicks(layout.min, layout.max, 5);
 
   const summary =
     empty
@@ -431,35 +423,37 @@ export function Beeswarm({
       className={cx(styles.figure, className)}
       aria-label={label}
     >
-      <div className={styles.legend} role="group" aria-label={`${label} categories`}>
-        {categories.map((category, index) => {
-          const count = data.filter(
-            (item) => item.category === category.key,
-          ).length;
-          return (
-            <button
-              key={category.key}
-              type="button"
-              className={styles.legendItem}
-              aria-pressed={!hidden.includes(category.key)}
-              onClick={() => toggleCategory(category.key)}
-              style={
-                {
-                  "--bee-color": seriesColor(index, category.color),
-                } as CSSProperties
-              }
-            >
-              <span className={styles.legendDot} aria-hidden="true" />
-              <span>{category.label}</span>
-              <span className={styles.count}>{count}</span>
-            </button>
-          );
-        })}
-      </div>
+      <div className={styles.header}>
+        <div className={styles.legend} role="group" aria-label={`${label} categories`}>
+          {categories.map((category, index) => {
+            const count = data.filter(
+              (item) => item.category === category.key,
+            ).length;
+            return (
+              <button
+                key={category.key}
+                type="button"
+                className={styles.legendItem}
+                aria-pressed={!hidden.includes(category.key)}
+                onClick={() => toggleCategory(category.key)}
+                style={
+                  {
+                    "--bee-color": seriesColor(index, category.color),
+                  } as CSSProperties
+                }
+              >
+                <span className={styles.legendDot} aria-hidden="true" />
+                <span>{category.label}</span>
+                <span className={styles.count}>{count}</span>
+              </button>
+            );
+          })}
+        </div>
 
-      <p className={styles.summary} aria-live="polite">
-        {summaryText}
-      </p>
+        <p className={styles.summary} aria-live="polite">
+          {summaryText}
+        </p>
+      </div>
 
       <div
         ref={frame}
@@ -467,17 +461,15 @@ export function Beeswarm({
         role="application"
         tabIndex={empty ? -1 : 0}
         aria-label={`${label}, ${summaryText}`}
-        aria-describedby={undefined}
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
         onPointerLeave={() => {
-          onPointerUp();
           setHoverId(null);
         }}
         onFocus={() => {
-          if (!activeId) setActiveId(ordered[0]?.id ?? null);
+          if (keyboard.current && !activeId) setActiveId(ordered[0]?.id ?? null);
         }}
         onBlur={() => setActiveId(null)}
         onKeyDown={onKeyDown}
@@ -489,9 +481,9 @@ export function Beeswarm({
           height={height}
           aria-hidden="true"
         >
-          <g transform={`translate(${left} ${top})`}>
+          <g transform={`translate(${left} 0)`}>
             {ticks.map((tick) => (
-              <g key={tick} transform={`translate(${ticksToX(tick)} 0)`}>
+              <g key={tick} transform={`translate(${valueToX(tick)} 0)`}>
                 <line
                   className={styles.grid}
                   y1={0}
@@ -500,7 +492,7 @@ export function Beeswarm({
                 <text
                   className={styles.tick}
                   y={plotHeight + 20}
-                  textAnchor="middle"
+                  textAnchor={valueToX(tick) < 25 ? "start" : valueToX(tick) > plotWidth - 25 ? "end" : "middle"}
                 >
                   {metricDefinition?.formatTick?.(tick) ??
                     formatMetric(tick)}
@@ -508,37 +500,23 @@ export function Beeswarm({
               </g>
             ))}
 
-            {layout.rows.map((row, index) => (
-              <g key={row}>
-                {layout.rows.length > 1 && (
-                  <>
-                    <line
-                      className={styles.rowLine}
-                      x1={-left + 8}
-                      x2={plotWidth}
-                      y1={index * (plotHeight / layout.rows.length)}
-                      y2={index * (plotHeight / layout.rows.length)}
-                    />
-                    <text
-                      className={styles.rowLabel}
-                      x={-12}
-                      y={
-                        (index + 0.5) *
-                        (plotHeight / layout.rows.length)
-                      }
-                      textAnchor="end"
-                      dominantBaseline="middle"
-                    >
-                      {row}
-                    </text>
-                  </>
-                )}
-              </g>
-            ))}
+            <line className={styles.axis} x1={-left} x2={measured - left} y1={plotHeight} y2={plotHeight} />
+            {groupBy && layout.rows.map((row, index) => {
+              const rowTop = index * plotHeight / layout.rows.length;
+              return (
+                <g key={row}>
+                  {index > 0 && <line className={styles.rowLine} x1={-left} x2={measured - left} y1={rowTop} y2={rowTop} />}
+                  <text className={styles.rowLabel} x={-left} y={rowTop + 15}>
+                    {row} {shownData.filter((item) => (item.groups?.[groupBy] ?? "Other") === row).length}
+                  </text>
+                </g>
+              );
+            })}
 
             {currentBrush && (
               <rect
                 className={styles.brush}
+                rx={6}
                 x={Math.min(brushStart, brushEnd)}
                 y={0}
                 width={Math.abs(brushEnd - brushStart)}
@@ -548,15 +526,13 @@ export function Beeswarm({
 
             <AnimatePresence initial={false}>
               {layout.positions.map((position) => {
-                const item = data.find(
-                  (candidate) => candidate.id === position.id,
-                );
+                const item = itemsById.get(position.id);
                 const categoryIndex = categories.findIndex(
                   (category) => category.key === item?.category,
                 );
                 const isSelected =
                   currentBrush !== null &&
-                  selected.some((candidate) => candidate.id === position.id);
+                  selectedIds.has(position.id);
                 return (
                   <motion.circle
                     key={position.id}
@@ -564,11 +540,6 @@ export function Beeswarm({
                     className={styles.dot}
                     cx={position.x}
                     cy={position.y}
-                    r={
-                      position.id === (hoverId ?? activeId)
-                        ? DOT_RADIUS + 1.2
-                        : DOT_RADIUS
-                    }
                     style={
                       {
                         "--bee-color": seriesColor(
@@ -579,29 +550,15 @@ export function Beeswarm({
                         ),
                       } as CSSProperties
                     }
-                    data-selected={isSelected ? "true" : undefined}
-                    data-dim={
-                      currentBrush !== null && !isSelected
-                        ? "true"
-                        : undefined
-                    }
                     initial={false}
                     animate={{
                       cx: position.x,
                       cy: position.y,
-                      opacity: 1,
-                      scale: 1,
+                      r: layout.radius + (position.id === (hoverId ?? activeId) ? 1.75 : 0),
+                      opacity: !currentBrush || isSelected ? 1 : 0.18,
                     }}
-                    exit={{ opacity: 0, scale: 0.2 }}
-                    transition={
-                      reduced
-                        ? { duration: 0 }
-                        : {
-                            type: "spring",
-                            stiffness: 320,
-                            damping: 30,
-                          }
-                    }
+                    exit={{ opacity: 0, r: 0 }}
+                    transition={reduced ? { duration: 0 } : chartSpring.gentle}
                   />
                 );
               })}
@@ -611,36 +568,44 @@ export function Beeswarm({
 
         {activeItem && activePosition && (
           <ChartTooltip
-            x={left + activePosition.x}
-            y={top + activePosition.y}
+            x={clamp(tooltipCenter, Math.min(82, measured / 2), Math.max(measured - 82, measured / 2))}
+            y={activePosition.y}
+            placement={activePosition.y <= plotHeight / 2 ? "bottom" : "top"}
             visible
             className={styles.tooltip}
           >
             <span className={styles.tooltipTitle}>{activeItem.label}</span>
             <span className={styles.tooltipValue}>
-              {formatMetric(activeItem.values[metric] ?? 0)}
+              {formatMetric(activeItem.values[metric] ?? 0)} {metricDefinition?.label}
             </span>
             <span className={styles.tooltipMeta}>
-              {categories.find(
-                (category) => category.key === activeItem.category,
-              )?.label ?? activeItem.category}
+              <span className={styles.legendDot} style={{ background: seriesColor(Math.max(categoryIndex, 0), category?.color) }} />
+              {tooltipLabels.join(", ")}
             </span>
+            {metrics.filter((entry) => entry.key !== metric && Number.isFinite(activeItem.values[entry.key])).map((entry) => (
+              <span key={entry.key} className={styles.detail}>
+                {entry.label}
+                <span>{entry.format?.(activeItem.values[entry.key]) ?? activeItem.values[entry.key]}</span>
+              </span>
+            ))}
           </ChartTooltip>
         )}
 
         {empty && <p className={styles.empty}>{emptyLabel}</p>}
       </div>
 
-      <p className={styles.srOnly}>{summary}</p>
+      <p className={styles.srOnly} aria-live="polite">
+        {activeItem ? `${activeItem.label}, ${formatMetric(activeItem.values[metric])}` : summary}
+      </p>
       <div className={styles.srOnly}>
         <table>
           <caption>{label}</caption>
           <thead>
             <tr>
-              <th scope="col">Item</th>
+              <th scope="col">Name</th>
               <th scope="col">Category</th>
               {groupBy && <th scope="col">{groupBy}</th>}
-              <th scope="col">{metricDefinition?.label ?? metric}</th>
+              {metrics.map((entry) => <th key={entry.key} scope="col">{entry.label}</th>)}
             </tr>
           </thead>
           <tbody>
@@ -653,7 +618,10 @@ export function Beeswarm({
                   )?.label ?? item.category}
                 </td>
                 {groupBy && <td>{item.groups?.[groupBy] ?? "Other"}</td>}
-                <td>{formatMetric(item.values[metric] ?? 0)}</td>
+                {metrics.map((entry) => {
+                  const value = item.values[entry.key];
+                  return <td key={entry.key}>{Number.isFinite(value) ? entry.format?.(value) ?? value : ""}</td>;
+                })}
               </tr>
             ))}
           </tbody>

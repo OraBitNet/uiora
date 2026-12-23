@@ -1,91 +1,122 @@
-/**
- * DataGrid 演示（预览专用，不进 registry files）。
- */
 import * as React from "react";
+import { RotateCcw } from "lucide-react";
 import { DataGrid } from "../../registry/uiora/data-grid/data-grid";
-import type {
-  DataGridColumn,
-  DataGridRow,
-} from "../../registry/uiora/data-grid/data-grid";
+import type { DataGridColumn, DataGridRow } from "../../registry/uiora/data-grid/data-grid";
+import "./data-grid.demo.css";
+
+const owners = [
+  ["Owen Park", "mateo-alvarez"], ["Tyler Hayes", "tyler-hayes"], ["Marcus Johnson", "marcus-johnson"],
+  ["Daniel Kim", "daniel-kim"], ["Noah Bennett", "nathan-cole"], ["Emma Collins", "emma-collins"],
+  ["Priya Raman", "jasmine-brooks"], ["Ryan Sullivan", "ryan-sullivan"], ["Hannah Walsh", "hannah-walsh"],
+  ["Ava Mitchell", "ava-mitchell"],
+];
+const regions = ["Latin America", "Europe", "Asia Pacific", "North America"];
+const stages = ["Closed won", "Proposal", "Committed", "Discovery", "Negotiation"];
+const clients = ["Northwind", "Lumen", "Cedar", "Brightline", "Harbor", "Pinecrest", "Atlas", "Summit", "Fieldstone", "Marigold", "Keystone", "Redwood", "Bluebird", "Copper Creek"];
+const options = (values: string[]) => values.map((value) => ({ value, label: value }));
 
 const columns: DataGridColumn[] = [
-  { key: "client", header: "Client", width: 190, pinned: "left", aggregate: "count" },
-  { key: "owner", header: "Owner", width: 142 },
+  { key: "client", header: "Client", width: 188, pinned: "left" },
   {
-    key: "region",
-    header: "Region",
-    type: "select",
-    width: 132,
-    options: [
-      { value: "na", label: "North America" },
-      { value: "eu", label: "Europe" },
-      { value: "apac", label: "Asia Pacific" },
-    ],
+    key: "owner", header: "Owner", type: "select", width: 172,
+    options: options(owners.map(([name]) => name)),
+    render: (value, _row, display) => {
+      const face = owners.find(([name]) => name === value)?.[1];
+      return (
+        <span className="uiora-example-grid-owner">
+          {face && <img src={`/media/people/${face}.svg`} alt="" />}
+          {display}
+        </span>
+      );
+    },
   },
-  {
-    key: "stage",
-    header: "Stage",
-    type: "select",
-    width: 138,
-    options: [
-      { value: "review", label: "In review" },
-      { value: "legal", label: "Legal" },
-      { value: "signature", label: "Signature" },
-      { value: "won", label: "Won" },
-    ],
-  },
-  {
-    key: "value",
-    header: "ARR",
-    type: "currency",
-    currency: "USD",
-    decimals: 0,
-    width: 118,
-    pinned: "right",
-    aggregate: "sum",
-  },
-  { key: "renewal", header: "Renewal", type: "date", width: 142 },
-  { key: "seats", header: "Seats", type: "number", width: 92, aggregate: "sum" },
-  { key: "note", header: "Next step", width: 210, editable: false },
+  { key: "region", header: "Region", type: "select", width: 144, options: options(regions) },
+  { key: "stage", header: "Stage", type: "select", width: 132, options: options(stages) },
+  { key: "seats", header: "Seats", type: "number", width: 96, aggregate: "sum" },
+  { key: "arr", header: "ARR", type: "currency", decimals: 0, width: 128, aggregate: "sum" },
+  { key: "health", header: "Health", type: "percent", decimals: 0, width: 104, aggregate: "avg" },
+  { key: "renews", header: "Renews", type: "date", width: 132 },
 ];
 
-const rows: DataGridRow[] = [
-  { id: "northstar", client: "Northstar Labs", owner: "Maya Chen", region: "na", stage: "signature", value: 84200, renewal: "2026-10-14", seats: 92, note: "Countersignature due Friday" },
-  { id: "fieldwork", client: "Fieldwork Studio", owner: "Leo Park", region: "eu", stage: "legal", value: 31800, renewal: "2026-09-28", seats: 28, note: "DPA redlines with counsel" },
-  { id: "harbor", client: "Harbor Health", owner: "Sofia Ramirez", region: "na", stage: "review", value: 126500, renewal: "2026-11-02", seats: 118, note: "Security questionnaire returned" },
-  { id: "lumen", client: "Lumen Works", owner: "Ines Duarte", region: "apac", stage: "won", value: 68400, renewal: "2026-09-21", seats: 34, note: "Kickoff booked for Monday" },
-  { id: "orbit", client: "Orbit Freight", owner: "Ravi Menon", region: "eu", stage: "signature", value: 97200, renewal: "2026-10-19", seats: 101, note: "Waiting on procurement" },
-  { id: "monument", client: "Monument Data", owner: "Noah Weber", region: "na", stage: "review", value: 73100, renewal: "2026-10-30", seats: 87, note: "Pricing approval in progress" },
-  { id: "kite", client: "Kite & Compass", owner: "Ava Mitchell", region: "apac", stage: "legal", value: 45600, renewal: "2026-11-08", seats: 45, note: "Local entity details needed" },
-  { id: "meridian", client: "Meridian Rail", owner: "Jasmine Brooks", region: "eu", stage: "won", value: 148900, renewal: "2026-09-18", seats: 126, note: "Expansion added to order" },
-  { id: "tandem", client: "Tandem Legal", owner: "Marcus Johnson", region: "na", stage: "signature", value: 52900, renewal: "2026-10-25", seats: 31, note: "Final signer out until Tuesday" },
-  { id: "verdant", client: "Verdant Food", owner: "Chloe Nguyen", region: "eu", stage: "review", value: 28400, renewal: "2026-10-07", seats: 22, note: "Needs updated order form" },
-  { id: "sora", client: "Sora Systems", owner: "Mateo Alvarez", region: "apac", stage: "won", value: 81500, renewal: "2026-09-24", seats: 74, note: "Invoice sent to finance" },
-  { id: "civic", client: "Civic Thread", owner: "Jordan Reyes", region: "na", stage: "legal", value: 39400, renewal: "2026-11-15", seats: 41, note: "Reviewing data residency clause" },
-];
+const accounts = [
+  [0, 0, 0, 40, 240, 49, "2026-09-23"],
+  [1, 1, 0, 105, 360, 90, "2027-08-28"],
+  [1, 0, 1, 230, 420, 64, "2026-10-21"],
+  [2, 2, 1, 115, 360, 78, "2026-09-23"],
+  [3, 0, 2, 10, 420, 72, "2027-04-05"],
+  [2, 1, 0, 470, 360, 72, "2027-03-25"],
+  [4, 0, 3, 45, 360, 95, "2026-09-13"],
+  [0, 2, 4, 255, 420, 93, "2026-10-05"],
+  [2, 1, 3, 660, 360, 82, "2027-02-04"],
+  [4, 1, 4, 175, 420, 44, "2027-03-10"],
+  [5, 2, 3, 15, 300, 76, "2026-09-19"],
+  [6, 3, 3, 230, 240, 89, "2026-12-21"],
+  [0, 3, 4, 730, 300, 75, "2027-05-14"],
+  [2, 3, 3, 140, 300, 80, "2026-10-20"],
+] as const;
+
+function makeRows(): DataGridRow[] {
+  let seed = 2026;
+  const random = (limit: number) => {
+    seed = (seed * 16807) % 2147483647;
+    return Math.floor(seed / 2147483647 * limit);
+  };
+  return Array.from({ length: 10_000 }, (_, index) => {
+    const [owner, region, stage, seats, price, health, renews] = accounts[index] ?? [
+      random(owners.length), random(regions.length), random(stages.length),
+      5 * (1 + random(95)), 240 + 60 * random(4), 40 + random(60),
+      new Date(Date.UTC(2026, 8, 1 + random(365))).toISOString().slice(0, 10),
+    ];
+    return {
+      id: String(index),
+      client: clients[index] ?? `${clients[index % clients.length]} ${Math.floor(index / clients.length) + 1}`,
+      owner: owners[owner][0], region: regions[region], stage: stages[stage],
+      seats, arr: seats * price, health: health / 100, renews,
+    };
+  });
+}
+
+const rows = makeRows();
 
 export function Renewals() {
   const titleId = React.useId();
+  const [revision, setRevision] = React.useState(0);
+  const [dirty, setDirty] = React.useState(false);
+  const markDirty = () => setDirty(true);
 
   return (
-    <section className="s-demo-card s-demo-card-grid" aria-labelledby={titleId}>
-      <div className="s-demo-heading">
-        <h3 id={titleId} className="s-demo-title">
-          Renewals
-        </h3>
-        <p className="s-demo-meta">
-          Edit cells, drag the fill handle, or paste a range from a spreadsheet.
-        </p>
+    <section className="uiora-example-card-grid" aria-labelledby={titleId}>
+      <div className="uiora-example-top">
+        <h3 id={titleId} className="uiora-example-title">Renewals</h3>
+        <button
+          className="uiora-example-grid-reset"
+          type="button"
+          disabled={!dirty}
+          onClick={() => {
+            setRevision((value) => value + 1);
+            setDirty(false);
+          }}
+        >
+          <RotateCcw size={16} strokeWidth={1.5} aria-hidden="true" />
+          Reset
+        </button>
       </div>
       <DataGrid
+        key={revision}
         columns={columns}
         defaultRows={rows}
-        label="Renewal pipeline"
-        defaultGroupBy="stage"
-        defaultSort={[{ key: "renewal", direction: "asc" }]}
-        defaultSelectedIds={["northstar", "orbit"]}
-        exportFileName="renewal-pipeline"
-        maxHeight={430}
+        defaultDensity="spacious"
+        label="Renewals"
+        onRowsChange={markDirty}
+        onFiltersChange={markDirty}
+        onSearchChange={markDirty}
+        onSelectionChange={markDirty}
+        onSortChange={markDirty}
+        onPinnedColumnsChange={markDirty}
+        onHiddenColumnsChange={markDirty}
+        onGroupByChange={markDirty}
+        onDensityChange={markDirty}
+        maxHeight={440}
       />
     </section>
   );

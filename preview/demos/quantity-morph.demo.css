@@ -1,0 +1,64 @@
+.uiora-example-card-menu {
+  container-type: inline-size;
+  width: min(100%, 440px);
+  margin-inline: auto;
+  padding: var(--space-2) var(--space-2) 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  font: var(--text-sm)/var(--leading-body) var(--font-body);
+  letter-spacing: var(--tracking-body);
+  font-variant-numeric: tabular-nums;
+}
+.uiora-example-card-menu > header,
+.uiora-example-card-menu > footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.uiora-example-card-menu h3,
+.uiora-example-card-menu strong {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+.uiora-example-menu-row img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+}
+.uiora-example-menu-row h4 { margin: 0; color: var(--foreground); font-size: inherit; font-weight: 500; }
+.uiora-example-menu-row p { margin: 0; color: var(--text-muted); font-size: var(--text-xs); }
+.uiora-example-card-menu > header { padding: var(--space-4) var(--space-4) var(--space-2); color: var(--text-muted); }
+.uiora-example-card-menu h3 { line-height: 1.1; }
+.uiora-example-menu { margin: 0; padding: 0; list-style: none; }
+.uiora-example-menu-row {
+  display: grid;
+  grid-template-columns: var(--space-20) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--space-3) + 2px);
+  padding: var(--space-3) var(--space-4);
+  color: var(--text-secondary);
+}
+.uiora-example-menu-row + .uiora-example-menu-row { box-shadow: inset 0 1px var(--border-subtle); }
+.uiora-example-card-menu > footer {
+  margin: var(--space-1) calc(-1 * var(--space-2)) 0;
+  padding: var(--space-4) var(--space-8) var(--space-5);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+}
+@container (max-width: 380px) {
+  .uiora-example-card-menu > header span,
+  .uiora-example-menu-row p { display: none; }
+  .uiora-example-card-menu > header { padding-inline: var(--space-3); }
+  .uiora-example-menu-row { grid-template-columns: var(--space-16) minmax(0, 1fr) auto; padding-inline: var(--space-1); }
+}
+@container (max-width: 320px) {
+  .uiora-example-menu-row { grid-template-columns: minmax(0, 1fr) auto; padding-block: var(--space-4); }
+  .uiora-example-menu-row img { display: none; }
+}

@@ -2375,9 +2375,9 @@ export const registry: RegistryItem[] = [
     name: "data-grid",
     title: "Data Grid",
     description:
-      "Spreadsheet-style data grid with range selection, inline editing, fill handle, undo and redo, sorting, filtering, grouping, pinned columns, server blocks, and CSV or XLSX export.",
+      "Spreadsheet-style data grid with custom cell rendering, range selection, inline editing, fill handle, undo and redo, sorting, filtering, grouping, pinned columns, server blocks, and CSV or XLSX export.",
     descriptionZh:
-      "电子表格式数据网格：支持区域选择、就地编辑、填充柄、撤销重做、排序、筛选、分组、固定列、服务端分块加载与 CSV/XLSX 导出。",
+      "电子表格式数据网格：支持自定义单元格、区域选择、就地编辑、填充柄、撤销重做、排序、筛选、分组、固定列、服务端分块加载与 CSV/XLSX 导出。",
     type: "registry:ui",
     category: "表格",
     dependencies: ["lucide-react"],

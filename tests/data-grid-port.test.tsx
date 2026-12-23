@@ -1,6 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { axe } from "vitest-axe";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { DataGrid } from "../registry/uiora/data-grid/data-grid";
 import type {
   DataGridColumn,
@@ -54,6 +55,50 @@ describe("data grid", () => {
     expect(rows.length).toBeLessThan(25);
     expect(Math.min(...rows)).toBeGreaterThan(9_900);
     expect(container.querySelectorAll('[data-loading="true"]').length).toBe(0);
+  });
+
+  it("edits the raw value of a custom cell once on Enter and cancels on Escape", async () => {
+    setReducedMotion(true);
+    const user = userEvent.setup();
+    const onRowsChange = vi.fn();
+    const rows = makeRows(2);
+    render(
+      <DataGrid
+        columns={[
+          {
+            ...columns[0],
+            render: (_value, row, display) => (
+              <strong>{row.id}: {display}</strong>
+            ),
+          },
+        ]}
+        defaultRows={rows}
+        label="Accounts"
+        onRowsChange={onRowsChange}
+      />,
+    );
+
+    await user.dblClick(screen.getByText("row-0: Account 1"));
+    const editor = screen.getByRole("textbox", { name: "Edit Name" });
+    expect(editor).toHaveValue("Account 1");
+    await user.clear(editor);
+    await user.keyboard("Renewal{Enter}");
+    expect(onRowsChange).toHaveBeenCalledTimes(1);
+    expect(onRowsChange).toHaveBeenCalledWith([
+      { ...rows[0], name: "Renewal" },
+      rows[1],
+    ]);
+    expect(screen.getByText("row-0: Renewal")).toBeInTheDocument();
+    expect(screen.getByRole("grid")).toHaveFocus();
+
+    await user.keyboard("{F2}");
+    expect(screen.getByRole("textbox", { name: "Edit Name" })).toHaveValue(
+      "Account 2",
+    );
+    await user.keyboard("Discard{Escape}");
+    expect(screen.getByText("row-1: Account 2")).toBeInTheDocument();
+    expect(screen.getByRole("grid")).toHaveFocus();
+    expect(onRowsChange).toHaveBeenCalledTimes(1);
   });
 
   it("shows empty, loading, and error states", async () => {

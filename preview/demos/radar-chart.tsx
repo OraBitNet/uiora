@@ -8,21 +8,22 @@ import type {
   RadarSeries,
 } from "../../registry/uiora/radar-chart/radar-chart";
 import { SegmentedControl } from "../../registry/uiora/segmented-control/segmented-control";
+import "./chart.demo.css";
 
 const axes: RadarAxis[] = [
-  { key: "cost", label: "Cost of living" },
-  { key: "climate", label: "Climate" },
-  { key: "food", label: "Food" },
+  { key: "talent", label: "Talent pool" },
+  { key: "cost", label: "Affordability" },
   { key: "transit", label: "Transit" },
-  { key: "safety", label: "Safety" },
-  { key: "culture", label: "Culture" },
+  { key: "time", label: "Time zone fit" },
+  { key: "quality", label: "Quality of life" },
+  { key: "tax", label: "Tax climate" },
 ];
 
 const cityValues: Record<string, Record<string, number>> = {
-  lisbon: { cost: 78, climate: 92, food: 88, transit: 74, safety: 84, culture: 90 },
-  berlin: { cost: 68, climate: 62, food: 80, transit: 92, safety: 76, culture: 96 },
-  toronto: { cost: 52, climate: 55, food: 74, transit: 70, safety: 82, culture: 78 },
-  austin: { cost: 60, climate: 72, food: 86, transit: 50, safety: 70, culture: 81 },
+  lisbon: { talent: 64, cost: 78, transit: 71, time: 88, quality: 86, tax: 66 },
+  berlin: { talent: 86, cost: 58, transit: 92, time: 80, quality: 78, tax: 46 },
+  toronto: { talent: 81, cost: 42, transit: 64, time: 72, quality: 82, tax: 55 },
+  austin: { talent: 74, cost: 54, transit: 26, time: 60, quality: 71, tax: 84 },
 };
 
 const comparisonOptions = [
@@ -44,14 +45,9 @@ export function CityCompare() {
   ];
 
   return (
-    <section className="s-demo-card s-demo-card-radar" aria-labelledby={titleId}>
-      <div className="s-demo-top">
-        <div className="s-demo-heading">
-          <h3 id={titleId} className="s-demo-title">
-            Compare Lisbon with
-          </h3>
-          <p className="s-demo-meta">Normalized livability scores, 0–100</p>
-        </div>
+    <section className="uiora-example-card uiora-example-card-radar" aria-labelledby={titleId}>
+      <div className="uiora-example-top uiora-example-top-start">
+        <h3 id={titleId} className="uiora-example-title">Compare Lisbon with</h3>
         <SegmentedControl
           label="Comparison city"
           options={comparisonOptions}
@@ -62,10 +58,9 @@ export function CityCompare() {
       <RadarChart
         axes={axes}
         series={series}
-        label={`Lisbon compared with ${series[1]?.label ?? "another city"}`}
+        label={`Office locations, Lisbon and ${series[1]?.label ?? "another city"}`}
         max={100}
         legend
-        formatValue={(value) => `${Math.round(value)} / 100`}
       />
     </section>
   );

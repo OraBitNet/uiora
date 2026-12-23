@@ -5,189 +5,79 @@ import * as React from "react";
 import { Sunburst } from "../../registry/uiora/sunburst/sunburst";
 import type { SunburstNode } from "../../registry/uiora/sunburst/sunburst";
 import { SegmentedControl } from "../../registry/uiora/segmented-control/segmented-control";
+import "./chart.demo.css";
 
-const spend: Record<"aug" | "sep", SunburstNode> = {
-  aug: {
-    id: "cloud",
-    label: "Cloud spend",
-    children: [
-      {
-        id: "compute",
-        label: "Compute",
-        children: [
-          {
-            id: "instances",
-            label: "Instances",
-            children: [
-              { id: "instances-web", label: "Web tier", value: 48200 },
-              { id: "instances-api", label: "API tier", value: 61900 },
-              { id: "instances-batch", label: "Batch", value: 27400 },
-            ],
-          },
-          {
-            id: "kubernetes",
-            label: "Kubernetes",
-            children: [
-              { id: "kubernetes-prod", label: "Production", value: 55100 },
-              { id: "kubernetes-dev", label: "Development", value: 18900 },
-            ],
-          },
-          { id: "functions", label: "Functions", value: 12800 },
-        ],
-      },
-      {
-        id: "storage",
-        label: "Storage",
-        children: [
-          {
-            id: "object",
-            label: "Object storage",
-            children: [
-              { id: "object-media", label: "Media", value: 24600 },
-              { id: "object-backups", label: "Backups", value: 17400 },
-            ],
-          },
-          { id: "block", label: "Block volumes", value: 21900 },
-          { id: "archive", label: "Archives", value: 7400 },
-        ],
-      },
-      {
-        id: "data",
-        label: "Data",
-        children: [
-          {
-            id: "warehouse",
-            label: "Warehouse",
-            children: [
-              { id: "warehouse-analytics", label: "Analytics", value: 31500 },
-              { id: "warehouse-ml", label: "ML features", value: 14200 },
-            ],
-          },
-          { id: "streaming", label: "Streaming", value: 9800 },
-          { id: "cache", label: "Cache", value: 6100 },
-        ],
-      },
-      {
-        id: "network",
-        label: "Network",
-        children: [
-          {
-            id: "egress",
-            label: "Egress",
-            children: [
-              { id: "egress-web", label: "Web traffic", value: 15400 },
-              { id: "egress-api", label: "API traffic", value: 8600 },
-            ],
-          },
-          { id: "cdn", label: "CDN", value: 11200 },
-          { id: "dns", label: "DNS", value: 2100 },
-        ],
-      },
-    ],
+type Service = [name: string, august: number, september: number];
+
+const teams: Record<string, Record<string, Service[]>> = {
+  Platform: {
+    Compute: [["api-cluster", 18240, 18930], ["batch-workers", 9420, 8170], ["edge-cache", 4080, 4300]],
+    Storage: [["object-store", 6210, 6480], ["backups", 2130, 2200]],
+    Network: [["load-balancers", 3330, 3340], ["egress", 5770, 6420]],
   },
-  sep: {
-    id: "cloud",
-    label: "Cloud spend",
-    children: [
-      {
-        id: "compute",
-        label: "Compute",
-        children: [
-          {
-            id: "instances",
-            label: "Instances",
-            children: [
-              { id: "instances-web", label: "Web tier", value: 49800 },
-              { id: "instances-api", label: "API tier", value: 67400 },
-              { id: "instances-batch", label: "Batch", value: 24600 },
-            ],
-          },
-          {
-            id: "kubernetes",
-            label: "Kubernetes",
-            children: [
-              { id: "kubernetes-prod", label: "Production", value: 58900 },
-              { id: "kubernetes-dev", label: "Development", value: 17300 },
-            ],
-          },
-          { id: "functions", label: "Functions", value: 13600 },
-        ],
-      },
-      {
-        id: "storage",
-        label: "Storage",
-        children: [
-          {
-            id: "object",
-            label: "Object storage",
-            children: [
-              { id: "object-media", label: "Media", value: 26800 },
-              { id: "object-backups", label: "Backups", value: 18100 },
-            ],
-          },
-          { id: "block", label: "Block volumes", value: 20400 },
-          { id: "archive", label: "Archives", value: 7900 },
-        ],
-      },
-      {
-        id: "data",
-        label: "Data",
-        children: [
-          {
-            id: "warehouse",
-            label: "Warehouse",
-            children: [
-              { id: "warehouse-analytics", label: "Analytics", value: 34100 },
-              { id: "warehouse-ml", label: "ML features", value: 16800 },
-            ],
-          },
-          { id: "streaming", label: "Streaming", value: 10900 },
-          { id: "cache", label: "Cache", value: 5700 },
-        ],
-      },
-      {
-        id: "network",
-        label: "Network",
-        children: [
-          {
-            id: "egress",
-            label: "Egress",
-            children: [
-              { id: "egress-web", label: "Web traffic", value: 16200 },
-              { id: "egress-api", label: "API traffic", value: 9300 },
-            ],
-          },
-          { id: "cdn", label: "CDN", value: 10500 },
-          { id: "dns", label: "DNS", value: 2200 },
-        ],
-      },
-    ],
+  Data: {
+    Warehouse: [["analytics-wh", 22500, 23880], ["etl-jobs", 7830, 7130]],
+    Streaming: [["event-bus", 6430, 6870], ["connectors", 2910, 3040]],
+    Lake: [["raw-zone", 5110, 5380], ["curated-zone", 3680, 3760]],
+  },
+  ML: {
+    Training: [["gpu-train", 24600, 38910], ["experiments", 5220, 6870]],
+    Inference: [["model-serving", 11340, 12050], ["embeddings", 3430, 3970]],
+  },
+  Product: {
+    Web: [["web-app", 6130, 6260], ["previews", 2430, 1180]],
+    Mobile: [["push-service", 1210, 1260], ["api-gateway", 3910, 4000]],
+    Search: [["search-index", 4630, 4900]],
+  },
+  Security: {
+    Logging: [["siem-logs", 5440, 5610], ["audit", 1120, 1140]],
+    Scanning: [["code-scan", 1640, 1720], ["secrets", 420, 430]],
   },
 };
 
+function cloudSpend(month: "aug" | "sep"): SunburstNode {
+  return {
+    id: "cloud",
+    label: "All teams",
+    children: Object.entries(teams).map(([team, services]) => ({
+      id: team,
+      label: team,
+      children: Object.entries(services).map(([service, accounts]) => ({
+        id: service,
+        label: service,
+        children: accounts.map(([account, august, september]) => ({
+          id: account,
+          label: account,
+          value: month === "aug" ? august : september,
+        })),
+      })),
+    })),
+  };
+}
+
+const spend = { aug: cloudSpend("aug"), sep: cloudSpend("sep") };
 const periodOptions = [
   { value: "aug", label: "Aug" },
   { value: "sep", label: "Sep" },
 ];
 
-const currency = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
+function currency(value: number) {
+  return value >= 1000 ? `$${(value / 1000).toFixed(1)}K` : `$${value}`;
+}
 
 export function CloudSpend() {
   const titleId = React.useId();
   const [period, setPeriod] = React.useState<"aug" | "sep">("sep");
+  const month = period === "aug" ? "August 2026" : "September 2026";
 
   return (
-    <section className="s-demo-card s-demo-card-sunburst" aria-labelledby={titleId}>
-      <div className="s-demo-top">
-        <div className="s-demo-heading">
-          <h3 id={titleId} className="s-demo-title">
+    <section className="uiora-example-card uiora-example-card-sunburst" aria-labelledby={titleId}>
+      <div className="uiora-example-top">
+        <div className="uiora-example-heading">
+          <h3 id={titleId} className="uiora-example-title">
             Cloud spend
           </h3>
-          <p className="s-demo-meta">By service and account · {period.toUpperCase()}</p>
+          <p className="uiora-example-meta">{month}</p>
         </div>
         <SegmentedControl
           label="Month"
@@ -198,11 +88,10 @@ export function CloudSpend() {
       </div>
       <Sunburst
         data={spend[period]}
-        label={`Cloud spend, ${period.toUpperCase()}`}
+        label={`Cloud spend, ${month}`}
         depth={3}
-        size={380}
         defaultFocus="cloud"
-        formatValue={(value) => currency.format(value)}
+        formatValue={currency}
         legend
       />
     </section>
