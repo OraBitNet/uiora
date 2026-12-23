@@ -68,7 +68,7 @@ export function ExpandableText({ children, lines = 3, expanded: expandedProp, de
   // The fade eases away as the text opens and only returns as it nears the clamp again. While the height moves, newly revealed lines
   // rise through the soft edge instead of being uncovered by a hard line.
   const maskImage = useTransform(progress, value => {
-    const fade = Math.pow(1 - Math.min(Math.max(value, 0), 1), 1.35);
+    const fade = (1 - Math.min(Math.max(value, 0), 1)) ** 1.35;
     return fade <= 0.002 ? "none" : `linear-gradient(to bottom, black calc(100% - 1.6lh), rgb(0 0 0 / ${(1 - fade * 0.96).toFixed(3)}) 100%)`;
   });
 

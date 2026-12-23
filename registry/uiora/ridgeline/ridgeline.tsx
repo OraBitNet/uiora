@@ -71,10 +71,10 @@ function silverman(stats: Stats) {
   const mean = stats.sorted.reduce((sum, value) => sum + value, 0) / stats.n;
   const sd = Math.sqrt(stats.sorted.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (stats.n - 1));
   const spread = Math.min(sd, (stats.q3 - stats.q1) / 1.34 || sd);
-  return Math.max(1e-6, .9 * (spread || 1) * Math.pow(stats.n, -.2));
+  return Math.max(1e-6, .9 * (spread || 1) * stats.n ** -.2);
 }
 function niceStep(span: number, count: number) {
-  const raw = span / Math.max(1, count) || 1, power = Math.pow(10, Math.floor(Math.log10(raw))), unit = raw / power;
+  const raw = span / Math.max(1, count) || 1, power = 10 ** Math.floor(Math.log10(raw)), unit = raw / power;
   return (unit >= 5 ? 5 : unit >= 2 ? 2 : 1) * power;
 }
 /** Samples a Gaussian kernel density across the domain. */

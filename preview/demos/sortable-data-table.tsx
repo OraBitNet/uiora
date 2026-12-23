@@ -1,7 +1,6 @@
 /**
  * SortableDataTable 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { SortableDataTable } from "../../registry/uiora/sortable-data-table/sortable-data-table";
 import type { DataColumn } from "../../registry/uiora/sortable-data-table/sortable-data-table";
 

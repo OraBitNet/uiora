@@ -1,7 +1,6 @@
 /**
  * Avatar 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { Avatar } from "../../registry/uiora/avatar/avatar";
 
 const avatarPeople = [

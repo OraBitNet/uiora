@@ -1,7 +1,6 @@
 /**
  * Tabs 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../../registry/uiora/tabs/tabs";
 
 export function WorkspaceTabs() {

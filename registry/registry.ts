@@ -157,8 +157,8 @@ const block = (name: string): RegistryFile[] => [
 ];
 
 const screen = (name: string): RegistryFile[] => [
-  { path: "registry/uiora/screen/" + name + "/" + name + ".tsx", target: "components/uiora/screen/" + name + "/" + name + ".tsx", type: "registry:ui" },
-  { path: "registry/uiora/screen/" + name + "/" + name + ".module.css", target: "components/uiora/screen/" + name + "/" + name + ".module.css", type: "registry:file" },
+  { path: `registry/uiora/screen/${name}/${name}.tsx`, target: `components/uiora/screen/${name}/${name}.tsx`, type: "registry:ui" },
+  { path: `registry/uiora/screen/${name}/${name}.module.css`, target: `components/uiora/screen/${name}/${name}.module.css`, type: "registry:file" },
   { path: "registry/uiora/screens/crm/crm-workspace.tsx", target: "components/uiora/screens/crm/crm-workspace.tsx", type: "registry:file" },
   { path: "registry/uiora/screens/crm/crm-workspace.module.css", target: "components/uiora/screens/crm/crm-workspace.module.css", type: "registry:file" },
   { path: "registry/uiora/screens/crm/crm.data.ts", target: "components/uiora/screens/crm/crm.data.ts", type: "registry:file" },

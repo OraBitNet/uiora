@@ -1,7 +1,6 @@
 /**
  * AvatarUpload 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { AvatarUpload } from "../../registry/uiora/avatar-upload/avatar-upload";
 
 const simulateProgress = (report: (value: number) => void, duration = 1200) =>

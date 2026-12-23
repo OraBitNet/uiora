@@ -1,7 +1,6 @@
 /**
  * Carousel 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { Carousel } from "../../registry/uiora/carousel/carousel";
 
 const photo = (name: string) => `/media/photos/${name}.jpg`;
