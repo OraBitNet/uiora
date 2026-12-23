@@ -1,0 +1,184 @@
+.figure {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--foreground);
+}
+
+.frame {
+  min-width: 0;
+  outline: none;
+  touch-action: pan-y;
+}
+
+.svg {
+  display: block;
+  overflow: visible;
+}
+
+.columnLabel {
+  fill: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+}
+
+.ribbon {
+  fill: color-mix(in oklab, var(--sankey-color) 30%, var(--surface));
+  stroke: color-mix(in oklab, var(--sankey-color) 42%, transparent);
+  stroke-width: 0.6;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+  vector-effect: non-scaling-stroke;
+}
+
+.ribbon[data-dim="true"] {
+  opacity: 0.12;
+}
+
+.ribbon[data-active="true"] {
+  fill: color-mix(in oklab, var(--sankey-color) 42%, var(--surface));
+}
+
+.particle {
+  fill: color-mix(in oklab, var(--foreground) 46%, transparent);
+  pointer-events: none;
+}
+
+.particle[data-dim="true"] {
+  opacity: 0.2;
+}
+
+.nodeGroup {
+  outline: none;
+}
+
+.node {
+  fill: var(--sankey-node);
+  transition:
+    fill var(--duration-fast) var(--ease-standard),
+    filter var(--duration-fast) var(--ease-standard);
+}
+
+.nodeGroup[data-active] .node {
+  filter: brightness(1.08);
+  stroke: var(--foreground);
+  stroke-width: 1;
+}
+
+.nodeLabel {
+  fill: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 10px;
+  line-height: var(--leading-body);
+  pointer-events: none;
+}
+
+.nodeValue {
+  fill: var(--text-muted);
+  font-size: 9px;
+  font-variant-numeric: tabular-nums;
+}
+
+.footer {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.readout {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  min-height: calc(1em * var(--leading-body));
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+.readout strong {
+  color: var(--foreground);
+  font-weight: 550;
+}
+
+.flowButton {
+  display: inline-flex;
+  height: var(--control-height-sm);
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-xs);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.flowButton[aria-pressed="true"] {
+  border-color: transparent;
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.flowDots {
+  letter-spacing: 1px;
+}
+
+.empty {
+  display: grid;
+  min-height: 200px;
+  margin: 0;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .flowButton:hover {
+    border-color: var(--border-strong);
+    color: var(--foreground);
+  }
+
+  .flowButton[aria-pressed="true"]:hover {
+    border-color: transparent;
+    color: var(--accent-foreground);
+  }
+}
+
+@media (max-width: 419px) {
+  .vertical .footer {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon,
+  .node,
+  .flowButton {
+    transition: none;
+  }
+}

@@ -1,0 +1,167 @@
+.figure {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-3);
+  margin: 0;
+  color: var(--foreground);
+}
+
+.head {
+  display: flex;
+  min-width: 0;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.readout {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.kicker {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.readout strong {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-1);
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 550;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+.readout small {
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 450;
+  letter-spacing: var(--tracking-body);
+}
+
+.anomaly {
+  display: inline-flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+  overflow: hidden;
+  color: var(--danger);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.anomalyDot {
+  width: 6px;
+  height: 6px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.toggle {
+  display: inline-flex;
+  height: var(--control-height-sm);
+  flex: none;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-xs);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard);
+}
+
+.toggle[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--accent) 40%, var(--border));
+  color: var(--foreground);
+}
+
+.pauseIcon {
+  width: 8px;
+  height: 9px;
+  border-inline: 2px solid currentColor;
+}
+
+.playIcon {
+  width: 0;
+  height: 0;
+  border-block: 4.5px solid transparent;
+  border-inline-start: 7px solid currentColor;
+}
+
+.plot {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  outline: none;
+  touch-action: pan-y;
+}
+
+.plot[data-empty] {
+  display: grid;
+  min-height: 200px;
+  place-items: center;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+
+.empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  margin: 0;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .toggle:hover {
+    border-color: var(--border-strong);
+    color: var(--foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    transition: none;
+  }
+}
