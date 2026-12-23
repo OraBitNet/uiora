@@ -1,7 +1,6 @@
 /**
  * TreeView 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { TreeView } from "../../registry/uiora/tree-view/tree-view";
 import type { TreeNode } from "../../registry/uiora/tree-view/tree-view";
 

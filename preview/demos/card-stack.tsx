@@ -1,7 +1,7 @@
 /**
  * CardStack 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
+import type * as React from "react";
 import { BadgeEuro, CloudSun, Plane, RotateCcw } from "lucide-react";
 import { CardStack } from "../../registry/uiora/card-stack/card-stack";
 

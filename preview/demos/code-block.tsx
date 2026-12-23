@@ -1,7 +1,6 @@
 /**
  * CodeBlock 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { CodeBlock } from "../../registry/uiora/code-block/code-block";
 
 const source = `type RetryOptions = {

@@ -1,7 +1,6 @@
 /**
  * FileDropzone 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { FileDropzone } from "../../registry/uiora/file-dropzone/file-dropzone";
 import type { FileDropzoneItem, FileDropzoneUploadOptions } from "../../registry/uiora/file-dropzone/file-dropzone";
 

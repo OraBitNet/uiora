@@ -1,7 +1,6 @@
 /**
  * TreeTable 演示（预览专用，不进 registry files）。
  */
-import * as React from "react";
 import { TreeTable } from "../../registry/uiora/tree-table/tree-table";
 import type { TreeTableColumn, TreeTableRow } from "../../registry/uiora/tree-table/tree-table";
 
