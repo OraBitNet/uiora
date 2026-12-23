@@ -1,0 +1,195 @@
+.figure {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-4);
+  margin: 0;
+  color: var(--foreground);
+}
+
+.frame {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  place-items: center;
+}
+
+.plot {
+  width: 100%;
+  outline: none;
+  touch-action: manipulation;
+}
+
+.svg {
+  display: block;
+  max-width: 100%;
+  margin-inline: auto;
+  overflow: visible;
+}
+
+.ribbon {
+  fill: color-mix(in oklab, var(--chord-color) 34%, var(--surface));
+  stroke: color-mix(in oklab, var(--chord-color) 48%, transparent);
+  stroke-width: 0.7;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    fill var(--duration-fast) var(--ease-standard);
+  cursor: default;
+  vector-effect: non-scaling-stroke;
+}
+
+.ribbon[data-active="true"] {
+  fill: color-mix(in oklab, var(--chord-color) 46%, var(--surface));
+}
+
+.arc {
+  fill: var(--chord-color);
+  stroke: var(--surface);
+  stroke-width: 1.5;
+  cursor: pointer;
+  transition:
+    opacity var(--duration-fast) var(--ease-standard),
+    filter var(--duration-fast) var(--ease-standard);
+  vector-effect: non-scaling-stroke;
+}
+
+.arc[data-active] {
+  filter: brightness(1.05);
+  stroke: var(--foreground);
+}
+
+.arcLabel {
+  fill: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  pointer-events: none;
+  transition: fill var(--duration-fast) var(--ease-standard);
+}
+
+.arcLabel[data-active] {
+  fill: var(--foreground);
+  font-weight: 600;
+}
+
+.readout {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1) var(--space-3);
+  min-height: calc(1em * var(--leading-body));
+  margin: var(--space-2) 0 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+.readout strong {
+  color: var(--foreground);
+  font-weight: 550;
+}
+
+.legendGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: var(--space-2);
+}
+
+.legendRow {
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--control-height-sm);
+  padding: 0 var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  text-align: left;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.legendRow > span:nth-child(2) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.legendRow strong {
+  color: var(--foreground);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.legendRow[data-active] {
+  background: var(--surface-muted);
+  color: var(--foreground);
+}
+
+.legendDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--chord-color);
+}
+
+.categoryLegend {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2) var(--space-5);
+  padding-top: var(--space-1);
+}
+
+.categoryItem {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.empty {
+  display: grid;
+  width: 100%;
+  min-height: 260px;
+  margin: 0;
+  place-items: center;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .legendRow:hover {
+    background: var(--surface-muted);
+    color: var(--foreground);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ribbon,
+  .arc,
+  .arcLabel,
+  .legendRow {
+    transition: none;
+  }
+}
