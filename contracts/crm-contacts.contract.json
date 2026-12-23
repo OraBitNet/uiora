@@ -1,0 +1,38 @@
+{
+  "schemaVersion": 1,
+  "callbacks": [
+    {
+      "name": "onContactsChange",
+      "signature": "(contacts: CrmContact[]) => void",
+      "required": false,
+      "description": "Called with the full contact list after any edit: creating a contact, changing a status, starring a record, editing fields, adding notes or deleting rows."
+    },
+    {
+      "name": "onSelectedChange",
+      "signature": "(id: string) => void",
+      "required": false,
+      "description": "Called when the record panel opens another person, shows the new-contact form, or closes with an empty string."
+    },
+    {
+      "name": "onTasksChange",
+      "signature": "(tasks: CrmTask[]) => void",
+      "required": false,
+      "description": "Called when a task is added from the Tasks page or checked off, with the full updated task list."
+    }
+  ],
+  "state": {
+    "owner": "shared",
+    "description": "Page, saved view, search, filters, sorting, column visibility and width, row selection, record panel mode and draft notes are internal UI state. Pass contacts, selectedId and defaultTasks to control the data; pair with the matching callbacks when the consumer owns persistence.",
+    "controlledProps": ["contacts", "selectedId"]
+  },
+  "failure": {
+    "default": "The screen is local-first and ships with complete sample data, so navigation, filtering, sorting, selection, record editing and task completion keep working without a server. If a consumer-owned contacts array is empty, the people table shows an empty state with a New contact action and the rest of the workspace stays usable.",
+    "retry": "When a persistence callback fails, keep the optimistic local state and surface the error outside the screen; the next edit calls onContactsChange or onTasksChange again with the full list.",
+    "notes": "All dates are measured against the today prop, so pass the real current day when the sample timeline should stay relative. Deal stages are ordered and the final stage counts as won."
+  },
+  "data": {
+    "demoFiles": ["registry/uiora/screen/crm-contacts/crm.data.ts"],
+    "mustReplace": true,
+    "notes": "The data file contains 13 contacts, 14 deals, owners and tasks for the Vela workspace. Replace every person, company, email, phone, deal amount and activity entry with your own CRM data before shipping."
+  }
+}
