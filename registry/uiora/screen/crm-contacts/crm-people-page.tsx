@@ -250,16 +250,19 @@ function PersonRow({
           <CrmMenu
             label={`Change status for ${contact.name}`}
             align="start"
+            checkSide="end"
+            menuWidth={236}
             buttonClassName={styles.cellButton}
             items={TAGS.map((tag) => ({
               id: tag,
               label: tag,
+              content: <CrmStatusTag tag={tag} showIcon />,
               role: "menuitemradio" as const,
               checked: contact.tag === tag,
               onSelect: () => updateTag(contact.id, tag),
             }))}
           >
-            <CrmStatusTag tag={contact.tag} />
+            <CrmStatusTag tag={contact.tag} showIcon />
           </CrmMenu>
         );
       case "owner":
@@ -321,6 +324,13 @@ function PersonRow({
   };
 
   const handleKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (
+      target !== event.currentTarget &&
+      target.closest("button, a, input, select, textarea")
+    ) {
+      return;
+    }
     const key = event.key;
     if (key === "j" || key === "J" || key === "ArrowDown") {
       event.preventDefault();
@@ -378,7 +388,11 @@ function PersonRow({
       tabIndex={0}
       className={styles.row}
       data-checked={checked ? "true" : undefined}
-      onClick={() => selectContact(contact.id)}
+      onClick={(event) => {
+        const target = event.target as HTMLElement;
+        if (target.closest("button, a, input, select, textarea")) return;
+        selectContact(contact.id);
+      }}
       onKeyDown={handleKeyDown}
     >
       <div
@@ -558,6 +572,8 @@ export function CrmPeoplePage() {
               >
                 <CrmMenu
                   label="Filter by status"
+                  checkSide="end"
+                  menuWidth={236}
                   buttonClassName={styles.chip}
                   items={[
                     {
@@ -570,6 +586,7 @@ export function CrmPeoplePage() {
                     ...TAGS.map((tag) => ({
                       id: tag,
                       label: tag,
+                      content: <CrmStatusTag tag={tag} showIcon />,
                       role: "menuitemradio" as const,
                       checked: statusFilter === tag,
                       onSelect: () => setStatusFilter(tag),
@@ -577,7 +594,11 @@ export function CrmPeoplePage() {
                   ]}
                 >
                   <CircleDot size={14} aria-hidden="true" />
-                  <span>{statusFilter === "all" ? "Status" : statusFilter}</span>
+                  {statusFilter === "all" ? (
+                    <span>Status</span>
+                  ) : (
+                    <CrmStatusTag tag={statusFilter} showIcon />
+                  )}
                   <ChevronDown size={12} aria-hidden="true" />
                 </CrmMenu>
                 {statusFilter !== "all" ? (
@@ -661,6 +682,7 @@ export function CrmPeoplePage() {
               items={TAGS.map((tag) => ({
                 id: tag,
                 label: tag,
+                content: <CrmStatusTag tag={tag} showIcon />,
                 onSelect: () => bulkSetStatus(tag),
               }))}
             >

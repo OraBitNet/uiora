@@ -1153,6 +1153,20 @@
   letter-spacing: var(--tracking-body);
   line-height: var(--leading-body);
   scrollbar-width: none;
+  animation: menu-popover-in var(--duration-fast) var(--ease-enter);
+}
+
+@keyframes menu-popover-in {
+  from {
+    opacity: 0;
+    scale: 0.98;
+    translate: 0 -4px;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
 }
 
 .menuPopover::-webkit-scrollbar {
