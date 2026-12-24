@@ -4,7 +4,6 @@ import {
   Bell,
   Building2,
   ChevronDown,
-  Copy,
   Handshake,
   ListChecks,
   PanelLeft,
@@ -20,10 +19,11 @@ import { useCrm } from "./crm-context";
 import { CrmCompaniesPage } from "./crm-companies-page";
 import { CrmDealsPage } from "./crm-deals-page";
 import { CrmPeoplePage } from "./crm-people-page";
-import { CrmPageHeader, CrmPersonAvatar, CrmBrandMark } from "./crm-primitives";
+import { CrmMenu, CrmPageHeader, CrmPersonAvatar, CrmBrandMark } from "./crm-primitives";
 import { CrmRecordPanel } from "./crm-record-panel";
 import { CrmTasksPage } from "./crm-tasks-page";
 import styles from "./crm-contacts.module.css";
+import { CopyButton } from "../../copy-button/copy-button";
 
 function dayDiff(from: string, to: string): number {
   const start = Date.parse(`${from}T00:00:00Z`);
@@ -53,11 +53,14 @@ export function CrmShell() {
     stages,
     currentUser,
     currentUserEmail,
+    owners,
+    workspaceOptions,
+    changeWorkspace,
+    changeCurrentUser,
     isGoingCold,
     recordOpen,
     toggleRecord,
     startNewContact,
-    copyTableCsv,
     selectContact,
     openRecord,
     searchInputRef,
@@ -68,6 +71,17 @@ export function CrmShell() {
   const [navOpen, setNavOpen] = useState(false);
   const [savedOpen, setSavedOpen] = useState(true);
   const [followOpen, setFollowOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+
+  const peopleCsv = useMemo(() => {
+    const header = ["Person", "Company", "Status", "Owner", "Email"].join(",");
+    const rows = records.map((contact) =>
+      [contact.name, contact.company, contact.tag, contact.owner, contact.email]
+        .map((value) => `"${value.replaceAll("\"", "\"\"")}"`)
+        .join(","),
+    );
+    return [header, ...rows].join("\\n");
+  }, [records]);
 
   const counts = useMemo(
     () => ({
@@ -133,14 +147,11 @@ export function CrmShell() {
 
   const peopleActions = (
     <>
-      <button
-        type="button"
+      <CopyButton
+        value={peopleCsv}
+        label="Copy CSV"
         className={styles.btnSecondary}
-        onClick={() => void copyTableCsv()}
-      >
-        <Copy size={14} aria-hidden="true" />
-        Copy CSV
-      </button>
+      />
       <button type="button" className={styles.btnPrimary} onClick={startNewContact}>
         <Plus size={14} aria-hidden="true" />
         New contact
@@ -213,6 +224,7 @@ export function CrmShell() {
       className={styles.root}
       data-nav={navOpen ? "true" : undefined}
       data-record={recordOpen ? "true" : undefined}
+      data-collapsed={sidebarCollapsed ? "true" : undefined}
     >
       <div className={styles.frame}>
         <aside
@@ -220,17 +232,29 @@ export function CrmShell() {
           aria-label={workspace}
         >
           <div className={styles.top}>
-            <button type="button" className={styles.workspace}>
+            <CrmMenu
+              label="Switch workspace"
+              buttonClassName={styles.workspace}
+              items={workspaceOptions.map((option) => ({
+                id: option,
+                label: option,
+                role: "menuitemradio" as const,
+                checked: option === workspace,
+                onSelect: () => changeWorkspace(option),
+              }))}
+            >
               <span className={styles.workspaceMark}>
                 <CrmBrandMark company="Vela" size={22} />
               </span>
-              <span className={styles.workspaceName}>Vela</span>
+              <span className={styles.workspaceName}>{workspace}</span>
               <ChevronDown size={14} className={styles.workspaceChevron} aria-hidden="true" />
-            </button>
+            </CrmMenu>
             <button
               type="button"
               className={styles.topToggle}
               aria-label="Collapse sidebar"
+              aria-pressed={sidebarCollapsed}
+              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
             >
               <PanelLeft size={16} aria-hidden="true" />
             </button>
@@ -458,7 +482,17 @@ export function CrmShell() {
           </div>
 
           <div className={styles.bottom}>
-            <button type="button" className={styles.account} data-static="true">
+            <CrmMenu
+              label="Switch user"
+              buttonClassName={styles.account}
+              items={owners.map((owner) => ({
+                id: owner.name,
+                label: owner.name,
+                role: "menuitemradio" as const,
+                checked: owner.name === currentUser,
+                onSelect: () => changeCurrentUser(owner),
+              }))}
+            >
               <CrmPersonAvatar
                 name={currentUser}
                 src={
@@ -473,7 +507,7 @@ export function CrmShell() {
                 <span className={styles.accountDetail}>{currentUserEmail}</span>
               </span>
               <ChevronDown size={14} className={styles.accountChevron} aria-hidden="true" />
-            </button>
+            </CrmMenu>
           </div>
         </aside>
 

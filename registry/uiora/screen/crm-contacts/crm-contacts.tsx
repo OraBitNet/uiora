@@ -89,6 +89,7 @@ export interface CrmTask {
 export interface CrmOwner {
   name: string;
   avatar?: string;
+  email?: string;
 }
 
 export interface CrmContactsProps {
@@ -120,6 +121,14 @@ export interface CrmContactsProps {
   today?: string;
   /** Workspace name in the sidebar and breadcrumbs. */
   workspace?: string;
+  /** Workspaces shown in the workspace switcher. */
+  workspaceOptions?: string[];
+  /** Called after the active workspace changes. */
+  onWorkspaceChange?: (workspace: string) => void;
+  /** Users shown in the account switcher. Defaults to owners. */
+  userOptions?: CrmOwner[];
+  /** Called after the active user changes. */
+  onCurrentUserChange?: (user: CrmOwner) => void;
   /** Closed-won target shown on the Deals page. */
   monthlyTarget?: number;
   /** Saved view the people table opens on. */

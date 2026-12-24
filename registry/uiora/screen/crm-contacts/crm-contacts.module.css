@@ -276,7 +276,7 @@
 & .toolLayer:not([data-on]){overflow:hidden}
 & .toolbar{height:48px;border:0;padding-inline:0}
 & .search button{border-radius:max(8px,calc(var(--radius-control) - 6px))}
-& .grid{--crm-main:var(--surface);--crm-row-hover:color-mix(in oklab,var(--link-accent) 4%,var(--crm-main));--crm-row-active:color-mix(in oklab,var(--link-accent) 9%,var(--crm-main));--crm-row-checked:var(--crm-row-active);max-height:376px}
+& .grid{--crm-main:var(--surface);--crm-row-hover:color-mix(in oklab,var(--link-accent) 4%,var(--crm-main));--crm-row-active:color-mix(in oklab,var(--link-accent) 9%,var(--crm-main));--crm-row-checked:var(--crm-row-active);max-height:none}
 & .grid .cell,& .grid .headCell,& .grid .row{box-shadow:none}
 & .grid:focus-visible .row[aria-current]{box-shadow:none}
 & .cell[data-sticky],& .row{transition:background-color var(--duration-fast) var(--ease-standard)}
@@ -332,13 +332,13 @@
 & .dealGrid .headCell:is([data-col=contact],[data-col=owner]) .headButton{padding-left:36px}
 & .headButton{font-size:var(--v2-text-caption)}
 & .grid{--fb:0px}
-&[data-compact] .grid{max-height:278px}
+&[data-compact] .grid{max-height:none}
 & .personName{font-size:var(--v2-text-body)}
 }
 }
 @container screen-main (max-width: 599px){.root{& .summary,& .toolbar{padding-inline:16px}
 & .chips{flex-shrink:0;mask-image:none;padding-right:0}
-& .grid{max-height:406px}
+& .grid{max-height:none}
 & .stageCard{padding:10px}
 & .stageSum{font-size:var(--v2-text-heading)}
 & .stageStrip{gap:8px}
@@ -440,6 +440,23 @@
   background: var(--ss-canvas);
   font-size: var(--text-sm);
 }
+
+.root[data-collapsed="true"] .sidebar { width: 72px; }
+.root[data-collapsed="true"] .workspace { justify-content: center; padding: 0; }
+.root[data-collapsed="true"] .workspaceName,
+.root[data-collapsed="true"] .workspaceChevron,
+.root[data-collapsed="true"] .itemLabel,
+.root[data-collapsed="true"] .itemCount,
+.root[data-collapsed="true"] .sectionText,
+.root[data-collapsed="true"] .sectionChevron,
+.root[data-collapsed="true"] .sectionAction,
+.root[data-collapsed="true"] .follow,
+.root[data-collapsed="true"] .accountText,
+.root[data-collapsed="true"] .accountChevron { display: none; }
+.root[data-collapsed="true"] .item,
+.root[data-collapsed="true"] .sectionHead,
+.root[data-collapsed="true"] .account { justify-content: center; padding-inline: 0; }
+.root[data-collapsed="true"] .topToggle { right: 20px; transform: translateX(50%); }
 
 .top {
   position: relative;
