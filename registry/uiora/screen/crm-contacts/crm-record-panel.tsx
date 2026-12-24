@@ -11,6 +11,7 @@ import {
   Phone,
   Plus,
   StickyNote,
+  X,
 } from "lucide-react";
 import {
   useEffect,
@@ -546,6 +547,7 @@ export function CrmRecordPanel() {
     recordMode,
     toggleStar,
     logCall,
+    closeRecord,
   } = useCrm();
   const [tab, setTab] = useState<"activity" | "deals" | "notes">("activity");
   const [width, setWidth] = useState(PANEL_DEFAULT);
@@ -646,6 +648,14 @@ export function CrmRecordPanel() {
                   name={selectedContact.name}
                   onToggle={() => toggleStar(selectedContact.id)}
                 />
+                <button
+                  type="button"
+                  className={styles.recordClose}
+                  aria-label="Close record"
+                  onClick={closeRecord}
+                >
+                  <X size={20} aria-hidden="true" />
+                </button>
               </header>
 
               <div className={styles.recordActions}>
