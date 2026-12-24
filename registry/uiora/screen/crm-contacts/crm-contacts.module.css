@@ -26,9 +26,9 @@
 .action,.action svg,.btn,.btn svg{flex:none}
 .action[data-flash=done]{color:var(--success)}
 .action[data-flash=failed]{color:var(--danger)}
-.starButton{width:32px;min-width:32px;min-height:32px;flex:none;margin-left:auto;border:1px solid var(--border);border-radius:var(--radius-control);padding-inline:0;background:var(--surface);color:var(--text-muted)}
-.starButton:hover{border-color:var(--border-strong);background:var(--surface-muted);color:var(--foreground)}
-.starButton[aria-pressed=true]{border-color:color-mix(in oklab,var(--link-accent) 34%,var(--border));background:var(--accent-soft);color:var(--link-accent)}
+.starButton{width:32px;min-width:32px;min-height:32px;flex:none;margin-left:auto;border:0;border-radius:var(--radius-control);padding-inline:0;background:transparent;color:var(--text-muted)}
+.starButton:hover{background:var(--crm-hover);color:var(--foreground)}
+.starButton[aria-pressed=true]{background:transparent;color:var(--link-accent)}
 .starButton[aria-pressed=true] svg{fill:currentColor}
 .segmented{border-color:var(--border);border-radius:9px;background:color-mix(in oklab,var(--foreground) 4%,var(--crm-main))}
 .segmented>div{padding:2px}
@@ -440,10 +440,14 @@
   padding: 8px;
   background: var(--ss-canvas);
   font-size: var(--text-sm);
+  transition: width var(--duration-standard) var(--ease-standard);
 }
 
 .root[data-collapsed="true"] .sidebar { width: 56px; padding-inline: 8px; }
 .root[data-collapsed="true"] .workspace { justify-content: center; padding: 0; }
+.root[data-collapsed="true"] .workspace:hover .workspaceMark { opacity: 0; }
+.root[data-collapsed="true"] .workspace:hover .railExpand { opacity: 1; }
+.root[data-collapsed="true"] .section[data-section="saved"] { display: none; }
 .root[data-collapsed="true"] .workspaceName,
 .root[data-collapsed="true"] .workspaceChevron,
 .root[data-collapsed="true"] .itemLabel,
@@ -457,7 +461,6 @@
 .root[data-collapsed="true"] .item,
 .root[data-collapsed="true"] .sectionHead,
 .root[data-collapsed="true"] .account { justify-content: center; padding-inline: 0; }
-.root[data-collapsed="true"] .topToggle { right: 4px; }
 
 .top {
   position: relative;
@@ -471,6 +474,7 @@
 .workspace {
   --focus-outline-offset: -2px;
   display: flex;
+  position: relative;
   width: 100%;
   min-width: 0;
   height: 40px;
@@ -496,6 +500,15 @@
   display: grid;
   flex: none;
   place-items: center;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.railExpand {
+  position: absolute;
+  opacity: 0;
+  color: var(--text-secondary);
+  pointer-events: none;
+  transition: opacity var(--duration-fast) var(--ease-standard);
 }
 
 .workspaceMark > * {
@@ -503,7 +516,7 @@
 }
 
 .workspaceMark .brandMark {
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--foreground);
   color: var(--surface);
 }
@@ -749,6 +762,10 @@
   color: var(--foreground);
   text-align: left;
   cursor: default;
+}
+
+.account[aria-expanded="true"] {
+  background: var(--ss-hover);
 }
 
 .accountText {
@@ -1108,6 +1125,45 @@
   display: none;
 }
 
+.menuHeader {
+  padding: 8px 8px 10px;
+}
+
+.menuUser {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.menuUserName {
+  display: grid;
+  min-width: 0;
+  gap: 2px;
+}
+
+.menuUserTitle {
+  overflow: hidden;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuUserDetail {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuDivider {
+  height: 1px;
+  flex: none;
+  margin: 0 6px 4px;
+  background: var(--border-subtle);
+}
+
 .menuItem {
   display: flex;
   width: 100%;
@@ -1127,6 +1183,11 @@
   outline: none;
 }
 
+.menuItem[data-description="true"] {
+  min-height: 44px;
+  padding-block: 6px;
+}
+
 .menuItem:hover,
 .menuItem:focus-visible {
   background: var(--surface-muted);
@@ -1138,18 +1199,48 @@
 
 .menuItemIcon {
   display: grid;
-  width: 16px;
+  width: 18px;
   flex: none;
   place-items: center;
   color: var(--text-secondary);
 }
 
-.menuItemLabel {
+.menuItemText {
+  display: grid;
+  min-width: 0;
   flex: 1;
+  gap: 2px;
+}
+
+.menuItemLabel {
   min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.menuItemDescription {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 16px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.menuItemCheck {
+  display: grid;
+  width: 16px;
+  flex: none;
+  place-items: center;
+  color: var(--link-accent);
+}
+
+.menuItemTrailing {
+  display: flex;
+  flex: none;
+  align-items: center;
+  margin-left: auto;
 }
 
 .menuCheckPlaceholder {

@@ -4,6 +4,10 @@ import {
   Bell,
   Building2,
   ChevronDown,
+  ChevronsUpDown,
+  FlaskConical,
+  LogOut,
+  Rows3,
   Handshake,
   ListChecks,
   PanelLeft,
@@ -53,10 +57,9 @@ export function CrmShell() {
     stages,
     currentUser,
     currentUserEmail,
-    owners,
     workspaceOptions,
     changeWorkspace,
-    changeCurrentUser,
+    announce,
     isGoingCold,
     recordOpen,
     toggleRecord,
@@ -72,6 +75,7 @@ export function CrmShell() {
   const [savedOpen, setSavedOpen] = useState(true);
   const [followOpen, setFollowOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [compactRows, setCompactRows] = useState(false);
 
   const peopleCsv = useMemo(() => {
     const header = ["Person", "Company", "Status", "Owner", "Email"].join(",");
@@ -225,6 +229,7 @@ export function CrmShell() {
       data-nav={navOpen ? "true" : undefined}
       data-record={recordOpen ? "true" : undefined}
       data-collapsed={sidebarCollapsed ? "true" : undefined}
+      data-compact={compactRows ? "true" : undefined}
     >
       <div className={styles.frame}>
         <aside
@@ -232,32 +237,51 @@ export function CrmShell() {
           aria-label={workspace}
         >
           <div className={styles.top}>
-            <CrmMenu
-              label="Switch workspace"
-              buttonClassName={styles.workspace}
-              items={workspaceOptions.map((option) => ({
-                id: option,
-                label: option,
-                role: "menuitemradio" as const,
-                checked: option === workspace,
-                onSelect: () => changeWorkspace(option),
-              }))}
-            >
-              <span className={styles.workspaceMark}>
-                <CrmBrandMark company="Vela" size={22} />
-              </span>
-              <span className={styles.workspaceName}>{workspace}</span>
-              <ChevronDown size={14} className={styles.workspaceChevron} aria-hidden="true" />
-            </CrmMenu>
-            <button
-              type="button"
-              className={styles.topToggle}
-              aria-label="Collapse sidebar"
-              aria-pressed={sidebarCollapsed}
-              onClick={() => setSidebarCollapsed((collapsed) => !collapsed)}
-            >
-              <PanelLeft size={16} aria-hidden="true" />
-            </button>
+            {sidebarCollapsed ? (
+              <button
+                type="button"
+                className={styles.workspace}
+                aria-label="Expand sidebar"
+                onClick={() => setSidebarCollapsed(false)}
+              >
+                <span className={styles.workspaceMark}>
+                  <CrmBrandMark company="Vela" size={24} />
+                </span>
+                <PanelLeft size={16} className={styles.railExpand} aria-hidden="true" />
+              </button>
+            ) : (
+              <>
+                <CrmMenu
+                  label="Switch workspace"
+                  buttonClassName={styles.workspace}
+                  menuWidth={256}
+                  checkSide="end"
+                  items={workspaceOptions.map((option, index) => ({
+                    id: option,
+                    label: option,
+                    description:
+                      index === 0 ? currentUserEmail : "Shared workspace",
+                    role: "menuitemradio" as const,
+                    checked: option === workspace,
+                    onSelect: () => changeWorkspace(option),
+                  }))}
+                >
+                  <span className={styles.workspaceMark}>
+                    <CrmBrandMark company="Vela" size={24} />
+                  </span>
+                  <span className={styles.workspaceName}>{workspace}</span>
+                  <ChevronDown size={14} className={styles.workspaceChevron} aria-hidden="true" />
+                </CrmMenu>
+                <button
+                  type="button"
+                  className={styles.topToggle}
+                  aria-label="Collapse sidebar"
+                  onClick={() => setSidebarCollapsed(true)}
+                >
+                  <PanelLeft size={16} aria-hidden="true" />
+                </button>
+              </>
+            )}
           </div>
 
           <div className={styles.sidebarScroll}>
@@ -265,6 +289,7 @@ export function CrmShell() {
               <button
                 type="button"
                 className={styles.item}
+                aria-label="Contacts"
                 aria-current={
                   page === "people" && view === "all" ? "page" : undefined
                 }
@@ -282,6 +307,7 @@ export function CrmShell() {
               <button
                 type="button"
                 className={styles.item}
+                aria-label="Companies"
                 aria-current={page === "companies" ? "page" : undefined}
                 onClick={() => go("companies")}
               >
@@ -297,6 +323,7 @@ export function CrmShell() {
               <button
                 type="button"
                 className={styles.item}
+                aria-label="Deals"
                 aria-current={page === "deals" ? "page" : undefined}
                 onClick={() => go("deals")}
               >
@@ -312,6 +339,7 @@ export function CrmShell() {
               <button
                 type="button"
                 className={styles.item}
+                aria-label="Tasks"
                 aria-current={page === "tasks" ? "page" : undefined}
                 onClick={() => go("tasks")}
               >
@@ -326,11 +354,12 @@ export function CrmShell() {
               </button>
             </nav>
 
-            <div className={styles.section}>
+            <div className={styles.section} data-section="saved">
               <div className={styles.sectionHead}>
                 <button
                   type="button"
                   className={styles.sectionToggle}
+                  aria-label="Saved lists"
                   aria-expanded={savedOpen}
                   onClick={() => setSavedOpen((open) => !open)}
                 >
@@ -348,6 +377,7 @@ export function CrmShell() {
                   <button
                     type="button"
                     className={styles.item}
+                    aria-label="My contacts"
                     aria-current={
                       page === "people" && view === "mine" ? "page" : undefined
                     }
@@ -365,6 +395,7 @@ export function CrmShell() {
                   <button
                     type="button"
                     className={styles.item}
+                    aria-label="Favorites"
                     aria-current={
                       page === "people" && view === "starred" ? "page" : undefined
                     }
@@ -382,6 +413,7 @@ export function CrmShell() {
                   <button
                     type="button"
                     className={styles.item}
+                    aria-label="Going cold"
                     aria-current={
                       page === "people" && view === "cold" ? "page" : undefined
                     }
@@ -405,6 +437,7 @@ export function CrmShell() {
                 <button
                   type="button"
                   className={styles.sectionToggle}
+                  aria-label="Follow ups"
                   aria-expanded={followOpen}
                   onClick={() => setFollowOpen((open) => !open)}
                 >
@@ -486,13 +519,54 @@ export function CrmShell() {
               label="Switch user"
               buttonClassName={styles.account}
               side="top"
-              items={owners.map((owner) => ({
-                id: owner.name,
-                label: owner.name,
-                role: "menuitemradio" as const,
-                checked: owner.name === currentUser,
-                onSelect: () => changeCurrentUser(owner),
-              }))}
+              menuWidth={288}
+              menuHeader={
+                <span className={styles.menuUser}>
+                  <CrmPersonAvatar
+                    name={currentUser}
+                    src={
+                      currentUser === "Ryan Sullivan"
+                        ? "/media/people/ryan-sullivan.svg"
+                        : undefined
+                    }
+                    size={32}
+                  />
+                  <span className={styles.menuUserName}>
+                    <span className={styles.menuUserTitle}>{currentUser}</span>
+                    <span className={styles.menuUserDetail}>{currentUserEmail}</span>
+                  </span>
+                </span>
+              }
+              items={[
+                {
+                  id: "compact",
+                  label: "Compact rows",
+                  role: "menuitemcheckbox" as const,
+                  checked: compactRows,
+                  keepOpen: true,
+                  icon: <Rows3 size={16} />,
+                  trailing: (
+                    <span
+                      className={styles.menuSwitch}
+                      aria-hidden="true"
+                    />
+                  ),
+                  onSelect: () => setCompactRows((value) => !value),
+                },
+                {
+                  id: "sandbox",
+                  label: "Open the sandbox",
+                  icon: <FlaskConical size={16} />,
+                  onSelect: () => announce("Sandbox opened"),
+                },
+                {
+                  id: "signout",
+                  label: "Sign out",
+                  danger: true,
+                  icon: <LogOut size={16} />,
+                  onSelect: () => announce("Signed out"),
+                },
+              ]}
             >
               <CrmPersonAvatar
                 name={currentUser}
@@ -507,7 +581,7 @@ export function CrmShell() {
                 <span className={styles.accountName}>{currentUser}</span>
                 <span className={styles.accountDetail}>{currentUserEmail}</span>
               </span>
-              <ChevronDown size={14} className={styles.accountChevron} aria-hidden="true" />
+              <ChevronsUpDown size={14} className={styles.accountChevron} aria-hidden="true" />
             </CrmMenu>
           </div>
         </aside>
