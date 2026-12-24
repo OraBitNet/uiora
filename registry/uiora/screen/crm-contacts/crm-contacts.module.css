@@ -187,7 +187,8 @@
 .propButton:hover,.propButton[aria-expanded=true]{background:var(--crm-hover)}
 .propChevron{flex:none;color:var(--text-muted)}
 .tabCount{color:var(--text-muted);font-size:var(--v2-text-caption,12px);font-variant-numeric:tabular-nums}
-.tabPanel{min-width:0}
+.tabPanel{min-width:0;animation:tab-panel-in var(--duration-base) var(--ease-enter)}
+@keyframes tab-panel-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
 .timeline{display:grid;gap:14px}
 .timelineGroup h3{margin:0 0 8px;color:var(--text-muted);font-size:var(--v2-text-caption,12px);font-weight:500}
 .timelineGroup ol{margin:0;padding:0;list-style:none}
@@ -866,7 +867,7 @@
 }
 
 .crumb {
-  display: none;
+  display: inline-flex;
   min-width: 0;
   flex: 0 1 auto;
   align-items: center;
@@ -889,10 +890,10 @@
 .title {
   min-width: 0;
   overflow: hidden;
-  font-size: var(--v2-text-title);
+  font-size: var(--text-sm);
   font-weight: 500;
-  letter-spacing: -0.02em;
-  line-height: 26px;
+  letter-spacing: var(--tracking-body);
+  line-height: 20px;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1433,6 +1434,7 @@
 }
 
 .segmentTrack {
+  position: relative;
   display: flex;
   width: 100%;
   min-height: 36px;
@@ -1441,8 +1443,24 @@
   padding: 3px;
 }
 
+.segmentIndicator {
+  position: absolute;
+  z-index: 0;
+  top: 2px;
+  bottom: 2px;
+  left: 0;
+  border-radius: 7px;
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+  transition:
+    transform var(--duration-standard) var(--ease-standard),
+    width var(--duration-standard) var(--ease-standard);
+}
+
 .segmentedButton {
   --focus-outline-offset: -2px;
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   min-width: 0;
   flex: 1;
@@ -1465,9 +1483,9 @@
 }
 
 .segmentedButton[data-active="true"] {
-  background: var(--surface);
+  background: transparent;
   color: var(--link-accent);
-  box-shadow: var(--shadow-resting);
+  box-shadow: none;
 }
 
 .segmentedIcon {
@@ -1865,8 +1883,12 @@
   }
 
   .title {
-    font-size: var(--text-3xl);
-    line-height: 32px;
+    font-size: var(--text-sm);
+    line-height: 20px;
+  }
+
+  .crumb {
+    display: none;
   }
 
   .menuButton {

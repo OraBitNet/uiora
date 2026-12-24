@@ -782,6 +782,7 @@ export function CrmRecordPanel() {
               />
 
               <div
+                key={tab}
                 role="region"
                 aria-label={
                   tab === "activity"
