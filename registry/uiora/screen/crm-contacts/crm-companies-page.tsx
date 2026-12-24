@@ -238,7 +238,7 @@ export function CrmCompaniesPage() {
                 </span>
               </div>
               <div role="gridcell" className={styles.cell} data-col="status">
-                {first ? <CrmStatusTag tag={first.tag} /> : "—"}
+                {first ? <CrmStatusTag tag={first.tag} showIcon /> : "—"}
               </div>
               <div
                 role="gridcell"

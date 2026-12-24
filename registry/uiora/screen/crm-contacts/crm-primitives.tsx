@@ -196,6 +196,9 @@ export function CrmMenu({
                 left: position.left,
                 top: position.top,
                 minWidth: position.minWidth,
+                transformOrigin: `${side === "top" ? "bottom" : "top"} ${
+                  align === "end" ? "right" : "left"
+                }`,
                 ...(side === "top" ? { transform: "translateY(-100%)" } : {}),
               }}
               onKeyDown={handleMenuKeyDown}
