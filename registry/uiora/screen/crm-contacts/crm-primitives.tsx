@@ -4,15 +4,19 @@ import {
   Check,
   ChevronRight,
   CircleDollarSign,
+  CircleCheck,
+  CircleDashed,
   Cpu,
   CreditCard,
   GitBranch,
+  Handshake,
   Menu,
   Minus,
   Music2,
   Newspaper,
   Play,
   Star,
+  TriangleAlert,
   type LucideIcon,
 } from "lucide-react";
 import {
@@ -36,6 +40,7 @@ export interface CrmMenuItem {
   id: string;
   label: string;
   description?: string;
+  content?: ReactNode;
   checked?: boolean;
   role?: "menuitem" | "menuitemcheckbox" | "menuitemradio";
   icon?: ReactNode;
@@ -216,6 +221,7 @@ export function CrmMenu({
                     className={styles.menuItem}
                     data-danger={item.danger ? "true" : undefined}
                     data-description={item.description ? "true" : undefined}
+                    data-content={item.content ? "true" : undefined}
                     {...checkedProps}
                     onClick={() => {
                       item.onSelect?.();
@@ -227,26 +233,31 @@ export function CrmMenu({
                       }
                     }}
                   >
-                    <span className={styles.menuItemIcon} aria-hidden="true">
-                      {checkSide === "end" ? (
-                        item.icon
-                      ) : item.icon ? (
-                        item.icon
-                      ) : role === "menuitemcheckbox" || role === "menuitemradio" ? (
-                        item.checked ? (
+                    {item.icon ||
+                    (checkSide === "start" &&
+                      (role === "menuitemcheckbox" ||
+                        role === "menuitemradio")) ? (
+                      <span className={styles.menuItemIcon} aria-hidden="true">
+                        {item.icon ? (
+                          item.icon
+                        ) : item.checked ? (
                           <Check size={14} />
                         ) : (
                           <span className={styles.menuCheckPlaceholder} />
-                        )
-                      ) : (
-                        item.icon
-                      )}
-                    </span>
+                        )}
+                      </span>
+                    ) : null}
                     <span className={styles.menuItemText}>
-                      <span className={styles.menuItemLabel}>{item.label}</span>
-                      {item.description ? (
-                        <span className={styles.menuItemDescription}>{item.description}</span>
-                      ) : null}
+                      {item.content ?? (
+                        <>
+                          <span className={styles.menuItemLabel}>{item.label}</span>
+                          {item.description ? (
+                            <span className={styles.menuItemDescription}>
+                              {item.description}
+                            </span>
+                          ) : null}
+                        </>
+                      )}
                     </span>
                     {checkSide === "end" &&
                     (role === "menuitemcheckbox" || role === "menuitemradio") ? (
@@ -386,16 +397,27 @@ export function CrmCheckbox({
 export function CrmStatusTag({
   tag,
   compact = false,
+  showIcon = false,
 }: {
   tag: CrmTag;
   compact?: boolean;
+  showIcon?: boolean;
 }) {
+  const Icon =
+    tag === "Customer"
+      ? CircleCheck
+      : tag === "Lead"
+        ? CircleDashed
+        : tag === "Partner"
+          ? Handshake
+          : TriangleAlert;
   return (
     <span
       className={styles.statusTag}
       data-tag={tag}
       data-compact={compact ? "true" : undefined}
     >
+      {showIcon ? <Icon size={14} strokeWidth={1.8} aria-hidden="true" /> : null}
       {tag}
     </span>
   );

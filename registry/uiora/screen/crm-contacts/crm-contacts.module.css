@@ -1033,6 +1033,30 @@
   background: var(--surface-muted);
 }
 
+.btnSecondary[data-state="success"] {
+  color: var(--success);
+}
+
+.actionLabel {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+}
+
+.actionSizer,
+.actionText {
+  grid-area: 1 / 1;
+  white-space: nowrap;
+}
+
+.actionSizer {
+  visibility: hidden;
+}
+
+.actionText {
+  display: block;
+}
+
 .btnGhost {
   border-color: transparent;
   background: transparent;
@@ -1198,6 +1222,11 @@
   padding-block: 6px;
 }
 
+.menuItem[data-content="true"] {
+  min-height: 40px;
+  padding-block: 4px;
+}
+
 .menuItem:hover,
 .menuItem:focus-visible {
   background: var(--surface-muted);
@@ -1209,7 +1238,7 @@
 
 .menuItemIcon {
   display: grid;
-  width: 18px;
+  width: 24px;
   flex: none;
   place-items: center;
   color: var(--text-secondary);
@@ -1243,7 +1272,7 @@
   width: 16px;
   flex: none;
   place-items: center;
-  color: var(--link-accent);
+  color: var(--foreground);
 }
 
 .menuItemTrailing {
@@ -1288,6 +1317,7 @@
 
 .statusTag {
   display: inline-flex;
+  width: max-content;
   height: 22px;
   flex: none;
   align-items: center;
@@ -1315,15 +1345,19 @@
 }
 
 .statusTag[data-tag="Partner"] {
-  border-color: color-mix(in oklab, var(--text-secondary) 18%, var(--surface));
-  background: color-mix(in oklab, var(--text-secondary) 7%, var(--surface));
-  color: var(--text-secondary);
+  border-color: color-mix(in oklab, var(--tone-violet) 18%, var(--surface));
+  background: color-mix(in oklab, var(--tone-violet) 7%, var(--surface));
+  color: var(--tone-violet);
 }
 
 .statusTag[data-tag="At risk"] {
   border-color: color-mix(in oklab, var(--danger) 18%, var(--surface));
   background: color-mix(in oklab, var(--danger) 7%, var(--surface));
   color: var(--danger);
+}
+
+.statusTag svg {
+  flex: none;
 }
 
 .brandMark {

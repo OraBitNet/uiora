@@ -3,6 +3,7 @@
 import {
   BriefcaseBusiness,
   CalendarDays,
+  Check,
   ChevronDown,
   CircleDollarSign,
   CreditCard,
@@ -174,7 +175,7 @@ function Timeline({ items }: { items: CrmActivity[] }) {
 }
 
 function RecordFields({ contact }: { contact: CrmContact }) {
-  const { owners, updateTag, updateOwner, relativeDay } = useCrm();
+  const { owners, currentUser, updateTag, updateOwner, relativeDay } = useCrm();
 
   return (
     <dl className={styles.props}>
@@ -212,15 +213,18 @@ function RecordFields({ contact }: { contact: CrmContact }) {
           <CrmMenu
             label={`Status, ${contact.tag}`}
             buttonClassName={styles.propButton}
+            checkSide="end"
+            menuWidth={236}
             items={TAGS.map((tag) => ({
               id: tag,
               label: tag,
+              content: <CrmStatusTag tag={tag} showIcon />,
               role: "menuitemradio" as const,
               checked: contact.tag === tag,
               onSelect: () => updateTag(contact.id, tag),
             }))}
           >
-            <CrmStatusTag tag={contact.tag} />
+            <CrmStatusTag tag={contact.tag} showIcon />
             <ChevronDown size={12} className={styles.propChevron} aria-hidden="true" />
           </CrmMenu>
         </dd>
@@ -231,9 +235,21 @@ function RecordFields({ contact }: { contact: CrmContact }) {
           <CrmMenu
             label={`Owner, ${contact.owner}`}
             buttonClassName={styles.propButton}
+            checkSide="end"
+            menuWidth={260}
             items={owners.map((owner) => ({
               id: owner.name,
-              label: owner.name,
+              label:
+                owner.name === currentUser
+                  ? `${owner.name} (you)`
+                  : owner.name,
+              icon: (
+                <CrmPersonAvatar
+                  name={owner.name}
+                  src={owner.avatar}
+                  size={24}
+                />
+              ),
               role: "menuitemradio" as const,
               checked: contact.owner === owner.name,
               onSelect: () => updateOwner(contact.id, owner.name),
@@ -541,6 +557,52 @@ function NewContactForm() {
   );
 }
 
+function LogCallButton({ onLog }: { onLog: () => void }) {
+  const [logged, setLogged] = useState(false);
+  const resetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(
+    () => () => {
+      if (resetTimer.current) clearTimeout(resetTimer.current);
+    },
+    [],
+  );
+
+  return (
+    <button
+      type="button"
+      className={styles.btnSecondary}
+      data-state={logged ? "success" : undefined}
+      onClick={() => {
+        if (resetTimer.current) clearTimeout(resetTimer.current);
+        onLog();
+        setLogged(true);
+        resetTimer.current = setTimeout(() => setLogged(false), 1800);
+      }}
+    >
+      {logged ? (
+        <Check size={14} aria-hidden="true" />
+      ) : (
+        <Phone size={14} aria-hidden="true" />
+      )}
+      <span className={styles.actionLabel}>
+        <span className={styles.actionSizer} aria-hidden="true">
+          Log call
+        </span>
+        <span className={styles.actionSizer} aria-hidden="true">
+          Logged
+        </span>
+        <span className={styles.actionText}>
+          {logged ? "Logged" : "Log call"}
+        </span>
+      </span>
+      <span className={styles.srOnly} role="status">
+        {logged ? "Call logged" : ""}
+      </span>
+    </button>
+  );
+}
+
 export function CrmRecordPanel() {
   const {
     selectedContact,
@@ -664,14 +726,7 @@ export function CrmRecordPanel() {
                   label="Copy email"
                   className={styles.btnSecondary}
                 />
-                <button
-                  type="button"
-                  className={styles.btnSecondary}
-                  onClick={() => logCall(selectedContact.id)}
-                >
-                  <Phone size={14} aria-hidden="true" />
-                  Log call
-                </button>
+                <LogCallButton onLog={() => logCall(selectedContact.id)} />
                 <button
                   type="button"
                   className={styles.btnSecondary}
