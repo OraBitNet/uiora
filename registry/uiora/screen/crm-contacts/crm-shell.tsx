@@ -17,6 +17,7 @@ import {
   Star,
   UserRound,
   UsersRound,
+  X,
 } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { useCrm } from "./crm-context";
@@ -137,11 +138,13 @@ export function CrmShell() {
   const go = (next: typeof page) => {
     setPage(next);
     if (next === "people") setView("all");
+    setNavOpen(false);
   };
 
   const openSaved = (next: "all" | "mine" | "starred" | "cold") => {
     setPage("people");
     setView(next);
+    setNavOpen(false);
   };
 
   const openFollowUp = (contactId: string) => {
@@ -154,11 +157,15 @@ export function CrmShell() {
       <CopyButton
         value={peopleCsv}
         label="Copy CSV"
-        className={styles.btnSecondary}
+        className={`${styles.btnSecondary} ${styles.headerCopy}`}
       />
-      <button type="button" className={styles.btnPrimary} onClick={startNewContact}>
-        <Plus size={14} aria-hidden="true" />
-        New contact
+      <button
+        type="button"
+        className={`${styles.btnPrimary} ${styles.headerPrimary}`}
+        onClick={startNewContact}
+      >
+        <Plus size={18} aria-hidden="true" />
+        <span className={styles.btnLabel}>New contact</span>
       </button>
       <button
         type="button"
@@ -259,6 +266,7 @@ export function CrmShell() {
                   items={workspaceOptions.map((option, index) => ({
                     id: option,
                     label: option,
+                    icon: <CrmBrandMark company={option} size={24} />,
                     description:
                       index === 0 ? currentUserEmail : "Shared workspace",
                     role: "menuitemradio" as const,
@@ -279,6 +287,14 @@ export function CrmShell() {
                   onClick={() => setSidebarCollapsed(true)}
                 >
                   <PanelLeft size={16} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  className={styles.mobileClose}
+                  aria-label="Close navigation"
+                  onClick={() => setNavOpen(false)}
+                >
+                  <X size={20} aria-hidden="true" />
                 </button>
               </>
             )}
@@ -437,9 +453,18 @@ export function CrmShell() {
                 <button
                   type="button"
                   className={styles.sectionToggle}
-                  aria-label="Follow ups"
+                  aria-label={
+                    sidebarCollapsed ? "Follow ups, expand sidebar" : "Follow ups"
+                  }
                   aria-expanded={followOpen}
-                  onClick={() => setFollowOpen((open) => !open)}
+                  onClick={() => {
+                    if (sidebarCollapsed) {
+                      setSidebarCollapsed(false);
+                      setFollowOpen(true);
+                      return;
+                    }
+                    setFollowOpen((open) => !open);
+                  }}
                 >
                   <Bell
                     size={14}
@@ -606,7 +631,10 @@ export function CrmShell() {
                   headerActions
                 )
               }
-              onOpenNav={() => setNavOpen(true)}
+              onOpenNav={() => {
+                setSidebarCollapsed(false);
+                setNavOpen(true);
+              }}
             />
             <div className={styles.stage}>
               <div className={styles.static}>

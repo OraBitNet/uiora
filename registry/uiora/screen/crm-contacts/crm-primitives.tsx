@@ -230,6 +230,8 @@ export function CrmMenu({
                     <span className={styles.menuItemIcon} aria-hidden="true">
                       {checkSide === "end" ? (
                         item.icon
+                      ) : item.icon ? (
+                        item.icon
                       ) : role === "menuitemcheckbox" || role === "menuitemradio" ? (
                         item.checked ? (
                           <Check size={14} />

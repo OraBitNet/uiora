@@ -36,7 +36,9 @@
 .swap{display:inline-grid}
 .swap>span{display:inline-flex;grid-area:1/1;align-items:center;justify-content:center;gap:6px;opacity:0;filter:blur(2px);transition:opacity var(--duration-fast) var(--ease-standard),filter var(--duration-fast) var(--ease-standard)}
 .swap>span[data-on]{opacity:1;filter:none}
-.views{display:flex;min-width:0;padding:0 0 10px}
+.views{display:none}
+.viewTab{display:inline-flex;height:40px;flex:none;align-items:center;gap:8px;border:0;border-radius:12px;padding:0 14px;background:transparent;color:var(--text-secondary);font:inherit;font-size:var(--text-base);white-space:nowrap;cursor:pointer}
+.viewTab[aria-pressed=true]{background:var(--surface);color:var(--link-accent);font-weight:500;box-shadow:var(--shadow-resting)}
 .viewCount{color:var(--text-muted);font-size:var(--v2-text-caption,12px);font-variant-numeric:tabular-nums}
 .toolbar{display:flex;height:48px;flex:none;align-items:center;gap:8px;border-bottom:1px solid var(--border-subtle);padding:0 16px 0 20px}
 .toolStack{display:grid;min-width:0;flex:1}
@@ -1086,6 +1088,10 @@
   margin-left: -6px;
 }
 
+.mobileClose {
+  display: none;
+}
+
 .menuTrigger {
   display: inline-flex;
   align-items: center;
@@ -1726,6 +1732,7 @@
     bottom: 0;
     left: 0;
     width: min(288px, calc(100% - 40px));
+    background: var(--surface);
     border-right: 1px solid var(--ss-line);
     visibility: hidden;
     transform: translateX(-100%);
@@ -1747,6 +1754,25 @@
 
   .menuButton {
     display: inline-grid;
+  }
+
+  .topToggle {
+    display: none;
+  }
+
+  .mobileClose {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border: 0;
+    border-radius: var(--radius-control);
+    background: transparent;
+    color: var(--text-secondary);
+    cursor: pointer;
   }
 
   .body {
@@ -1781,8 +1807,173 @@
   }
 
   .headerRow {
+    height: 56px;
+    gap: 12px;
+    padding: 0 20px;
+  }
+
+  .title {
+    font-size: var(--text-3xl);
+    line-height: 32px;
+  }
+
+  .menuButton {
+    display: inline-grid;
+    width: 44px;
+    height: 44px;
+    flex: none;
+    margin-left: 0;
+    border: 0;
+    border-radius: 12px;
+    background: var(--surface-muted);
+    color: var(--foreground);
+  }
+
+  .headerActions .headerCopy {
+    display: none;
+  }
+
+  .headerPrimary {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+    flex: none;
+    border-radius: 12px;
+    padding: 0;
+  }
+
+  .btnLabel {
+    display: none;
+  }
+
+  .headerActions {
+    gap: 8px;
+  }
+
+  .headerActions .iconButton {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+
+  .views {
+    display: flex;
+    gap: 2px;
+    margin: 8px 20px 0;
+    padding: 4px;
+    overflow-x: auto;
+    border-radius: 16px;
+    background: var(--surface-muted);
+    scrollbar-width: none;
+  }
+
+  .views::-webkit-scrollbar {
+    display: none;
+  }
+
+  .toolbar {
+    height: auto;
+    flex-wrap: wrap;
+    border-bottom: 0;
+    margin-top: 0;
+    padding: 16px 20px 0;
+  }
+
+  .toolStack {
+    flex: 1 0 100%;
+    gap: 8px;
+  }
+
+  .toolLayer {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .search {
+    width: 100%;
+  }
+
+  .search > div > div {
+    min-height: 48px;
+    border-radius: 14px;
+    padding: 0 14px;
+  }
+
+  .search input {
+    font-size: var(--text-lg);
+  }
+
+  .chips {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0;
+  }
+
+  .chipGroup {
     height: 48px;
-    padding-right: 8px;
+    border-radius: 14px;
+  }
+
+  .chip {
+    height: 48px;
+    padding: 0 16px;
+    font-size: var(--text-lg);
+  }
+
+  .propertiesButton {
+    display: none;
+  }
+
+  .grid .row {
+    min-height: 88px;
+    padding: 12px 20px;
+  }
+
+  .grid .row .checkWrap {
+    display: none;
+  }
+
+  .personName {
+    font-size: var(--text-xl);
+  }
+
+  .personSub {
+    font-size: var(--text-lg);
+  }
+
+  .top {
+    height: 56px;
+    margin-bottom: 12px;
+  }
+
+  .workspaceName {
+    font-size: var(--text-lg);
+  }
+
+  .item {
+    height: 48px;
+    gap: 14px;
+    padding: 0 16px;
+    font-size: var(--text-lg);
+  }
+
+  .itemMarker svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .sectionToggle {
+    height: 40px;
+    font-size: var(--text-base);
+  }
+
+  .account {
+    height: 64px;
+  }
+
+  .accountName {
+    font-size: var(--text-lg);
   }
 
   .panel[data-sheet="true"] {
