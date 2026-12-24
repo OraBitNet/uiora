@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Star,
   Trash2,
+  UsersRound,
   X,
 } from "lucide-react";
 import {
@@ -436,7 +437,10 @@ export function CrmPeoplePage() {
     ownerFilter,
     setOwnerFilter,
     owners,
+    view,
     setView,
+    currentUser,
+    isGoingCold,
     companyFilter,
     clearCompanyFilter,
     clearFilters,
@@ -471,6 +475,24 @@ export function CrmPeoplePage() {
   const mixed = !allChecked && people.some((contact) => checkedIds.has(contact.id));
   const bulk = checkedIds.size > 0;
   const undo = toast?.undo;
+  const viewOptions = [
+    { value: "all" as const, label: "All contacts", count: records.length },
+    {
+      value: "mine" as const,
+      label: "My contacts",
+      count: records.filter((contact) => contact.owner === currentUser).length,
+    },
+    {
+      value: "starred" as const,
+      label: "Favorites",
+      count: records.filter((contact) => contact.starred).length,
+    },
+    {
+      value: "cold" as const,
+      label: "Going cold",
+      count: records.filter((contact) => isGoingCold(contact)).length,
+    },
+  ];
 
   const gridStyle = {
     "--grid-cols": personGridColumns(visibleColumns, columnWidths),
@@ -480,6 +502,20 @@ export function CrmPeoplePage() {
 
   return (
     <div className={styles.page}>
+      <div className={styles.views} role="group" aria-label="Saved views">
+        {viewOptions.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            className={styles.viewTab}
+            aria-pressed={view === option.value}
+            onClick={() => setView(option.value)}
+          >
+            <span>{option.label}</span>
+            <span className={styles.viewCount}>{option.count}</span>
+          </button>
+        ))}
+      </div>
       <div className={styles.toolbar} data-ss-toolbar="true">
         <div className={styles.toolStack}>
           <div className={styles.toolLayer} data-on={!bulk && !undo ? "true" : undefined}>
@@ -579,6 +615,7 @@ export function CrmPeoplePage() {
                     })),
                   ]}
                 >
+                  <UsersRound size={14} aria-hidden="true" />
                   <span>{ownerFilter === "all" ? "Owner" : ownerFilter}</span>
                   <ChevronDown size={12} aria-hidden="true" />
                 </CrmMenu>
@@ -658,7 +695,7 @@ export function CrmPeoplePage() {
 
         <CrmMenu
           label="Choose table columns"
-          buttonClassName={styles.btnSecondary}
+          buttonClassName={`${styles.btnSecondary} ${styles.propertiesButton}`}
           items={[
             ...ALL_COLUMNS.map((column) => ({
               id: column,
