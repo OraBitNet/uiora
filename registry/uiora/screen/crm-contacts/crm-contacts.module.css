@@ -1829,6 +1829,8 @@
     margin-left: 0;
     border: 0;
     border-radius: 12px;
+    place-items: center;
+    padding: 0;
     background: var(--surface-muted);
     color: var(--foreground);
   }
@@ -1983,17 +1985,15 @@
   .panel[data-sheet="true"] {
     position: absolute;
     z-index: 6;
-    top: 40px;
-    right: 16px;
-    bottom: 16px;
-    left: 16px;
-    flex-direction: column;
-    width: auto;
-    height: auto;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100%;
     margin: 0;
-    border: 1px solid var(--border);
-    border-radius: 24px;
-    box-shadow: var(--shadow-floating);
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
   }
 
   .recordClose {
