@@ -764,9 +764,8 @@ export function CrmProvider({
           ...contact.activity,
         ],
       }));
-      announce("Call logged");
     },
-    [announce, currentUser, defaults.today, updateContact],
+    [currentUser, defaults.today, updateContact],
   );
 
   const addNote = useCallback(
