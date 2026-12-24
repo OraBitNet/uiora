@@ -35,9 +35,11 @@ import styles from "./crm-contacts.module.css";
 export interface CrmMenuItem {
   id: string;
   label: string;
+  description?: string;
   checked?: boolean;
   role?: "menuitem" | "menuitemcheckbox" | "menuitemradio";
   icon?: ReactNode;
+  trailing?: ReactNode;
   danger?: boolean;
   keepOpen?: boolean;
   onSelect?: () => void;
@@ -49,6 +51,9 @@ export interface CrmMenuProps {
   children: ReactNode;
   align?: "start" | "end";
   side?: "bottom" | "top";
+  checkSide?: "start" | "end";
+  menuHeader?: ReactNode;
+  menuWidth?: number;
   buttonClassName?: string;
   menuClassName?: string;
   disabled?: boolean;
@@ -60,6 +65,9 @@ export function CrmMenu({
   children,
   align = "start",
   side = "bottom",
+  checkSide = "start",
+  menuHeader,
+  menuWidth,
   buttonClassName,
   menuClassName,
   disabled,
@@ -73,17 +81,17 @@ export function CrmMenu({
     if (!open) return;
     const rect = triggerRef.current?.getBoundingClientRect();
     if (!rect) return;
-    const width = Math.max(rect.width, 168);
+    const width = Math.max(rect.width, menuWidth ?? 168);
     const left =
       align === "end"
         ? Math.max(8, rect.right - width)
         : Math.min(window.innerWidth - width - 8, rect.left);
     setPosition({
       left,
-      top: side === "top" ? Math.max(8, rect.top - 6) : rect.bottom + 6,
+      top: side === "top" ? Math.max(8, rect.top - 8) : rect.bottom + 6,
       minWidth: width,
     });
-  }, [align, open, side]);
+  }, [align, menuWidth, open, side]);
 
   useEffect(() => {
     if (!open) return;
@@ -187,6 +195,12 @@ export function CrmMenu({
               }}
               onKeyDown={handleMenuKeyDown}
             >
+              {menuHeader ? (
+                <>
+                  <div className={styles.menuHeader}>{menuHeader}</div>
+                  <div className={styles.menuDivider} />
+                </>
+              ) : null}
               {items.map((item, index) => {
                 const role = item.role ?? "menuitem";
                 const checkedProps =
@@ -201,6 +215,7 @@ export function CrmMenu({
                     tabIndex={-1}
                     className={styles.menuItem}
                     data-danger={item.danger ? "true" : undefined}
+                    data-description={item.description ? "true" : undefined}
                     {...checkedProps}
                     onClick={() => {
                       item.onSelect?.();
@@ -213,7 +228,9 @@ export function CrmMenu({
                     }}
                   >
                     <span className={styles.menuItemIcon} aria-hidden="true">
-                      {role === "menuitemcheckbox" || role === "menuitemradio" ? (
+                      {checkSide === "end" ? (
+                        item.icon
+                      ) : role === "menuitemcheckbox" || role === "menuitemradio" ? (
                         item.checked ? (
                           <Check size={14} />
                         ) : (
@@ -223,7 +240,21 @@ export function CrmMenu({
                         item.icon
                       )}
                     </span>
-                    <span className={styles.menuItemLabel}>{item.label}</span>
+                    <span className={styles.menuItemText}>
+                      <span className={styles.menuItemLabel}>{item.label}</span>
+                      {item.description ? (
+                        <span className={styles.menuItemDescription}>{item.description}</span>
+                      ) : null}
+                    </span>
+                    {checkSide === "end" &&
+                    (role === "menuitemcheckbox" || role === "menuitemradio") ? (
+                      <span className={styles.menuItemCheck} aria-hidden="true">
+                        {item.checked ? <Check size={14} /> : null}
+                      </span>
+                    ) : null}
+                    {item.trailing ? (
+                      <span className={styles.menuItemTrailing}>{item.trailing}</span>
+                    ) : null}
                   </button>
                 );
               })}
@@ -464,7 +495,7 @@ export function CrmStarButton({
         onToggle();
       }}
     >
-      <Star size={15} fill={starred ? "currentColor" : "none"} aria-hidden="true" />
+      <Star size={18} fill={starred ? "currentColor" : "none"} aria-hidden="true" />
     </button>
   );
 }
