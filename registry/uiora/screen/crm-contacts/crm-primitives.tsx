@@ -20,6 +20,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import {
+  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -304,7 +305,33 @@ export function CrmSegmented<T extends string>({
   className,
 }: CrmSegmentedProps<T>) {
   const refs = useRef<Array<HTMLButtonElement | null>>([]);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [indicator, setIndicator] = useState({ left: 0, width: 0 });
   const index = options.findIndex((option) => option.value === value);
+
+  const updateIndicator = useCallback(() => {
+    const track = trackRef.current;
+    const active = refs.current[index];
+    if (!track || !active) return;
+    const trackRect = track.getBoundingClientRect();
+    const activeRect = active.getBoundingClientRect();
+    setIndicator({
+      left: activeRect.left - trackRect.left,
+      width: activeRect.width,
+    });
+  }, [index]);
+
+  useLayoutEffect(() => {
+    updateIndicator();
+  }, [updateIndicator]);
+
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(updateIndicator);
+    observer.observe(track);
+    return () => observer.disconnect();
+  }, [updateIndicator]);
 
   const move = (next: number) => {
     const wrapped = (next + options.length) % options.length;
@@ -335,7 +362,15 @@ export function CrmSegmented<T extends string>({
         }
       }}
     >
-      <div className={styles.segmentTrack}>
+      <div className={styles.segmentTrack} ref={trackRef}>
+        <span
+          className={styles.segmentIndicator}
+          aria-hidden="true"
+          style={{
+            width: indicator.width,
+            transform: `translateX(${indicator.left}px)`,
+          }}
+        />
         {options.map((option, optionIndex) => (
           <button
             key={option.value}
