@@ -5,7 +5,6 @@ import {
   CalendarDays,
   ChevronDown,
   CircleDollarSign,
-  Copy,
   CreditCard,
   Mail,
   MapPin,
@@ -34,6 +33,7 @@ import {
   CrmStatusTag,
 } from "./crm-primitives";
 import styles from "./crm-contacts.module.css";
+import { CopyButton } from "../../copy-button/copy-button";
 
 const TAGS: CrmTag[] = ["Customer", "Lead", "Partner", "At risk"];
 const PANEL_MIN = 320;
@@ -546,7 +546,6 @@ export function CrmRecordPanel() {
     recordMode,
     toggleStar,
     logCall,
-    copyText,
   } = useCrm();
   const [tab, setTab] = useState<"activity" | "deals" | "notes">("activity");
   const [width, setWidth] = useState(PANEL_DEFAULT);
@@ -650,16 +649,11 @@ export function CrmRecordPanel() {
               </header>
 
               <div className={styles.recordActions}>
-                <button
-                  type="button"
+                <CopyButton
+                  value={selectedContact.email}
+                  label="Copy email"
                   className={styles.btnSecondary}
-                  onClick={() =>
-                    void copyText(selectedContact.email, "Email copied")
-                  }
-                >
-                  <Copy size={14} aria-hidden="true" />
-                  Copy email
-                </button>
+                />
                 <button
                   type="button"
                   className={styles.btnSecondary}

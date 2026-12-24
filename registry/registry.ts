@@ -189,7 +189,7 @@ export const registry: RegistryItem[] = [
     contract: "contracts/crm-contacts.contract.json",
     category: "应用外壳",
     dependencies: ["lucide-react"],
-    registryDependencies: ["@uiora/button", "@uiora/avatar"],
+    registryDependencies: ["@uiora/button", "@uiora/avatar", "@uiora/copy-button"],
     files: screen("crm-contacts", [
       "crm-shell.tsx",
       "crm-people-page.tsx",

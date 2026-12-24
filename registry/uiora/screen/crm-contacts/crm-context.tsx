@@ -16,6 +16,7 @@ import type {
   CrmColumnKey,
   CrmContact,
   CrmContactsProps,
+  CrmOwner,
   CrmDeal,
   CrmPage,
   CrmSortKey,
@@ -106,12 +107,15 @@ interface CrmContextValue {
   stages: string[];
   today: string;
   workspace: string;
+  workspaceOptions: string[];
+  changeWorkspace: (workspace: string) => void;
   monthlyTarget: number;
   currency: string;
   locale: string;
   title: string;
   currentUser: string;
   currentUserEmail: string;
+  changeCurrentUser: (user: CrmOwner) => void;
   className?: string;
   page: CrmPage;
   setPage: (page: CrmPage) => void;
@@ -241,6 +245,7 @@ function providerDefaults(
     | "currentUserEmail"
     | "today"
     | "workspace"
+    | "workspaceOptions"
     | "monthlyTarget"
     | "defaultView"
     | "defaultPage"
@@ -249,12 +254,13 @@ function providerDefaults(
     | "title"
   >
 > &
-  Pick<CrmContactsProps, "className"> {
+  Pick<CrmContactsProps, "className" | "workspaceOptions"> {
   return {
     currentUser: props.currentUser ?? "Ryan Sullivan",
     currentUserEmail: props.currentUserEmail ?? "ryan@vela.so",
     today: props.today ?? "2026-11-12",
     workspace: props.workspace ?? "Vela",
+    workspaceOptions: props.workspaceOptions ?? [],
     monthlyTarget: props.monthlyTarget ?? 250000,
     defaultView: props.defaultView ?? "all",
     defaultPage: props.defaultPage ?? "people",
@@ -274,6 +280,8 @@ export function CrmProvider({
   const initialTasks = props.defaultTasks ?? sampleTasks;
   const [localContacts, setLocalContacts] = useState<CrmContact[]>(() => initialContacts);
   const [tasks, setTasks] = useState<CrmTask[]>(() => initialTasks);
+  const [workspace, setWorkspace] = useState(defaults.workspace);
+  const [currentUser, setCurrentUser] = useState(defaults.currentUser);
   const [page, setPage] = useState<CrmPage>(defaults.defaultPage);
   const [view, setView] = useState<CrmView>(defaults.defaultView);
   const [search, setSearch] = useState("");
@@ -313,10 +321,30 @@ export function CrmProvider({
   const selectedContact = records.find((contact) => contact.id === selectedId);
   const stages = props.stages ?? DEFAULT_STAGES;
   const owners = props.owners ?? sampleOwners;
+  const workspaceOptions = defaults.workspaceOptions.length > 0
+    ? defaults.workspaceOptions
+    : [defaults.workspace, "Northstar", "Arc Studio"];
+  const userOptions = props.userOptions ?? owners;
 
   const announce = useCallback((message: string) => {
     setToast({ id: Date.now(), message });
   }, []);
+
+  const changeWorkspace = useCallback(
+    (next: string) => {
+      setWorkspace(next);
+      props.onWorkspaceChange?.(next);
+    },
+    [props.onWorkspaceChange],
+  );
+
+  const changeCurrentUser = useCallback(
+    (next: CrmOwner) => {
+      setCurrentUser(next.name);
+      props.onCurrentUserChange?.(next);
+    },
+    [props.onCurrentUserChange],
+  );
 
   useEffect(() => {
     if (!toast) return;
@@ -442,7 +470,7 @@ export function CrmProvider({
 
   const people = useMemo(() => {
     const filtered = records.filter((contact) => {
-      if (view === "mine" && contact.owner !== defaults.currentUser) return false;
+      if (view === "mine" && contact.owner !== currentUser) return false;
       if (view === "starred" && !contact.starred) return false;
       if (view === "cold" && !isGoingCold(contact)) return false;
       if (statusFilter !== "all" && contact.tag !== statusFilter) return false;
@@ -475,7 +503,7 @@ export function CrmProvider({
     });
   }, [
     companyFilter,
-    defaults.currentUser,
+    currentUser,
     defaults.locale,
     isGoingCold,
     openPipelineFor,
@@ -729,7 +757,7 @@ export function CrmProvider({
             title: "Logged a call",
             body: `Called ${contact.name}.`,
             at: "Today",
-            author: defaults.currentUser,
+            author: currentUser,
             date: defaults.today,
             via: "Phone",
           },
@@ -738,7 +766,7 @@ export function CrmProvider({
       }));
       announce("Call logged");
     },
-    [announce, defaults.currentUser, defaults.today, updateContact],
+    [announce, currentUser, defaults.today, updateContact],
   );
 
   const addNote = useCallback(
@@ -756,7 +784,7 @@ export function CrmProvider({
             title: "Note",
             body: trimmed,
             at: "Today",
-            author: defaults.currentUser,
+            author: currentUser,
             date: defaults.today,
           },
           ...contact.activity,
@@ -764,7 +792,7 @@ export function CrmProvider({
       }));
       announce("Note saved");
     },
-    [announce, defaults.currentUser, defaults.today, updateContact],
+    [announce, currentUser, defaults.today, updateContact],
   );
 
   const updateDealStage = useCallback(
@@ -948,13 +976,18 @@ export function CrmProvider({
     owners,
     stages,
     today: defaults.today,
-    workspace: defaults.workspace,
+    workspace,
+    workspaceOptions,
+    changeWorkspace,
     monthlyTarget: defaults.monthlyTarget,
     currency: defaults.currency,
     locale: defaults.locale,
     title: defaults.title,
-    currentUser: defaults.currentUser,
-    currentUserEmail: defaults.currentUserEmail,
+    currentUser,
+    currentUserEmail:
+      userOptions.find((user) => user.name === currentUser)?.email ??
+      defaults.currentUserEmail,
+    changeCurrentUser,
     className: defaults.className,
     page,
     setPage,
