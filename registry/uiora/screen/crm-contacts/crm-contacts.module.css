@@ -26,8 +26,9 @@
 .action,.action svg,.btn,.btn svg{flex:none}
 .action[data-flash=done]{color:var(--success)}
 .action[data-flash=failed]{color:var(--danger)}
-.starButton{width:30px;min-width:30px;min-height:30px;flex:none;margin-left:auto;border-radius:8px;padding-inline:0;color:var(--text-muted)}
-.starButton[aria-pressed=true]{color:var(--warning)}
+.starButton{width:32px;min-width:32px;min-height:32px;flex:none;margin-left:auto;border:1px solid var(--border);border-radius:var(--radius-control);padding-inline:0;background:var(--surface);color:var(--text-muted)}
+.starButton:hover{border-color:var(--border-strong);background:var(--surface-muted);color:var(--foreground)}
+.starButton[aria-pressed=true]{border-color:color-mix(in oklab,var(--link-accent) 34%,var(--border));background:var(--accent-soft);color:var(--link-accent)}
 .starButton[aria-pressed=true] svg{fill:currentColor}
 .segmented{border-color:var(--border);border-radius:9px;background:color-mix(in oklab,var(--foreground) 4%,var(--crm-main))}
 .segmented>div{padding:2px}
@@ -441,7 +442,7 @@
   font-size: var(--text-sm);
 }
 
-.root[data-collapsed="true"] .sidebar { width: 72px; }
+.root[data-collapsed="true"] .sidebar { width: 56px; padding-inline: 8px; }
 .root[data-collapsed="true"] .workspace { justify-content: center; padding: 0; }
 .root[data-collapsed="true"] .workspaceName,
 .root[data-collapsed="true"] .workspaceChevron,
@@ -456,7 +457,7 @@
 .root[data-collapsed="true"] .item,
 .root[data-collapsed="true"] .sectionHead,
 .root[data-collapsed="true"] .account { justify-content: center; padding-inline: 0; }
-.root[data-collapsed="true"] .topToggle { right: 20px; transform: translateX(50%); }
+.root[data-collapsed="true"] .topToggle { right: 4px; }
 
 .top {
   position: relative;

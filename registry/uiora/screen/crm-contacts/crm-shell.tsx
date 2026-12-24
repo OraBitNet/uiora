@@ -485,6 +485,7 @@ export function CrmShell() {
             <CrmMenu
               label="Switch user"
               buttonClassName={styles.account}
+              side="top"
               items={owners.map((owner) => ({
                 id: owner.name,
                 label: owner.name,

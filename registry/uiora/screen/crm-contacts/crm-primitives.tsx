@@ -48,6 +48,7 @@ export interface CrmMenuProps {
   items: CrmMenuItem[];
   children: ReactNode;
   align?: "start" | "end";
+  side?: "bottom" | "top";
   buttonClassName?: string;
   menuClassName?: string;
   disabled?: boolean;
@@ -58,6 +59,7 @@ export function CrmMenu({
   items,
   children,
   align = "start",
+  side = "bottom",
   buttonClassName,
   menuClassName,
   disabled,
@@ -76,8 +78,12 @@ export function CrmMenu({
       align === "end"
         ? Math.max(8, rect.right - width)
         : Math.min(window.innerWidth - width - 8, rect.left);
-    setPosition({ left, top: rect.bottom + 6, minWidth: width });
-  }, [align, open]);
+    setPosition({
+      left,
+      top: side === "top" ? Math.max(8, rect.top - 6) : rect.bottom + 6,
+      minWidth: width,
+    });
+  }, [align, open, side]);
 
   useEffect(() => {
     if (!open) return;
@@ -177,6 +183,7 @@ export function CrmMenu({
                 left: position.left,
                 top: position.top,
                 minWidth: position.minWidth,
+                ...(side === "top" ? { transform: "translateY(-100%)" } : {}),
               }}
               onKeyDown={handleMenuKeyDown}
             >

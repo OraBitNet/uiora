@@ -306,7 +306,7 @@ export function CrmProvider({
       props.defaultSelectedId ??
       (props.contacts ?? props.defaultContacts ?? sampleContacts)[0]?.id,
   );
-  const [recordOpen, setRecordOpen] = useState(true);
+  const [recordOpen, setRecordOpen] = useState(false);
   const [recordMode, setRecordMode] = useState<"record" | "new">("record");
   const [toast, setToast] = useState<CrmToast | null>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
