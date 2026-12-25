@@ -1,0 +1,4 @@
+.data-flow-demo {
+  width: min(100%, 736px);
+  margin-inline: auto;
+}

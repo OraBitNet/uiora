@@ -1,0 +1,925 @@
+.panel {
+  position: relative;
+  display: flex;
+  width: min(100%, 22.5rem);
+  min-height: 0;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  isolation: isolate;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-control) + 16px);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.panelInner {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: 84px 104px 170px;
+  gap: 8px;
+}
+
+.slot {
+  position: relative;
+  min-width: 0;
+}
+
+.slot[data-wide] {
+  grid-column: 1 / -1;
+}
+
+.tileSurface {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(var(--radius-control) + 8px);
+  background: var(--surface-muted);
+  transition: background-color var(--duration-standard) var(--ease-standard);
+}
+
+.tileSurface[data-active] {
+  background: var(--surface-muted);
+}
+
+.tileMain {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 12px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+}
+
+.tileMain[data-wide] {
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: var(--space-3);
+  padding-right: 56px;
+}
+
+.tileMain:active {
+  background: color-mix(in oklab, var(--foreground) 4%, transparent);
+}
+
+.tileIcon {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-resting);
+  transition: background-color var(--duration-standard) var(--ease-standard),
+    color var(--duration-standard) var(--ease-standard);
+}
+
+.tileIcon[data-active] {
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.textSizeGlyph {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.meterTrailing {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+
+.tileText {
+  display: grid;
+  width: 100%;
+  min-width: 0;
+  gap: 1px;
+}
+
+.tileTitle {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tileStatus {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tileExpand {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  place-items: center;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-spring) var(--ease-spring);
+}
+
+.tileExpand[data-wide] {
+  top: 50%;
+  right: 14px;
+  translate: 0 -50%;
+}
+
+.tileExpand:active {
+  background: color-mix(in oklab, var(--foreground) 8%, transparent);
+  transform: scale(var(--press-scale-icon, 0.97));
+}
+
+.peopleTile {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 14px;
+  border-radius: var(--radius-panel);
+  background: var(--surface-muted);
+}
+
+.avatars {
+  display: flex;
+  flex: none;
+  margin-left: auto;
+}
+
+.avatars img {
+  width: 28px;
+  height: 28px;
+  border: 2px solid var(--surface-muted);
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.avatars img + img {
+  margin-left: -8px;
+}
+
+.channels {
+  display: grid;
+  padding-top: var(--space-1);
+  border-top: 1px solid var(--border-subtle);
+  transition: opacity var(--duration-standard) var(--ease-standard);
+}
+
+.channelHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 4px 4px 2px;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.channelCount {
+  margin-left: auto;
+  color: var(--text-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.channelRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 6px 4px;
+}
+
+.channelText {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+}
+
+.channelLabel {
+  overflow: hidden;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.channelDescription {
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.switch {
+  position: relative;
+  display: flex;
+  width: 40px;
+  height: 24px;
+  flex: none;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 3px;
+  isolation: isolate;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--control-track);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.switch::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--control-on);
+  content: "";
+  opacity: 0;
+  transition: opacity var(--duration-standard) var(--ease-standard);
+}
+
+.switch[data-on]::before {
+  opacity: 1;
+}
+
+.switchThumb {
+  display: block;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  border-radius: var(--radius-pill);
+  background: var(--control-thumb);
+  box-shadow: var(--control-thumb-shadow);
+  transition: transform var(--duration-standard) var(--ease-spring),
+    background-color var(--duration-standard) var(--ease-standard);
+}
+
+.switch[data-on] .switchThumb {
+  background: var(--control-thumb-on);
+  transform: translateX(16px);
+}
+
+.scrim {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+  background: color-mix(in oklab, var(--surface-raised) 55%, transparent);
+  cursor: pointer;
+}
+
+.detail {
+  position: absolute;
+  z-index: 2;
+  inset: 8px;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background: var(--surface-muted);
+}
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 12px 12px 4px 14px;
+}
+
+.detailIcon {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  flex: none;
+  place-items: center;
+  border-radius: var(--radius-pill);
+  background: var(--accent-subtle);
+  color: var(--accent-strong);
+}
+
+.back {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  box-shadow: none;
+  cursor: pointer;
+  place-items: center;
+  transition: color var(--duration-fast) var(--ease-standard),
+    scale var(--duration-fast) var(--ease-standard);
+}
+
+.back:active {
+  scale: var(--press-scale-icon, 0.94);
+}
+
+.detailTitle {
+  flex: 1;
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: var(--leading-body);
+}
+
+.detailBody {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: 8px 14px 14px;
+}
+
+.modes {
+  position: relative;
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  padding: 3px;
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.mode {
+  display: inline-flex;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: inherit;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.mode[aria-checked="true"] {
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow-resting);
+}
+
+.mode svg {
+  flex: none;
+}
+
+.mode span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modeNote {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  text-align: center;
+}
+
+.dialWrap {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  margin-top: var(--space-1);
+}
+
+.dial {
+  position: relative;
+  width: 164px;
+  height: 164px;
+  flex: none;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.dial:active,
+.dial[data-dragging] {
+  cursor: grabbing;
+}
+
+.dial:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--focus-outline) 48%, transparent);
+  border-radius: var(--radius-pill);
+}
+
+.dial[data-pointer]:focus-visible,
+.meterTrack[data-pointer]:focus-visible {
+  box-shadow: none;
+}
+
+.dialSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.dialTick {
+  stroke: color-mix(in oklab, var(--foreground) 16%, transparent);
+  stroke-linecap: round;
+  stroke-width: 1.5;
+}
+
+.dialTick[data-major] {
+  stroke: color-mix(in oklab, var(--foreground) 36%, transparent);
+  stroke-width: 2;
+}
+
+.dialTrack {
+  fill: none;
+  stroke: color-mix(in oklab, var(--foreground) 8%, transparent);
+  stroke-width: 4;
+}
+
+.dialArc {
+  fill: none;
+  stroke: var(--foreground);
+  stroke-linecap: round;
+  stroke-width: 4;
+}
+
+.dialArm {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform-origin: 50% 50%;
+  transition: transform var(--duration-standard) var(--ease-spring);
+}
+
+.dialKnob {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  width: 16px;
+  height: 16px;
+  box-sizing: border-box;
+  border: 3px solid var(--foreground);
+  border-radius: 50%;
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-raised);
+  translate: -50% 0;
+}
+
+.dialCenter {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 2px;
+  pointer-events: none;
+}
+
+.dialCount {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+  line-height: 1;
+}
+
+.dialUnit {
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  letter-spacing: var(--tracking-body);
+}
+
+.dialUntil {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.dialPresets {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 5px;
+}
+
+.dialPreset {
+  height: 28px;
+  padding: 0 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.dialPreset[aria-pressed="true"] {
+  border-color: color-mix(in oklab, var(--accent) 32%, transparent);
+  background: color-mix(in oklab, var(--accent) 10%, transparent);
+  color: var(--accent);
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  height: var(--control-height-md);
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-control);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  letter-spacing: inherit;
+  white-space: nowrap;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-spring) var(--ease-spring);
+}
+
+.primary {
+  border: 1px solid var(--foreground);
+  background: var(--foreground);
+  color: var(--background);
+}
+
+.secondary {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.primary:active,
+.secondary:active {
+  transform: scale(var(--press-scale, 0.97));
+}
+
+.detailPeople {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+.detailPeople .avatars {
+  margin-left: 0;
+}
+
+.detailLead {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+}
+
+.meters {
+  grid-column: 1 / -1;
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 8px;
+  padding: 4px 6px 6px;
+}
+
+.meter {
+  display: grid;
+  gap: var(--space-2);
+  padding-top: var(--space-2);
+}
+
+.meters .meter {
+  padding-top: 0;
+}
+
+.meterHead {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.meterIcon {
+  display: grid;
+  place-items: center;
+  color: var(--foreground);
+}
+
+.meterLabel {
+  flex: 1;
+  min-width: 0;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+}
+
+.meterValue {
+  min-width: 5ch;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.meterTrack {
+  position: relative;
+  height: 30px;
+  border-radius: var(--radius-sm);
+  cursor: ew-resize;
+  touch-action: pan-y;
+  transition: transform var(--duration-fast) var(--ease-standard);
+}
+
+.meterTrack[data-dragging] {
+  transform: none;
+}
+
+.meterTrack:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 2px color-mix(in oklab, var(--focus-outline) 48%, transparent);
+  border-radius: var(--radius-sm);
+}
+
+.segments {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  gap: 3px;
+  pointer-events: none;
+  transition: transform var(--duration-considered) var(--ease-spring);
+}
+
+.segments > span {
+  flex: 1;
+  border-radius: 2px;
+  background: color-mix(in oklab, var(--foreground) 11%, transparent);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.segments > span[data-fill] {
+  background: var(--foreground);
+}
+
+.toneRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+  font-size: var(--text-xs);
+}
+
+.toneLabel {
+  color: var(--text-muted);
+}
+
+.toneValue {
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.preview {
+  display: grid;
+  gap: 2px;
+  margin-top: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  background: var(--surface-raised);
+}
+
+.previewKicker {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-body);
+}
+
+.previewText {
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: calc(var(--text-lg) * var(--cc-preview-scale, 1));
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+.previewSub {
+  color: var(--text-secondary);
+  font-size: calc(var(--text-xs) * var(--cc-preview-scale, 1));
+  line-height: var(--leading-body);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .tileExpand:hover {
+    background: color-mix(in oklab, var(--foreground) 6%, transparent);
+    color: var(--foreground);
+  }
+
+  .back:hover {
+    opacity: 0.86;
+  }
+
+  .switch:not([data-on]):hover {
+    background: var(--control-track-hover);
+  }
+
+  .mode:hover:not([aria-checked="true"]) {
+    color: var(--foreground);
+  }
+
+  .dialPreset:hover {
+    background: var(--surface-raised);
+    color: var(--foreground);
+  }
+
+  .primary:hover {
+    background: color-mix(in oklab, var(--foreground) 88%, var(--background));
+    border-color: color-mix(in oklab, var(--foreground) 88%, var(--background));
+  }
+
+  .secondary:hover {
+    background: var(--surface-raised);
+    color: var(--foreground);
+  }
+}
+
+@media (max-width: 360px) {
+  .panel {
+    padding: 6px;
+  }
+
+  .grid {
+    gap: 6px;
+  }
+
+  .tileMain {
+    padding: 10px;
+  }
+
+  .tileExpand {
+    top: 6px;
+    right: 6px;
+  }
+
+  .tileExpand[data-wide] {
+    top: 50%;
+    right: 10px;
+  }
+
+  .dial {
+    width: 150px;
+    height: 150px;
+  }
+
+  .detailBody {
+    padding-inline: 10px;
+  }
+}
+
+@media (pointer: coarse) {
+  .tileExpand,
+  .back,
+  .mode,
+  .dialPreset,
+  .primary,
+  .secondary {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  .switch::after {
+    position: absolute;
+    inset: -10px -4px;
+    content: "";
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileSurface,
+  .tileIcon,
+  .tileExpand,
+  .tileMain,
+  .switch,
+  .switch::before,
+  .switchThumb,
+  .mode,
+  .dialArm,
+  .dialPreset,
+  .primary,
+  .secondary,
+  .segments,
+  .segments > span,
+  .meterTrack {
+    transition-duration: 0ms;
+  }
+
+  .tileExpand:active,
+  .primary:active,
+  .secondary:active {
+    transform: none;
+  }
+}

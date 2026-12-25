@@ -1,0 +1,18 @@
+.uiora-cb-demo-stage {
+  display: grid;
+  width: min(100%, 640px);
+  height: 400px;
+  place-items: center;
+  margin-inline: auto;
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.uiora-cb-demo-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+

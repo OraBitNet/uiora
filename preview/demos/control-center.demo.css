@@ -1,0 +1,17 @@
+.cc-demo {
+  display: grid;
+  width: min(100%, 360px);
+  justify-items: center;
+  gap: 0;
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.cc-demo-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: 0;
+}

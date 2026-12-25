@@ -2761,6 +2761,287 @@ export const registry: RegistryItem[] = [
       "悬停时应该显得有活力的区块标题、首屏标题与字标，以及成功后调用 play() 的庆祝时刻。进行中的工作用 text-shimmer；正文与长标题不要用。",
   },
   {
+    name: "action-morph",
+    preview: { strategy: "isolated" },
+    title: "Action Morph",
+    description:
+      "Floating button that morphs into a quick-action menu, then an inline form, and back with a check.",
+    descriptionZh:
+      "悬浮按钮依次形变为快捷操作菜单、内联表单，并以勾选结束返回。",
+    type: "registry:ui",
+    status: "beta",
+    category: "按钮",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("action-morph"),
+    whenToUse:
+      "Quick capture of tasks, notes, or comments without leaving the page, with a few frequent create actions behind one persistent button. Use `feedback-morph` for a feedback form and `split-button` when the actions never need a form.",
+    whenToUseZh:
+      "不离开页面即可快速记录任务、笔记或评论，并把少量常用创建动作收在一个常驻按钮后。反馈表单用 feedback-morph；动作不需要表单时用 split-button。",
+  },
+  {
+    name: "activity-rings",
+    title: "Activity Rings",
+    description:
+      "Daily goals as concentric tick rings that sweep, count up, and trace a second lap past 100%.",
+    descriptionZh:
+      "每日目标以同心刻度环呈现，扫过、计数，并在超过 100% 后沿内缘再走一圈。",
+    type: "registry:ui",
+    status: "beta",
+    category: "图表",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("activity-rings"),
+    whenToUse:
+      "Daily goals that fill up and can be exceeded, such as move, exercise, and stand, or habit dashboards with a week picker. Use `progress` or `gauge` for a single value and `activity-heatmap` for streaks across many weeks.",
+    whenToUseZh:
+      "会填满且可以超额完成的每日目标，如活动、锻炼与站立，或带周选择器的习惯面板。单个数值用 progress 或 gauge；跨多周的连续记录用 activity-heatmap。",
+  },
+  {
+    name: "black-hole",
+    preview: { strategy: "isolated" },
+    title: "Black Hole",
+    description:
+      "Delete transition that pulls selected items into a singularity while the rest of the list bends, then spins them back out on undo.",
+    descriptionZh:
+      "删除过渡：把选中项拉入奇点，其余列表随之弯折；撤销时再旋转着吐回原位。",
+    type: "registry:ui",
+    status: "beta",
+    category: "媒体",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("black-hole"),
+    whenToUse:
+      "Deleting or archiving a handful of selected rows, cards, or files where a moment of drama is welcome and undo is offered. Avoid high-frequency deletes, irreversible actions without undo, and very long scrolling lists.",
+    whenToUseZh:
+      "删除或归档少量选中的行、卡片或文件，并且提供撤销时使用。高频删除、没有撤销的不可逆动作、以及很长的滚动列表不要用。",
+  },
+  {
+    name: "booking-pill",
+    preview: { strategy: "isolated" },
+    title: "Booking Pill",
+    description:
+      "One pill that reshapes through party size, date, time, and a booking ticket.",
+    descriptionZh:
+      "一个胶囊控件依次形变为人数、日期、时间与预订票据。",
+    type: "registry:ui",
+    status: "beta",
+    category: "选择器",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("booking-pill"),
+    whenToUse:
+      "Venue or service pages where booking a table or slot is the one action people came for, especially mobile-first flows that walk through party size, date, time, and confirm in one surface. Use `date-reel` when the date is the only decision and a full calendar needs to show availability.",
+    whenToUseZh:
+      "场馆或服务页面中，预订桌位或时段是用户此行的主要动作，尤其是移动优先的单面流程：人数、日期、时间与确认都在同一个控件内完成。只需要选日期并查看整月可用性时用 date-reel。",
+  },
+  {
+    name: "branch-graph",
+    preview: { strategy: "isolated" },
+    title: "Branch Graph",
+    description:
+      "Git commit graph with colored branch lanes, merging edges, rebase lifts, and a strategy picker that previews the resulting main.",
+    descriptionZh:
+      "Git 提交图：彩色分支车道、合并连线、rebase 抬升，以及预览 main 结果的策略选择器。",
+    type: "registry:ui",
+    status: "beta",
+    category: "图表",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("branch-graph"),
+    whenToUse:
+      "A merge strategy picker in a code review or pull request screen, or a commit history panel in a developer tool with hover details and keyboard browsing. Use `timeline` for non-git event history and a plain diff for large file review.",
+    whenToUseZh:
+      "代码评审或拉取请求页中的合并策略选择器，或开发者工具里的提交历史面板，支持悬停详情与键盘浏览。非 Git 的事件历史用 timeline；大型文件评审用普通 diff。",
+  },
+  {
+    name: "card-mirror-form",
+    preview: { strategy: "isolated" },
+    title: "Card Mirror Form",
+    description:
+      "Payment form that mirrors typing onto a realistic tilting card, flips for the security code, and wipes in each card brand.",
+    descriptionZh:
+      "支付表单：输入实时映射到可倾斜的拟真卡片，聚焦安全码时翻面，并按卡组织切换材质。",
+    type: "registry:ui",
+    status: "beta",
+    category: "文本输入",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("card-mirror-form"),
+    whenToUse:
+      "A consumer checkout, subscription upgrade, or add-payment-method screen where a memorable, tactile card entry builds trust. Use hosted fields when PCI scope must stay off the page and `checkout-summary` for a full order review.",
+    whenToUseZh:
+      "消费级结账、订阅升级或添加支付方式页面，需要可记忆的触感式卡输入来建立信任。必须把 PCI 范围留在页面之外时用支付服务商的托管字段；完整订单复核对账用 checkout-summary。",
+  },
+  {
+    name: "card-to-article",
+    preview: { strategy: "isolated" },
+    title: "Card to Article",
+    description:
+      "Story cards that open into full articles with one seamless morph and shrink back into their exact slot.",
+    descriptionZh:
+      "故事卡片以无缝形变展开为完整文章，关闭时缩回原来的位置。",
+    type: "registry:ui",
+    status: "beta",
+    category: "媒体",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("card-to-article"),
+    whenToUse:
+      "Blogs, journals, and changelogs where each entry has a strong image, or case study and portfolio grids. Use `expandable-card` for a small inline reveal and `lightbox-gallery` for photos without article copy.",
+    whenToUseZh:
+      "每条内容都有强图片的博客、日志与更新记录，或案例研究与作品集网格。小范围就地展开用 expandable-card；只有照片、没有文章正文时用 lightbox-gallery。",
+  },
+  {
+    name: "celebrate-button",
+    title: "Celebrate Button",
+    description:
+      "Button that bursts confetti from its own edges on success while the label morphs to done.",
+    descriptionZh:
+      "成功时从按钮自身边缘喷出彩纸，同时标签形变为完成状态的按钮。",
+    type: "registry:ui",
+    status: "beta",
+    category: "按钮",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("celebrate-button"),
+    whenToUse:
+      "A meaningful success such as publishing, sending, or completing a run where a short celebration is earned. Use `action-swap` for routine state changes and `confirm-morph` when the action needs confirmation first.",
+    whenToUseZh:
+      "发布、发送或完成一次运行等值得短暂庆祝的重要成功。日常状态切换用 action-swap；动作需要先确认时用 confirm-morph。",
+  },
+  {
+    name: "charge-session",
+    title: "Charge Session",
+    description:
+      "EV charging card where energy packets flow along the cable into a battery that fills to a draggable limit.",
+    descriptionZh:
+      "电动车充电卡片：能量包沿电缆流入电池，电池填充到可拖动的上限。",
+    type: "registry:ui",
+    status: "beta",
+    category: "图表",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("charge-session"),
+    whenToUse:
+      "An EV or device charging card that shows a live session, its rate, energy added, time to the limit, and cost. Use `usage-meter` for quotas without a physical charging narrative and `progress` for a generic single value.",
+    whenToUseZh:
+      "展示实时充电会话、功率、已充能量、到达上限的时间与费用的电动车或设备充电卡片。没有充电叙事的需求配额用 usage-meter；通用单值进度用 progress。",
+  },
+  {
+    name: "code-magic-move",
+    preview: { strategy: "isolated" },
+    title: "Code Magic Move",
+    description:
+      "Code block that glides unchanged tokens between versions, types in additions, and steps through changes.",
+    descriptionZh:
+      "代码块在不同版本间滑动未变化的 token、逐字输入新增内容，并可逐步浏览变更。",
+    type: "registry:ui",
+    status: "beta",
+    category: "文本效果",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("code-magic-move"),
+    whenToUse:
+      "A docs page or landing section that teaches an API by building a snippet step by step, or a changelog that shows exactly what changed between versions. Use `code-block` for a single copyable snippet and a proper diff view for large files.",
+    whenToUseZh:
+      "通过逐步构建代码片段来教授 API 的文档或落地页，或精确展示版本差异的更新日志。单段可复制的代码用 code-block；大型文件用正式的 diff 视图。",
+  },
+  {
+    name: "control-center",
+    preview: { strategy: "isolated" },
+    title: "Control Center",
+    description:
+      "Workspace quick settings with tiles that morph into detail, a duration dial, and rubber-banded meters.",
+    descriptionZh:
+      "工作区快捷设置：磁贴形变为详情、时长表盘与带橡皮筋回弹的滑杆。",
+    type: "registry:ui",
+    status: "beta",
+    category: "设置",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("control-center"),
+    whenToUse:
+      "A compact workspace settings surface for focus modes, sound, display size, people, and channel toggles that should stay one tap away. Use `settings-page` for a full preferences page and `segmented-control` for a single choice.",
+    whenToUseZh:
+      "紧凑的工作区设置面板：专注模式、声音、显示大小、成员与频道开关都应一键可达。完整偏好设置页用 settings-page；单一选择用 segmented-control。",
+  },
+  {
+    name: "cover-flow",
+    preview: { strategy: "isolated" },
+    title: "Cover Flow",
+    description:
+      "Depth rail of images you can throw, with soft grounded shadows, a quiet reflection, and keyboard browsing.",
+    descriptionZh:
+      "可甩动的景深图片轨道，带柔和落地阴影、安静倒影与键盘浏览。",
+    type: "registry:ui",
+    status: "beta",
+    category: "媒体",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("cover-flow"),
+    whenToUse:
+      "A visual collection such as albums, photos, or covers where a depth rail makes browsing feel physical. Use `carousel` for flat slides and `product-gallery` when thumbnails and variants matter more than depth.",
+    whenToUseZh:
+      "专辑、照片或封面等图片集合，用景深轨道让浏览更有实体感。平面轮播用 carousel；缩略图与款式比景深更重要时用 product-gallery。",
+  },
+  {
+    name: "cursor-trail-draw",
+    preview: { strategy: "isolated" },
+    title: "Cursor Trail Draw",
+    description:
+      "Whiteboard where pressure-shaped ink snaps to clean shapes, a laser trail fades, and full keyboard drawing works.",
+    descriptionZh:
+      "白板：随压力成形的墨迹吸附为干净图形，激光笔留下渐隐轨迹，并支持完整键盘绘图。",
+    type: "registry:ui",
+    status: "beta",
+    category: "手势",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("cursor-trail-draw"),
+    whenToUse:
+      "A design review, planning, or teaching tool where people sketch boxes, flows, and circles quickly and want them tidy, or a landing page that lets visitors try sketching. Use `signature-pad` for signatures and a full canvas editor when selection, text, layers, or zoom are needed.",
+    whenToUseZh:
+      "设计评审、规划或教学工具中，人们快速画方框、流程与圆圈并希望它们整洁，或让访客直接试用绘图的落地页。签名用 signature-pad；需要选择、文本、图层或缩放时用完整画布编辑器。",
+  },
+  {
+    name: "data-flow",
+    title: "Data Flow",
+    description:
+      "Data flow illustration with sources, a live processing core, destinations, and packets travelling along curved paths.",
+    descriptionZh:
+      "数据流示意图：源、带实时计数的处理核心、目的地，以及沿曲线路径传输的数据包。",
+    type: "registry:ui",
+    status: "beta",
+    category: "图表",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("data-flow"),
+    whenToUse:
+      "An integration or pipeline overview where people should understand how sources feed a processor and where the results go. Use `sankey-flow` when quantities split and merge and `branch-graph` for commit history.",
+    whenToUseZh:
+      "需要说明数据源如何进入处理器、结果流向何处的集成或管道概览。数量分流与合并用 sankey-flow；提交历史用 branch-graph。",
+  },
+  {
+    name: "date-reel",
+    preview: { strategy: "isolated" },
+    title: "Date Reel",
+    description:
+      "3D wheel date and time picker with momentum scrolling, snapping, curved perspective, presets, and full keyboard support.",
+    descriptionZh:
+      "3D 滚轮日期时间选择器：惯性滚动、吸附、弯曲透视、预设与完整键盘支持。",
+    type: "registry:ui",
+    status: "beta",
+    category: "选择器",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
+    files: ui("date-reel"),
+    whenToUse:
+      "Scheduling a send, reminder, or post where a phone-style wheel is familiar and faster than a calendar grid, and birthdays far from today. Use `date-picker` or `date-range-picker` when a whole month or a range must be visible, and `time-picker` for a compact field in a dense form.",
+    whenToUseZh:
+      "安排发送、提醒或发布时，手机式滚轮比日历网格更熟悉也更快速；也适合与今天相距很远的生日。需要看到整月或选择范围时用 date-picker 或 date-range-picker；密集表单中的紧凑时间字段用 time-picker。",
+  },
+  {
     name: "otp-input",
     preview: { strategy: "isolated" },
     title: "OTP Input",

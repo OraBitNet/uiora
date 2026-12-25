@@ -1,0 +1,188 @@
+{
+  "id": "2026-12-24",
+  "date": "2026-12-24",
+  "summary": "新增 15 个交互与动效组件：快捷操作、目标圆环、黑洞删除、预订胶囊、提交图、卡片镜像表单、卡片到文章、庆祝按钮、充电会话、代码魔法移动、控制中心、封面流、白板绘制、数据流与日期滚轮。",
+  "contentHash": null,
+  "changes": [
+    {
+      "item": "action-morph",
+      "kind": "component",
+      "type": "added",
+      "title": "快捷操作形变",
+      "body": "悬浮按钮依次形变为快捷菜单、内联表单与勾选结果，支持键盘逐步返回。",
+      "action": "none",
+      "files": [
+        "registry/uiora/action-morph/action-morph.module.css",
+        "registry/uiora/action-morph/action-morph.tsx"
+      ]
+    },
+    {
+      "item": "activity-rings",
+      "kind": "component",
+      "type": "added",
+      "title": "活动目标圆环",
+      "body": "每日目标以同心刻度环扫过与计数，超过 100% 沿内缘再走一圈，并带周选择器。",
+      "action": "none",
+      "files": [
+        "registry/uiora/activity-rings/activity-rings.module.css",
+        "registry/uiora/activity-rings/activity-rings.tsx"
+      ]
+    },
+    {
+      "item": "black-hole",
+      "kind": "component",
+      "type": "added",
+      "title": "黑洞删除过渡",
+      "body": "把选中项沿螺旋拉入奇点，其余内容随之弯折，撤销时反向吐出并恢复原位。",
+      "action": "none",
+      "files": [
+        "registry/uiora/black-hole/black-hole.module.css",
+        "registry/uiora/black-hole/black-hole.tsx"
+      ]
+    },
+    {
+      "item": "booking-pill",
+      "kind": "component",
+      "type": "added",
+      "title": "预订胶囊",
+      "body": "单个胶囊依次形变人数、日期、时间与票据，日期条支持拖拽、惯性吸附与键盘浏览。",
+      "action": "none",
+      "files": [
+        "registry/uiora/booking-pill/booking-pill.module.css",
+        "registry/uiora/booking-pill/booking-pill.tsx"
+      ]
+    },
+    {
+      "item": "branch-graph",
+      "kind": "component",
+      "type": "added",
+      "title": "分支提交图",
+      "body": "彩色分支车道、合并连线与 rebase 抬升，策略选择器实时预览合并后的 main。",
+      "action": "none",
+      "files": [
+        "registry/uiora/branch-graph/branch-graph.module.css",
+        "registry/uiora/branch-graph/branch-graph.tsx"
+      ]
+    },
+    {
+      "item": "card-mirror-form",
+      "kind": "component",
+      "type": "added",
+      "title": "卡片镜像表单",
+      "body": "支付输入实时映射到可倾斜的拟真卡片，聚焦安全码时翻面，并按卡组织切换材质与排版。",
+      "action": "none",
+      "files": [
+        "registry/uiora/card-mirror-form/card-mirror-form.module.css",
+        "registry/uiora/card-mirror-form/card-mirror-form.tsx"
+      ]
+    },
+    {
+      "item": "card-to-article",
+      "kind": "component",
+      "type": "added",
+      "title": "卡片展开文章",
+      "body": "故事卡片以共享元素形变展开为完整文章，关闭时缩回原来的位置。",
+      "action": "none",
+      "files": [
+        "registry/uiora/card-to-article/card-to-article.module.css",
+        "registry/uiora/card-to-article/card-to-article.tsx"
+      ]
+    },
+    {
+      "item": "celebrate-button",
+      "kind": "component",
+      "type": "added",
+      "title": "庆祝按钮",
+      "body": "成功时从按钮自身边缘喷出彩纸，同时标签形变为完成状态，并提供冷却与自动复位。",
+      "action": "none",
+      "files": [
+        "registry/uiora/celebrate-button/celebrate-button.module.css",
+        "registry/uiora/celebrate-button/celebrate-button.tsx"
+      ]
+    },
+    {
+      "item": "charge-session",
+      "kind": "component",
+      "type": "added",
+      "title": "充电会话卡片",
+      "body": "能量包沿电缆流入电池，电池填充到可拖动上限，并给出功率、能量、时间与费用。",
+      "action": "none",
+      "files": [
+        "registry/uiora/charge-session/charge-session.module.css",
+        "registry/uiora/charge-session/charge-session.tsx"
+      ]
+    },
+    {
+      "item": "code-magic-move",
+      "kind": "component",
+      "type": "added",
+      "title": "代码魔法移动",
+      "body": "代码块在版本之间滑动未变化的 token、逐字输入新增内容，并支持自动播放、拖拽与键盘逐步浏览。",
+      "action": "none",
+      "files": [
+        "registry/uiora/code-magic-move/code-magic-move.module.css",
+        "registry/uiora/code-magic-move/code-magic-move.tsx"
+      ]
+    },
+    {
+      "item": "control-center",
+      "kind": "component",
+      "type": "added",
+      "title": "控制中心",
+      "body": "工作区快捷设置：磁贴形变为详情、专注时长表盘、音量与显示大小滑杆、成员与频道开关。",
+      "action": "none",
+      "files": [
+        "registry/uiora/control-center/control-center.module.css",
+        "registry/uiora/control-center/control-center.tsx"
+      ]
+    },
+    {
+      "item": "cover-flow",
+      "kind": "component",
+      "type": "added",
+      "title": "封面流",
+      "body": "可甩动的景深图片轨道，带落地阴影、安静倒影、吸附与键盘浏览。",
+      "action": "none",
+      "files": [
+        "registry/uiora/cover-flow/cover-flow.module.css",
+        "registry/uiora/cover-flow/cover-flow.tsx"
+      ]
+    },
+    {
+      "item": "cursor-trail-draw",
+      "kind": "component",
+      "type": "added",
+      "title": "光标轨迹白板",
+      "body": "随压力成形的墨迹、吸附为干净图形的识别、渐隐激光轨迹与完整键盘绘制。",
+      "action": "none",
+      "files": [
+        "registry/uiora/cursor-trail-draw/cursor-trail-draw.module.css",
+        "registry/uiora/cursor-trail-draw/cursor-trail-draw.tsx"
+      ]
+    },
+    {
+      "item": "data-flow",
+      "kind": "component",
+      "type": "added",
+      "title": "数据流示意",
+      "body": "数据源汇入带实时计数的处理核心，再分发到目的地，数据包沿曲线路径流动。",
+      "action": "none",
+      "files": [
+        "registry/uiora/data-flow/data-flow.module.css",
+        "registry/uiora/data-flow/data-flow.tsx"
+      ]
+    },
+    {
+      "item": "date-reel",
+      "kind": "component",
+      "type": "added",
+      "title": "日期滚轮",
+      "body": "3D 鼓形日期时间滚轮：惯性滚动、吸附、弯曲透视、预设与完整键盘操作。",
+      "action": "none",
+      "files": [
+        "registry/uiora/date-reel/date-reel.module.css",
+        "registry/uiora/date-reel/date-reel.tsx"
+      ]
+    }
+  ]
+}

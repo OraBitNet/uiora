@@ -1,0 +1,10 @@
+.uiora-bp-demo-stage {
+  display: grid;
+  width: min(100%, 640px);
+  height: 400px;
+  place-items: end center;
+  margin-inline: auto;
+  padding-bottom: 32px;
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}

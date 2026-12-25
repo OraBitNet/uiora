@@ -1,0 +1,194 @@
+.uiora-am-demo {
+  display: grid;
+  width: min(100%, 560px);
+  justify-items: center;
+  gap: var(--space-4);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.uiora-am-demo-stage {
+  position: relative;
+  display: flex;
+  width: 100%;
+  min-height: 352px;
+  flex-direction: column;
+  overflow: clip;
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.uiora-am-demo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 20px 20px 12px;
+}
+
+.uiora-am-demo-heading {
+  margin: 0;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+}
+
+.uiora-am-demo-count {
+  display: inline-flex;
+  gap: 3px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.uiora-am-demo-number {
+  color: var(--foreground);
+  font-variant-numeric: tabular-nums;
+}
+
+.uiora-am-demo-list {
+  display: grid;
+  flex: 1;
+  align-content: start;
+  margin: 0;
+  padding: 0 12px 96px;
+  list-style: none;
+}
+
+.uiora-am-demo-row {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--border-subtle);
+  font-size: var(--text-sm);
+}
+
+.uiora-am-demo-check {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  padding: 0;
+  background: var(--surface);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+
+.uiora-am-demo-check::after {
+  width: 8px;
+  height: 4px;
+  border-bottom: 1.5px solid var(--accent-foreground);
+  border-left: 1.5px solid var(--accent-foreground);
+  content: "";
+  opacity: 0;
+  transform: translateY(-1px) rotate(-45deg) scale(0.65);
+  transition: opacity var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-spring);
+}
+
+.uiora-am-demo-check:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.uiora-am-demo-check:checked::after {
+  opacity: 1;
+  transform: translateY(-1px) rotate(-45deg) scale(1);
+}
+
+.uiora-am-demo-check:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: 2px;
+}
+
+.uiora-am-demo-check:active {
+  transform: scale(0.92);
+}
+
+.uiora-am-demo-kind {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  flex: none;
+  place-items: center;
+  color: var(--text-secondary);
+}
+
+.uiora-am-demo-task {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.uiora-am-demo-row[data-done] .uiora-am-demo-task {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+.uiora-am-demo-meta {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.uiora-am-demo-corner {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+}
+
+.uiora-am-demo-controls {
+  display: flex;
+  justify-content: center;
+}
+
+.uiora-am-demo-segmented {
+  display: inline-flex;
+  margin: 0;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--surface-muted);
+}
+
+.uiora-am-demo-legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.uiora-am-demo-segmented button {
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: pointer;
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.uiora-am-demo-segmented button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-resting);
+}
+
+@media (max-width: 420px) {
+  .uiora-am-demo-head {
+    padding: 16px 16px 10px;
+  }
+}

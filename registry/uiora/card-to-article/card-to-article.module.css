@@ -1,0 +1,474 @@
+.root {
+  --cta-ratio: 1.33;
+  position: relative;
+  width: 100%;
+  min-width: 0;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  container-type: inline-size;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+@container (max-width: 520px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+}
+
+.slot {
+  position: relative;
+  min-width: 0;
+  border-radius: var(--radius-surface);
+}
+
+.cardButton {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-surface);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.cardButton:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.surface {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-resting);
+  transform-origin: 50% 50%;
+}
+
+.surface[data-view="card"] {
+  aspect-ratio: var(--cta-ratio);
+  border: 0;
+  border-radius: 14px;
+  transition: box-shadow var(--duration-standard) var(--ease-standard),
+    border-color var(--duration-standard) var(--ease-standard);
+}
+
+.surface[data-view="card"] .hero {
+  height: 100%;
+  border-radius: inherit;
+}
+
+.cardButton:hover .surface[data-view="card"] {
+  box-shadow: var(--shadow-raised);
+}
+
+.hero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--cta-ratio);
+  flex: none;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.image {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform var(--duration-slow) var(--ease-standard);
+}
+
+.cardButton:hover .hero .image {
+  transform: scale(1.025);
+}
+
+.imageFallback {
+  display: grid;
+  width: 100%;
+  height: 100%;
+  place-items: center;
+  color: var(--text-muted);
+  font-family: var(--font-display);
+  font-size: var(--text-5xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+}
+
+.heroScrim {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in oklab, var(--foreground) 12%, transparent);
+  box-shadow: inset 0 -1px 0 color-mix(in oklab, var(--foreground) 8%, transparent);
+  pointer-events: none;
+}
+
+.cardTag {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  left: 12px;
+  border-radius: var(--radius-pill);
+  padding: 5px 10px;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.cardOverlay {
+  position: absolute;
+  z-index: 2;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  gap: 2px;
+  padding: 16px 14px 14px;
+  background: color-mix(in oklab, var(--foreground) 30%, transparent);
+  color: var(--background);
+  pointer-events: none;
+}
+
+.cardOverlay .cardTitle {
+  color: var(--background);
+  font-family: var(--font-body);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  -webkit-line-clamp: 2;
+}
+
+.cardOverlay .cardMeta {
+  margin: 0;
+  color: color-mix(in oklab, var(--background) 78%, transparent);
+  font-size: var(--text-xs);
+}
+
+.cardCopy {
+  display: grid;
+  min-width: 0;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-4) var(--space-5);
+}
+
+.cardTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.cardExcerpt {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: var(--leading-body);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.cardMeta {
+  margin-top: 2px;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The sheet is the same surface after the morph: fixed proportions, its own scroll, and a reading progress bar. */
+.layer {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: color-mix(in oklab, var(--background) 55%, transparent);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(10px) saturate(1.08);
+  backdrop-filter: blur(10px) saturate(1.08);
+}
+
+.sheet {
+  position: absolute;
+  top: 24px;
+  left: 50%;
+  width: min(680px, calc(100vw - 32px));
+  height: calc(100dvh - 48px);
+  margin-left: calc(min(680px, calc(100vw - 32px)) / -2);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow-floating);
+  transform-origin: 50% 50%;
+}
+
+.sheet:focus-visible {
+  outline: none;
+}
+
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+.sheetHero {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--cta-ratio);
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.article {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-8) var(--space-12) var(--space-16);
+  color: var(--foreground);
+}
+
+.articleMeta {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-body);
+  text-transform: uppercase;
+}
+
+.articleTitle {
+  margin: 0;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: var(--text-4xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  text-wrap: balance;
+}
+
+.lead {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-lg);
+  line-height: var(--leading-body);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-3);
+  color: var(--text-secondary);
+  font-size: var(--text-base);
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.body > :first-child {
+  margin-top: var(--space-2);
+}
+
+.body > :last-child {
+  margin-bottom: 0;
+}
+
+.body p {
+  margin: 0;
+}
+
+.body h3 {
+  margin: var(--space-4) 0 0;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+.body blockquote {
+  margin: var(--space-4) 0;
+  padding-left: var(--space-4);
+  border-left: 2px solid var(--accent);
+  color: var(--foreground);
+  font-size: var(--text-xl);
+  line-height: var(--leading-body);
+}
+
+.body ul,
+.body ol {
+  margin: 0;
+  padding-left: var(--space-5);
+}
+
+.body img {
+  max-width: 100%;
+  border-radius: var(--radius-control);
+}
+
+.progress {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  pointer-events: none;
+  transform-origin: left center;
+  transition: transform var(--duration-fast) linear;
+}
+
+.close {
+  position: absolute;
+  z-index: 3;
+  top: 14px;
+  right: 14px;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-resting);
+  cursor: pointer;
+  place-items: center;
+  transition: background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-spring) var(--ease-spring);
+}
+
+.close:active {
+  transform: scale(var(--press-scale-icon, 0.97));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .close:hover {
+    background: var(--surface-muted);
+    color: var(--foreground);
+  }
+}
+
+.close:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.empty {
+  display: grid;
+  min-height: 16rem;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: var(--space-10);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  text-align: center;
+}
+
+.emptyMark {
+  display: grid;
+  width: var(--control-height-md);
+  height: var(--control-height-md);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  place-items: center;
+}
+
+.emptyTitle {
+  margin: 0;
+  color: var(--foreground);
+  font-size: var(--text-base);
+  font-weight: 500;
+}
+
+.emptyHint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 520px) {
+  .sheet {
+    top: 12px;
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 24px);
+    margin-left: calc((100vw - 16px) / -2);
+    border-radius: var(--radius-panel);
+  }
+
+  .article {
+    padding: var(--space-6) var(--space-5) var(--space-12);
+  }
+
+  .articleTitle {
+    font-size: var(--text-3xl);
+  }
+
+  .close {
+    top: 10px;
+    right: 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .surface[data-view="card"],
+  .image,
+  .close,
+  .progress {
+    transition-duration: 0ms;
+  }
+
+  .cardButton:hover .hero .image {
+    transform: none;
+  }
+}

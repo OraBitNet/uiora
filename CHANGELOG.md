@@ -11,6 +11,13 @@
 - `check:registry` 不再校验站点的 Props、可访问性与示例条目，改由 `uiora-web` 的 `check:content` 负责
 - 新增 `types/css.d.ts`，让 registry 源码在没有 Next.js 类型注入时可独立 typecheck
 
+## 2026-12-24
+
+### Added
+
+- 十五个交互与动效组件：Action Morph、Activity Rings、Black Hole、Booking Pill、Branch Graph、Card Mirror Form、Card to Article、Celebrate Button、Charge Session、Code Magic Move、Control Center、Cover Flow、Cursor Trail Draw、Data Flow、Date Reel
+- 对应预览演示与可复制完整示例，覆盖浅色、深色、390px、键盘与 reduced motion
+
 ### Added
 
 - 十个按钮组件：Action Button、Split Button、Button Group、Floating Button Group、Expanding Button Group、Copy Button、Confirm Morph、Hold to Confirm、Action Swap、Icon Morph
