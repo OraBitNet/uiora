@@ -15,7 +15,7 @@
 
 ### Added
 
-- 十四个交互与动效组件：Action Morph、Activity Rings、Booking Pill、Branch Graph、Card Mirror Form、Card to Article、Celebrate Button、Charge Session、Code Magic Move、Control Center、Cover Flow、Cursor Trail Draw、Data Flow、Date Reel
+- 十三个交互与动效组件：Action Morph、Activity Rings、Booking Pill、Branch Graph、Card Mirror Form、Card to Article、Celebrate Button、Code Magic Move、Control Center、Cover Flow、Cursor Trail Draw、Data Flow、Date Reel
 - 对应预览演示与可复制完整示例，覆盖浅色、深色、390px、键盘与 reduced motion
 
 ### Added

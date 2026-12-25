@@ -1,7 +1,7 @@
 {
   "id": "2026-12-24",
   "date": "2026-12-24",
-  "summary": "新增 14 个交互与动效组件：快捷操作、目标圆环、预订胶囊、提交图、卡片镜像表单、卡片到文章、庆祝按钮、充电会话、代码魔法移动、控制中心、封面流、白板绘制、数据流与日期滚轮。",
+  "summary": "新增 13 个交互与动效组件：快捷操作、目标圆环、预订胶囊、提交图、卡片镜像表单、卡片到文章、庆祝按钮、代码魔法移动、控制中心、封面流、白板绘制、数据流与日期滚轮。",
   "contentHash": null,
   "changes": [
     {
@@ -86,18 +86,6 @@
       "files": [
         "registry/uiora/celebrate-button/celebrate-button.module.css",
         "registry/uiora/celebrate-button/celebrate-button.tsx"
-      ]
-    },
-    {
-      "item": "charge-session",
-      "kind": "component",
-      "type": "added",
-      "title": "充电会话卡片",
-      "body": "能量包沿电缆流入电池，电池填充到可拖动上限，并给出功率、能量、时间与费用。",
-      "action": "none",
-      "files": [
-        "registry/uiora/charge-session/charge-session.module.css",
-        "registry/uiora/charge-session/charge-session.tsx"
       ]
     },
     {
