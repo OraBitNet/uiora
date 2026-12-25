@@ -4,7 +4,6 @@ import { axe } from "vitest-axe";
 import { describe, expect, it, vi } from "vitest";
 import { ActivityRings } from "../registry/uiora/activity-rings/activity-rings";
 import { BranchGraph } from "../registry/uiora/branch-graph/branch-graph";
-import { ChargeSession } from "../registry/uiora/charge-session/charge-session";
 import { DataFlow } from "../registry/uiora/data-flow/data-flow";
 import { setReducedMotion } from "./test-utils";
 
@@ -275,50 +274,8 @@ describe("data flow", () => {
   });
 });
 
-describe("charge session", () => {
-  it("exposes a named limit slider and pauses the session", async () => {
-    setReducedMotion(true);
-    const user = userEvent.setup();
-    const onLimitChange = vi.fn();
-    const onStateChange = vi.fn();
-    render(
-      <ChargeSession
-        title="Charging session"
-        location="North yard"
-        startCharge={18}
-        defaultLimit={80}
-        onLimitChange={onLimitChange}
-        onStateChange={onStateChange}
-      />,
-    );
-
-    expect(
-      screen.getByRole("group", { name: "Charging session" }),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByRole("heading", { name: "Charging session" }),
-    ).toBeInTheDocument();
-    const slider = screen.getByRole("slider", { name: "Charge limit" });
-    expect(slider).toHaveAttribute("aria-valuemin", "50");
-    expect(slider).toHaveAttribute("aria-valuemax", "100");
-    expect(slider).toHaveAttribute("aria-valuenow", "80");
-    expect(slider.getAttribute("aria-valuetext")).toMatch(/Charge limit 80%/);
-
-    slider.focus();
-    await user.keyboard("{ArrowRight}");
-    expect(onLimitChange).toHaveBeenLastCalledWith(81);
-    expect(slider).toHaveAttribute("aria-valuenow", "81");
-
-    await user.click(screen.getByRole("button", { name: "Stop charging" }));
-    expect(onStateChange).toHaveBeenLastCalledWith("paused");
-    expect(
-      screen.getByRole("button", { name: "Resume charging" }),
-    ).toBeInTheDocument();
-  });
-});
-
 describe("special wave 3 accessibility", () => {
-  it("has no axe violations across the four components", async () => {
+  it("has no axe violations across the three components", async () => {
     setReducedMotion(true);
     const { container } = render(
       <div>
@@ -344,7 +301,6 @@ describe("special wave 3 accessibility", () => {
           core={{ label: "Transform" }}
           caption="Records are routed to every destination."
         />
-        <ChargeSession title="Charging session" location="North yard" />
       </div>,
     );
 

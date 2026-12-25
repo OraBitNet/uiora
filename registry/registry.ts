@@ -2892,24 +2892,6 @@ export const registry: RegistryItem[] = [
       "发布、发送或完成一次运行等值得短暂庆祝的重要成功。日常状态切换用 action-swap；动作需要先确认时用 confirm-morph。",
   },
   {
-    name: "charge-session",
-    title: "Charge Session",
-    description:
-      "EV charging card where energy packets flow along the cable into a battery that fills to a draggable limit.",
-    descriptionZh:
-      "电动车充电卡片：能量包沿电缆流入电池，电池填充到可拖动的上限。",
-    type: "registry:ui",
-    status: "beta",
-    category: "图表",
-    dependencies: ["motion", "lucide-react"],
-    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
-    files: ui("charge-session"),
-    whenToUse:
-      "An EV or device charging card that shows a live session, its rate, energy added, time to the limit, and cost. Use `usage-meter` for quotas without a physical charging narrative and `progress` for a generic single value.",
-    whenToUseZh:
-      "展示实时充电会话、功率、已充能量、到达上限的时间与费用的电动车或设备充电卡片。没有充电叙事的需求配额用 usage-meter；通用单值进度用 progress。",
-  },
-  {
     name: "code-magic-move",
     preview: { strategy: "isolated" },
     title: "Code Magic Move",
