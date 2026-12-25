@@ -1,0 +1,18 @@
+.dr-demo {
+  display: grid;
+  width: 100%;
+  max-width: 520px;
+  gap: var(--space-3);
+  margin-inline: auto;
+}
+
+.dr-demo-note {
+  margin: 0;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+  text-align: center;
+}
+
+.dr-demo-note:empty { display: none; }
