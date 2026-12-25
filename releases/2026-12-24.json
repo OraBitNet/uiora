@@ -1,7 +1,7 @@
 {
   "id": "2026-12-24",
   "date": "2026-12-24",
-  "summary": "新增 15 个交互与动效组件：快捷操作、目标圆环、黑洞删除、预订胶囊、提交图、卡片镜像表单、卡片到文章、庆祝按钮、充电会话、代码魔法移动、控制中心、封面流、白板绘制、数据流与日期滚轮。",
+  "summary": "新增 14 个交互与动效组件：快捷操作、目标圆环、预订胶囊、提交图、卡片镜像表单、卡片到文章、庆祝按钮、充电会话、代码魔法移动、控制中心、封面流、白板绘制、数据流与日期滚轮。",
   "contentHash": null,
   "changes": [
     {
@@ -26,18 +26,6 @@
       "files": [
         "registry/uiora/activity-rings/activity-rings.module.css",
         "registry/uiora/activity-rings/activity-rings.tsx"
-      ]
-    },
-    {
-      "item": "black-hole",
-      "kind": "component",
-      "type": "added",
-      "title": "黑洞删除过渡",
-      "body": "把选中项沿螺旋拉入奇点，其余内容随之弯折，撤销时反向吐出并恢复原位。",
-      "action": "none",
-      "files": [
-        "registry/uiora/black-hole/black-hole.module.css",
-        "registry/uiora/black-hole/black-hole.tsx"
       ]
     },
     {

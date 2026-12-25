@@ -2798,25 +2798,6 @@ export const registry: RegistryItem[] = [
       "会填满且可以超额完成的每日目标，如活动、锻炼与站立，或带周选择器的习惯面板。单个数值用 progress 或 gauge；跨多周的连续记录用 activity-heatmap。",
   },
   {
-    name: "black-hole",
-    preview: { strategy: "isolated" },
-    title: "Black Hole",
-    description:
-      "Delete transition that pulls selected items into a singularity while the rest of the list bends, then spins them back out on undo.",
-    descriptionZh:
-      "删除过渡：把选中项拉入奇点，其余列表随之弯折；撤销时再旋转着吐回原位。",
-    type: "registry:ui",
-    status: "beta",
-    category: "媒体",
-    dependencies: ["motion"],
-    registryDependencies: ["@uiora/motion-tokens", "@uiora/cx"],
-    files: ui("black-hole"),
-    whenToUse:
-      "Deleting or archiving a handful of selected rows, cards, or files where a moment of drama is welcome and undo is offered. Avoid high-frequency deletes, irreversible actions without undo, and very long scrolling lists.",
-    whenToUseZh:
-      "删除或归档少量选中的行、卡片或文件，并且提供撤销时使用。高频删除、没有撤销的不可逆动作、以及很长的滚动列表不要用。",
-  },
-  {
     name: "booking-pill",
     preview: { strategy: "isolated" },
     title: "Booking Pill",
