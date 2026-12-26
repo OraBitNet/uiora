@@ -939,7 +939,7 @@ export const DateReel = React.forwardRef<HTMLDivElement, DateReelProps>(function
   if (mode !== "date") {
     visibleReels.push({ key: "hour", label: labels.hour, options: optionSets.hours, index: hourIndex, cyclic: true, valueText: hourText, introDelay: mode === "time" ? 0 : 55 });
     visibleReels.push({ key: "minute", label: labels.minute, options: optionSets.minutes, index: minuteIndex, cyclic: true, valueText: minuteText, introDelay: mode === "time" ? 55 : 110 });
-    if (hourCycle === 12) visibleReels.push({ key: "period", label: labels.period, options: optionSets.periods, index: periodIndex, cyclic: true, valueText: periodText, introDelay: mode === "time" ? 110 : 165 });
+    if (hourCycle === 12) visibleReels.push({ key: "period", label: labels.period, options: optionSets.periods, index: periodIndex, cyclic: false, valueText: periodText, introDelay: mode === "time" ? 110 : 165 });
   }
 
   const presetList = presets === false ? [] : (presets ?? defaultPresets(today)).map((preset) => {

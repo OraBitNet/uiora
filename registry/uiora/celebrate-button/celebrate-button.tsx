@@ -131,7 +131,10 @@ function edgePoint(width: number, height: number, random: () => number) {
     { cx: r, cy: height - r, start: Math.PI / 2 },
     { cx: r, cy: r, start: Math.PI },
   ];
-  const arc = Math.PI * r;
+  // Each corner is a quarter circle. Using a half-circle here skips the two
+  // corners on the left side of the button, which makes the burst look
+  // right-heavy.
+  const arc = (Math.PI * r) / 2;
   const index = Math.min(3, Math.floor(distance / Math.max(arc, 0.001)));
   const angle = corners[index].start + (distance - index * arc) / Math.max(r, 0.001);
   const nx = Math.cos(angle);

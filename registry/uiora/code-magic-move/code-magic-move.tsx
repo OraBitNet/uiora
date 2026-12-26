@@ -221,8 +221,12 @@ export function CodeMagicMove({
     const code = codeRef.current;
     if (!viewport || !code) return;
     const previous = previousRect.current;
+    // Measure the natural viewport box so its padding is included in the
+    // animated height. Measuring only the code content clips the last line
+    // while the height transition is running.
+    viewport.style.height = "auto";
     const nextTokens = measure();
-    const height = code.offsetHeight;
+    const height = viewport.scrollHeight;
     if (previous) {
       const pairs = pairTokens([...previous.tokens.values()].map(item => item.token), tokens);
       const newGhosts: Ghost[] = [];

@@ -141,15 +141,9 @@
 }
 
 .reel:focus-visible {
-  outline: var(--focus-outline-width) solid transparent;
-  outline-offset: -2px;
-  border-radius: var(--radius-sm);
-}
-
-.reel:focus-visible .window {
   outline: var(--focus-outline-width) solid var(--dr-accent);
-  outline-offset: -2px;
-  border-radius: var(--radius-control);
+  outline-offset: 2px;
+  border-radius: var(--radius-sm);
 }
 
 /* The hidden sizer is the widest entry in the column; every row shares its width, so the drums never jitter. */
