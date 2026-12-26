@@ -1,10 +1,10 @@
 "use client";
 
 import * as React from "react";
-import { X } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
-import { motionTokens } from "../lib/motion-tokens";
+import { Maximize2, Minimize2 } from "lucide-react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { cx } from "../lib/cx";
+import { motionTokens } from "../lib/motion-tokens";
 import styles from "./infinite-moodboard.module.css";
 
 export interface MoodboardPhoto {
@@ -29,26 +29,82 @@ export interface InfiniteMoodboardProps extends Omit<React.HTMLAttributes<HTMLDi
   style?: React.CSSProperties;
 }
 
-type Range = { minC: number; maxC: number; minR: number; maxR: number };
-type OpenPhoto = {
-  photo: MoodboardPhoto;
-  from: { x: number; y: number; width: number; height: number };
-  target: { width: number; height: number };
+type Rect = { x: number; y: number; w: number; h: number };
+
+type BoardCell = {
+  key: string;
+  col: number;
+  row: number;
+  photo: number;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  plane: number;
 };
 
-const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+type FocusState = {
+  cell: BoardCell;
+  from: Rect;
+  to: Rect;
+};
 
-function rangeFor(cameraX: number, cameraY: number, width: number, height: number, cell: number): Range {
-  return {
-    minC: Math.floor((0 - cameraX) / cell),
-    maxC: Math.ceil((width - cameraX) / cell) + 1,
-    minR: Math.floor((0 - cameraY) / cell),
-    maxR: Math.ceil((height - cameraY) / cell) + 1,
-  };
+type Camera = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  lagX: number;
+  lagY: number;
+  prevX: number;
+  prevY: number;
+  glideX: number;
+  glideY: number;
+  gliding: boolean;
+  scale: number;
+  scaleTarget: number;
+  anchorX: number;
+  anchorY: number;
+  zooming: boolean;
+};
+
+const PLANE_DEPTHS = [0.5, 0.8, 1.1];
+const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
+const mod = (value: number, divisor: number) => ((value % divisor) + divisor) % divisor;
+
+function hash(col: number, row: number, salt: number) {
+  let value = Math.imul(col, 0x165667b1) ^ Math.imul(row, 0x27d4eb2f) ^ Math.imul(salt, 0x85ebca77);
+  value = Math.imul(value ^ (value >>> 13), 0x4bf19f61);
+  return ((value ^ (value >>> 16)) >>> 0) / 0xffffffff;
 }
 
-function sameRange(a: Range, b: Range) {
-  return a.minC === b.minC && a.maxC === b.maxC && a.minR === b.minR && a.maxR === b.maxR;
+function createCell(
+  col: number,
+  row: number,
+  cell: number,
+  photos: MoodboardPhoto[],
+): BoardCell | null {
+  const count = photos.length;
+  if (!count) return null;
+  const photoIndex = mod(7 * col + row * (count === 18 ? 5 : 12), count);
+  const photo = photos[photoIndex];
+  if (!photo) return null;
+  const sizeFactor = 0.66 + 0.26 * hash(col, row, 1);
+  const fit = Math.min((cell * sizeFactor) / photo.width, (cell * sizeFactor) / photo.height);
+  const width = photo.width * fit;
+  const height = photo.height * fit;
+  const gap = 0.06 * cell;
+  return {
+    key: `${col}:${row}`,
+    col,
+    row,
+    photo: photoIndex,
+    x: col * cell + gap + (cell - width - gap * 2) * hash(col, row, 2),
+    y: row * cell + gap + (cell - height - gap * 2) * hash(col, row, 3),
+    w: width,
+    h: height,
+    plane: Math.min(PLANE_DEPTHS.length - 1, Math.floor(hash(col, row, 4) * PLANE_DEPTHS.length)),
+  };
 }
 
 export const InfiniteMoodboard = React.forwardRef<HTMLDivElement, InfiniteMoodboardProps>(
@@ -61,312 +117,690 @@ export const InfiniteMoodboard = React.forwardRef<HTMLDivElement, InfiniteMoodbo
       aspectRatio = "16 / 11",
       className,
       style,
+      onPointerDown,
+      onPointerMove,
+      onPointerUp,
+      onPointerCancel,
+      onKeyDown,
       ...props
     },
     ref,
   ) {
     const reduced = useReducedMotion() ?? false;
     const rootRef = React.useRef<HTMLDivElement>(null);
-    const layerRef = React.useRef<HTMLDivElement>(null);
-    const closeRef = React.useRef<HTMLButtonElement>(null);
-    const tileRefs = React.useRef(new Map<string, HTMLButtonElement>());
-    const [size, setSize] = React.useState({ width: 0, height: 0 });
-    const [range, setRange] = React.useState<Range>({ minC: -2, maxC: 3, minR: -2, maxR: 3 });
-    const [openPhoto, setOpenPhoto] = React.useState<OpenPhoto | null>(null);
-    const camera = React.useRef({ x: 0, y: 0, vx: 0, vy: 0 });
-    const drag = React.useRef<{
-      pointer: number;
-      startX: number;
-      startY: number;
-      cameraX: number;
-      cameraY: number;
-      samples: Array<{ t: number; x: number; y: number }>;
-      moved: boolean;
+    const planeRefs = React.useRef<Array<HTMLDivElement | null>>([]);
+    const planeTransforms = React.useRef<string[]>([]);
+    const drag = React.useRef({
+      id: -1,
+      startX: 0,
+      startY: 0,
+      lastX: 0,
+      lastY: 0,
+      moved: false,
+      samples: [] as Array<{ x: number; y: number; t: number }>,
+    });
+    const pointerPositions = React.useRef(new Map<number, { x: number; y: number }>());
+    const pinch = React.useRef<{
+      distance: number;
+      scale: number;
+      midX: number;
+      midY: number;
     } | null>(null);
+    const dragging = React.useRef(false);
     const frame = React.useRef(0);
-    const settleFrame = React.useRef(0);
-    const initialized = React.useRef(false);
-    const suppressClick = React.useRef(false);
-    const cell = cellSize ?? clamp(size.width / 4, 130, 240);
+    const zoomTimer = React.useRef(0);
+    const pendingZoom = React.useRef(1);
+    const cellCache = React.useRef<{
+      cell: number;
+      photos: MoodboardPhoto[];
+      map: Map<string, BoardCell>;
+    }>({ cell: 0, photos: [], map: new Map() });
+    const rangeKey = React.useRef("");
+    const camera = React.useRef<Camera>({
+      x: 0,
+      y: 0,
+      vx: 0,
+      vy: 0,
+      lagX: 0,
+      lagY: 0,
+      prevX: 0,
+      prevY: 0,
+      glideX: 0,
+      glideY: 0,
+      gliding: false,
+      scale: 1,
+      scaleTarget: 1,
+      anchorX: 0,
+      anchorY: 0,
+      zooming: false,
+    });
+
+    const [size, setSize] = React.useState({
+      width: Math.max(640, (cellSize ?? 160) * 4),
+      height: Math.max(480, (cellSize ?? 160) * 3),
+    });
+    const [zoom, setZoom] = React.useState(1);
+    const [board, setBoard] = React.useState<{ cells: BoardCell[]; center: string }>({
+      cells: [],
+      center: "",
+    });
+    const [selectedKey, setSelectedKey] = React.useState<string | null>(null);
+    const [focus, setFocus] = React.useState<FocusState | null>(null);
+    const [fullscreen, setFullscreen] = React.useState(false);
+    const [canFullscreen, setCanFullscreen] = React.useState(false);
+
+    const cell =
+      (cellSize ??
+        Math.round(
+          size.width < 560
+            ? Math.max(150, size.width / 2.3)
+            : Math.min(240, Math.max(130, size.width / 3.6)),
+        )) * zoom;
+
+    const config = React.useRef({
+      cell,
+      width: size.width,
+      height: size.height,
+      photos,
+      reduced,
+      focused: false,
+    });
+    config.current = {
+      cell,
+      width: size.width,
+      height: size.height,
+      photos,
+      reduced,
+      focused: Boolean(focus),
+    };
 
     React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
 
-    const applyCamera = React.useCallback((trail = false) => {
-      const node = layerRef.current;
-      if (!node) return;
-      node.style.transform = `translate3d(${camera.current.x}px, ${camera.current.y}px, 0)`;
-      if (!trail) return;
-      const tiles = node.querySelectorAll<HTMLElement>("[data-depth]");
-      const vx = camera.current.vx;
-      const vy = camera.current.vy;
-      for (const tile of tiles) {
-        const depth = Number(tile.dataset.depth ?? 0);
-        tile.style.setProperty("--trail-x", `${vx * depth * 0.04}px`);
-        tile.style.setProperty("--trail-y", `${vy * depth * 0.04}px`);
-      }
-    }, []);
-
-    const updateRange = React.useCallback(() => {
-      const width = size.width;
-      const height = size.height;
-      if (!width || !height || !cell) return;
-      const next = rangeFor(camera.current.x, camera.current.y, width, height, cell);
-      setRange((current) => (sameRange(current, next) ? current : next));
-    }, [cell, size.height, size.width]);
-
-    const stopMomentum = React.useCallback(() => {
-      camera.current.vx = 0;
-      camera.current.vy = 0;
-      if (frame.current) cancelAnimationFrame(frame.current);
-      frame.current = 0;
-    }, []);
-
     React.useLayoutEffect(() => {
-      const node = rootRef.current;
-      if (!node) return;
+      const element = rootRef.current;
+      if (!element) return;
       const measure = () => {
-        const rect = node.getBoundingClientRect();
-        const next = { width: rect.width, height: rect.height };
-        setSize(next);
-        if (!initialized.current && rect.width > 0) {
-          initialized.current = true;
-          const initialCell = cellSize ?? clamp(rect.width / 4, 130, 240);
-          camera.current.x = -initialCell * 1.5;
-          camera.current.y = -initialCell * 1.5;
-          applyCamera();
-          setRange(rangeFor(camera.current.x, camera.current.y, rect.width, rect.height, initialCell));
-        }
+        const rect = element.getBoundingClientRect();
+        const width = element.clientWidth || rect.width;
+        const height = element.clientHeight || rect.height;
+        if (!width || !height) return;
+        setSize((current) =>
+          current.width === width && current.height === height ? current : { width, height },
+        );
       };
       measure();
-      if (typeof ResizeObserver === "undefined") return;
-      const observer = new ResizeObserver(measure);
-      observer.observe(node);
-      return () => observer.disconnect();
-    }, [applyCamera, cellSize]);
-
-    React.useEffect(() => {
-      updateRange();
-      applyCamera();
-    }, [applyCamera, cell, updateRange]);
-
-    React.useEffect(() => () => {
-      if (frame.current) cancelAnimationFrame(frame.current);
-      if (settleFrame.current) cancelAnimationFrame(settleFrame.current);
+      const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+      observer?.observe(element);
+      return () => observer?.disconnect();
     }, []);
 
-    const momentum = React.useCallback(() => {
-      if (reduced) return;
-      if (frame.current) cancelAnimationFrame(frame.current);
-      const tick = () => {
-        const state = camera.current;
-        if (Math.abs(state.vx) < 0.02 && Math.abs(state.vy) < 0.02) {
-          state.vx = 0;
-          state.vy = 0;
-          applyCamera(false);
-          frame.current = 0;
-          return;
+    React.useEffect(() => {
+      if (typeof document === "undefined") return;
+      const update = () => setFullscreen(document.fullscreenElement === rootRef.current);
+      setCanFullscreen(Boolean(document.documentElement.requestFullscreen));
+      document.addEventListener("fullscreenchange", update);
+      return () => document.removeEventListener("fullscreenchange", update);
+    }, []);
+
+    const refresh = React.useCallback(() => {
+      const current = config.current;
+      const { width, height, photos: items, cell: gridCell } = current;
+      if (!width || !height || !items.length || !gridCell) return;
+      const cam = camera.current;
+      const minCol = Math.floor(cam.x / gridCell) - 1;
+      const maxCol = Math.floor((cam.x + width / cam.scale) / gridCell) + 1;
+      const minRow = Math.floor(cam.y / gridCell) - 1;
+      const maxRow = Math.floor((cam.y + height / cam.scale) / gridCell) + 1;
+      const nextRangeKey = `${minCol},${maxCol},${minRow},${maxRow},${gridCell},${items.length}`;
+      if (rangeKey.current === nextRangeKey) return;
+      rangeKey.current = nextRangeKey;
+
+      const cache = cellCache.current;
+      if (cache.cell !== gridCell || cache.photos !== items) {
+        cache.cell = gridCell;
+        cache.photos = items;
+        cache.map.clear();
+      }
+
+      const nextCells: BoardCell[] = [];
+      const nextMap = new Map<string, BoardCell>();
+      for (let row = minRow; row <= maxRow; row += 1) {
+        for (let col = minCol; col <= maxCol; col += 1) {
+          const key = `${col}:${row}`;
+          let next = cache.map.get(key);
+          if (!next) {
+            next = createCell(col, row, gridCell, items) ?? undefined;
+            if (next) cache.map.set(key, next);
+          }
+          if (next) {
+            nextCells.push(next);
+            nextMap.set(next.key, next);
+          }
         }
-        state.x += state.vx;
-        state.y += state.vy;
-        state.vx *= 0.93;
-        state.vy *= 0.93;
-        applyCamera(true);
-        updateRange();
-        frame.current = requestAnimationFrame(tick);
+      }
+      cache.map = nextMap;
+      setBoard({
+        cells: nextCells,
+        center: `${Math.floor((cam.x + width / 2 / cam.scale) / gridCell)}:${Math.floor(
+          (cam.y + height / 2 / cam.scale) / gridCell,
+        )}`,
+      });
+    }, []);
+
+    const applyPlanes = React.useCallback(() => {
+      const cam = camera.current;
+      const motionScale = reduced ? 0 : 1;
+      PLANE_DEPTHS.forEach((depth, index) => {
+        const node = planeRefs.current[index];
+        if (!node) return;
+        const lagX = clamp(-cam.lagX * depth * 1.6, -16, 16) * motionScale;
+        const lagY = clamp(-cam.lagY * depth * 1.6, -16, 16) * motionScale;
+        const transform = `translate3d(${(-cam.x * cam.scale + lagX).toFixed(2)}px, ${(
+          -cam.y * cam.scale +
+          lagY
+        ).toFixed(2)}px, 0) scale(${cam.scale.toFixed(4)})`;
+        if (planeTransforms.current[index] !== transform) {
+          planeTransforms.current[index] = transform;
+          node.style.transform = transform;
+        }
+      });
+    }, [reduced]);
+
+    const commitZoom = React.useCallback(() => {
+      window.clearTimeout(zoomTimer.current);
+      zoomTimer.current = window.setTimeout(() => {
+        const cam = camera.current;
+        if (cam.zooming || pinch.current || Math.abs(cam.scale - 1) < 0.001) return;
+        pendingZoom.current = cam.scale;
+        setZoom((current) => clamp(current * cam.scale, 0.6, 1.6));
+      }, 160);
+    }, []);
+
+    const scaleAround = React.useCallback((targetScale: number, anchorX: number, anchorY: number) => {
+      const cam = camera.current;
+      const nextScale = clamp(targetScale, 0.6 / zoom, 1.6 / zoom);
+      const worldX = cam.x + anchorX / cam.scale;
+      const worldY = cam.y + anchorY / cam.scale;
+      cam.scale = nextScale;
+      cam.x = worldX - anchorX / nextScale;
+      cam.y = worldY - anchorY / nextScale;
+      cam.prevX = cam.x;
+      cam.prevY = cam.y;
+    }, [zoom]);
+
+    const ensureTick = React.useCallback(() => {
+      if (frame.current) return;
+      let last = 0;
+      const tick = (now: number) => {
+        frame.current = 0;
+        const delta = last ? Math.min(48, now - last) : 16;
+        last = now;
+        const cam = camera.current;
+        let active = false;
+
+        if (cam.zooming) {
+          const factor = 1 - Math.exp(-delta / 70);
+          const next = cam.scale + (cam.scaleTarget - cam.scale) * factor;
+          if (Math.abs(cam.scaleTarget - next) < 0.002) {
+            scaleAround(cam.scaleTarget, cam.anchorX, cam.anchorY);
+            cam.zooming = false;
+            commitZoom();
+          } else {
+            scaleAround(next, cam.anchorX, cam.anchorY);
+            active = true;
+          }
+        }
+
+        if (cam.gliding) {
+          const factor = 1 - Math.exp(-delta / 80);
+          cam.x += (cam.glideX - cam.x) * factor;
+          cam.y += (cam.glideY - cam.y) * factor;
+          if (Math.hypot(cam.glideX - cam.x, cam.glideY - cam.y) < 0.3) {
+            cam.x = cam.glideX;
+            cam.y = cam.glideY;
+            cam.gliding = false;
+          } else {
+            active = true;
+          }
+        } else if (!dragging.current && (Math.abs(cam.vx) > 0.005 || Math.abs(cam.vy) > 0.005)) {
+          cam.x += cam.vx * delta;
+          cam.y += cam.vy * delta;
+          const damping = 0.9965 ** delta;
+          cam.vx *= damping;
+          cam.vy *= damping;
+          active = true;
+        } else if (!dragging.current) {
+          cam.vx = 0;
+          cam.vy = 0;
+        }
+
+        const velocityX = ((cam.x - cam.prevX) * cam.scale * 16) / delta;
+        const velocityY = ((cam.y - cam.prevY) * cam.scale * 16) / delta;
+        cam.prevX = cam.x;
+        cam.prevY = cam.y;
+        const lagFactor = 1 - Math.exp(-delta / 90);
+        cam.lagX += (velocityX - cam.lagX) * lagFactor;
+        cam.lagY += (velocityY - cam.lagY) * lagFactor;
+        if (Math.abs(cam.lagX) > 0.02 || Math.abs(cam.lagY) > 0.02) {
+          active = true;
+        } else {
+          cam.lagX = 0;
+          cam.lagY = 0;
+        }
+
+        refresh();
+        applyPlanes();
+        if (active || dragging.current) {
+          frame.current = requestAnimationFrame(tick);
+        }
       };
       frame.current = requestAnimationFrame(tick);
-    }, [applyCamera, reduced, updateRange]);
+    }, [applyPlanes, commitZoom, refresh, scaleAround]);
 
     React.useEffect(() => {
-      const node = rootRef.current;
-      if (!node) return;
-      const onWheel = (event: WheelEvent) => {
-        if (openPhoto) return;
-        event.preventDefault();
-        stopMomentum();
-        camera.current.x -= event.deltaX;
-        camera.current.y -= event.deltaY;
-        applyCamera(true);
-        updateRange();
-        window.clearTimeout(settleFrame.current);
-        settleFrame.current = window.setTimeout(() => {
-          camera.current.vx = 0;
-          camera.current.vy = 0;
-          applyCamera(false);
-        }, 80);
-      };
-      node.addEventListener("wheel", onWheel, { passive: false });
-      return () => node.removeEventListener("wheel", onWheel);
-    }, [applyCamera, openPhoto, stopMomentum, updateRange]);
+      refresh();
+      applyPlanes();
+    }, [applyPlanes, cell, refresh, size.height, size.width]);
 
-    const onPointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
-      if (openPhoto || event.button !== 0) return;
-      stopMomentum();
-      const state = camera.current;
+    React.useLayoutEffect(() => {
+      const previousZoom = pendingZoom.current;
+      pendingZoom.current = 1;
+      const cam = camera.current;
+      if (previousZoom !== 1) {
+        cam.x *= previousZoom;
+        cam.y *= previousZoom;
+        cam.prevX *= previousZoom;
+        cam.prevY *= previousZoom;
+        cam.glideX *= previousZoom;
+        cam.glideY *= previousZoom;
+        cam.scale /= previousZoom;
+        cam.scaleTarget /= previousZoom;
+        if (Math.abs(cam.scale - 1) < 0.001) cam.scale = 1;
+      }
+      rangeKey.current = "";
+      refresh();
+      applyPlanes();
+    }, [applyPlanes, cell, refresh, size.height, size.width]);
+
+    React.useEffect(
+      () => () => {
+        cancelAnimationFrame(frame.current);
+        window.clearTimeout(zoomTimer.current);
+      },
+      [],
+    );
+
+    React.useEffect(() => {
+      const element = rootRef.current;
+      if (!element) return;
+      const onWheel = (event: WheelEvent) => {
+        if (config.current.focused) return;
+        event.preventDefault();
+        const multiplier =
+          event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? element.clientHeight : 1;
+        const cam = camera.current;
+        const rect = element.getBoundingClientRect();
+        if (event.ctrlKey || event.metaKey) {
+          cam.zooming = false;
+          scaleAround(cam.scale * Math.exp(-0.01 * clamp(event.deltaY * multiplier, -60, 60)), event.clientX - rect.left, event.clientY - rect.top);
+          cam.scaleTarget = cam.scale;
+          commitZoom();
+          ensureTick();
+          return;
+        }
+        cam.vx = 0;
+        cam.vy = 0;
+        const deltaX = ((event.shiftKey && !event.deltaX ? event.deltaY : event.deltaX) * multiplier) / cam.scale;
+        const deltaY = ((event.shiftKey && !event.deltaX ? 0 : event.deltaY) * multiplier) / cam.scale;
+        if (
+          (event.deltaMode !== 0 || Math.abs(event.deltaX) >= 60 || Math.abs(event.deltaY) >= 60) &&
+          !config.current.reduced
+        ) {
+          const origin = cam.gliding ? { x: cam.glideX, y: cam.glideY } : cam;
+          cam.glideX = origin.x + deltaX;
+          cam.glideY = origin.y + deltaY;
+          cam.gliding = true;
+        } else {
+          cam.gliding = false;
+          cam.x += deltaX;
+          cam.y += deltaY;
+        }
+        ensureTick();
+      };
+      element.addEventListener("wheel", onWheel, { passive: false });
+      return () => element.removeEventListener("wheel", onWheel);
+    }, [commitZoom, ensureTick, scaleAround]);
+
+    const finishPointer = React.useCallback(
+      (event: React.PointerEvent<HTMLDivElement>) => {
+        pointerPositions.current.delete(event.pointerId);
+        if (pinch.current && pointerPositions.current.size < 2) {
+          pinch.current = null;
+          drag.current.id = -2;
+          dragging.current = false;
+          rootRef.current?.removeAttribute("data-dragging");
+          commitZoom();
+        }
+        if (drag.current.id === -2) {
+          if (pointerPositions.current.size === 0) {
+            drag.current.id = -1;
+            window.setTimeout(() => {
+              drag.current.moved = false;
+            }, 0);
+          }
+          return;
+        }
+        if (event.pointerId !== drag.current.id) return;
+        drag.current.id = -1;
+        if (!drag.current.moved) return;
+        dragging.current = false;
+        rootRef.current?.removeAttribute("data-dragging");
+        const cam = camera.current;
+        const lastSample = drag.current.samples.at(-1);
+        if ((event.timeStamp - (lastSample?.t ?? 0) > 80 || reduced)) {
+          cam.vx = 0;
+          cam.vy = 0;
+        }
+        const speed = Math.hypot(cam.vx, cam.vy);
+        const limit = 4 / cam.scale;
+        if (speed > limit) {
+          cam.vx *= limit / speed;
+          cam.vy *= limit / speed;
+        }
+        ensureTick();
+        window.setTimeout(() => {
+          drag.current.moved = false;
+        }, 0);
+      },
+      [commitZoom, ensureTick, reduced],
+    );
+
+    const openPhoto = React.useCallback(
+      (boardCell: BoardCell, element: HTMLButtonElement) => {
+        if (drag.current.moved || !rootRef.current) return;
+        const root = rootRef.current;
+        const rootRect = root.getBoundingClientRect();
+        const tileRect = element.getBoundingClientRect();
+        const rootWidth = root.clientWidth || config.current.width;
+        const rootHeight = root.clientHeight || config.current.height;
+        const left = rootRect.left + root.clientLeft;
+        const top = rootRect.top + root.clientTop;
+        const cam = camera.current;
+        cam.vx = 0;
+        cam.vy = 0;
+        cam.gliding = false;
+        const photo = photos[boardCell.photo];
+        if (!photo) return;
+        const margin = Math.max(16, Math.min(40, 0.05 * rootWidth));
+        const fit = Math.min(
+          (rootWidth - margin * 2) / photo.width,
+          (rootHeight - margin * 2) / photo.height,
+        );
+        const width = photo.width * fit;
+        const height = photo.height * fit;
+        setSelectedKey(boardCell.key);
+        setFocus({
+          cell: boardCell,
+          from: {
+            x: tileRect.left - left,
+            y: tileRect.top - top,
+            w: tileRect.width,
+            h: tileRect.height,
+          },
+          to: {
+            x: (rootWidth - width) / 2,
+            y: (rootHeight - height) / 2,
+            w: width,
+            h: height,
+          },
+        });
+        onFocusChange?.(photo);
+      },
+      [onFocusChange, photos],
+    );
+
+    const closePhoto = React.useCallback(() => {
+      const current = focus;
+      if (!current) return;
+      setFocus(null);
+      window.requestAnimationFrame(() => {
+        rootRef.current
+          ?.querySelector<HTMLButtonElement>(`[data-key="${current.cell.key}"]`)
+          ?.focus({ preventScroll: true });
+      });
+      onFocusChange?.(null);
+    }, [focus, onFocusChange]);
+
+    const reveal = React.useCallback(
+      (boardCell: BoardCell) => {
+        if (dragging.current || config.current.focused) return;
+        const width = config.current.width;
+        const height = config.current.height;
+        const cam = camera.current;
+        const x = (boardCell.x - cam.x) * cam.scale;
+        const y = (boardCell.y - cam.y) * cam.scale;
+        if (x >= 0 && y >= 0 && x + boardCell.w * cam.scale <= width && y + boardCell.h * cam.scale <= height) {
+          return;
+        }
+        const targetX = boardCell.x + boardCell.w / 2 - width / 2 / cam.scale;
+        const targetY = boardCell.y + boardCell.h / 2 - height / 2 / cam.scale;
+        if (reduced) {
+          cam.x = targetX;
+          cam.y = targetY;
+          cam.prevX = targetX;
+          cam.prevY = targetY;
+          refresh();
+          applyPlanes();
+          return;
+        }
+        cam.glideX = targetX;
+        cam.glideY = targetY;
+        cam.gliding = true;
+        cam.vx = 0;
+        cam.vy = 0;
+        ensureTick();
+      },
+      [applyPlanes, ensureTick, reduced, refresh],
+    );
+
+    const handlePointerDown = (event: React.PointerEvent<HTMLDivElement>) => {
+      onPointerDown?.(event);
+      if (focus || (event.pointerType === "mouse" && event.button !== 0)) return;
+      pointerPositions.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointerPositions.current.size === 2 && event.pointerType === "touch") {
+        rootRef.current?.setPointerCapture(event.pointerId);
+        const [first, second] = [...pointerPositions.current.values()];
+        if (first && second) {
+          const cam = camera.current;
+          pinch.current = {
+            distance: Math.max(1, Math.hypot(first.x - second.x, first.y - second.y)),
+            scale: cam.scale,
+            midX: (first.x + second.x) / 2,
+            midY: (first.y + second.y) / 2,
+          };
+          cam.vx = 0;
+          cam.vy = 0;
+          cam.gliding = false;
+          cam.zooming = false;
+          drag.current.moved = true;
+        }
+        return;
+      }
+      if (drag.current.id !== -1) return;
+      const cam = camera.current;
+      cam.vx = 0;
+      cam.vy = 0;
+      cam.gliding = false;
       drag.current = {
-        pointer: event.pointerId,
+        id: event.pointerId,
         startX: event.clientX,
         startY: event.clientY,
-        cameraX: state.x,
-        cameraY: state.y,
-        samples: [{ t: event.timeStamp, x: event.clientX, y: event.clientY }],
+        lastX: event.clientX,
+        lastY: event.clientY,
         moved: false,
+        samples: [],
       };
-      event.currentTarget.setPointerCapture?.(event.pointerId);
     };
 
-    const onPointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
-      const state = drag.current;
-      if (!state || state.pointer !== event.pointerId) return;
-      const dx = event.clientX - state.startX;
-      const dy = event.clientY - state.startY;
-      if (Math.abs(dx) + Math.abs(dy) > 6) state.moved = true;
-      camera.current.x = state.cameraX + dx;
-      camera.current.y = state.cameraY + dy;
-      state.samples.push({ t: event.timeStamp, x: event.clientX, y: event.clientY });
-      if (state.samples.length > 10) state.samples.shift();
-      applyCamera(true);
-      updateRange();
-    };
-
-    const finishDrag = (event: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
-      const state = drag.current;
-      if (!state || state.pointer !== event.pointerId) return;
-      drag.current = null;
-      suppressClick.current = state.moved;
-      if (cancelled || !state.moved) {
-        applyCamera(false);
+    const handlePointerMove = (event: React.PointerEvent<HTMLDivElement>) => {
+      onPointerMove?.(event);
+      if (pointerPositions.current.has(event.pointerId)) {
+        pointerPositions.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      }
+      const pinchState = pinch.current;
+      if (pinchState && pointerPositions.current.size >= 2) {
+        const [first, second] = [...pointerPositions.current.values()];
+        if (!first || !second || !rootRef.current) return;
+        const rect = rootRef.current.getBoundingClientRect();
+        const midX = (first.x + second.x) / 2;
+        const midY = (first.y + second.y) / 2;
+        const cam = camera.current;
+        cam.x -= (midX - pinchState.midX) / cam.scale;
+        cam.y -= (midY - pinchState.midY) / cam.scale;
+        pinchState.midX = midX;
+        pinchState.midY = midY;
+        scaleAround(
+          (pinchState.scale * Math.hypot(first.x - second.x, first.y - second.y)) /
+            pinchState.distance,
+          midX - rect.left,
+          midY - rect.top,
+        );
+        cam.scaleTarget = cam.scale;
+        ensureTick();
         return;
+      }
+      const state = drag.current;
+      if (
+        event.pointerId !== state.id ||
+        pinch.current ||
+        (!state.moved && Math.hypot(event.clientX - state.startX, event.clientY - state.startY) < 6)
+      ) {
+        return;
+      }
+      if (!state.moved) {
+        state.moved = true;
+        dragging.current = true;
+        rootRef.current?.setPointerCapture(event.pointerId);
+        rootRef.current?.setAttribute("data-dragging", "");
+        state.lastX = event.clientX;
+        state.lastY = event.clientY;
+      }
+      const cam = camera.current;
+      cam.x -= (event.clientX - state.lastX) / cam.scale;
+      cam.y -= (event.clientY - state.lastY) / cam.scale;
+      state.lastX = event.clientX;
+      state.lastY = event.clientY;
+      state.samples.push({ x: event.clientX, y: event.clientY, t: event.timeStamp });
+      while (state.samples.length > 2 && event.timeStamp - (state.samples[0]?.t ?? 0) > 90) {
+        state.samples.shift();
       }
       const first = state.samples[0];
-      const last = state.samples[state.samples.length - 1];
-      if (first && last && event.timeStamp - last.t < 90) {
-        const seconds = Math.max(0.016, (last.t - first.t) / 1000);
-        camera.current.vx = (last.x - first.x) / seconds / 60;
-        camera.current.vy = (last.y - first.y) / seconds / 60;
-        momentum();
-      } else {
-        applyCamera(false);
+      if (first) {
+        const elapsed = Math.max(1, event.timeStamp - first.t);
+        cam.vx = -(event.clientX - first.x) / elapsed / cam.scale;
+        cam.vy = -(event.clientY - first.y) / elapsed / cam.scale;
       }
+      ensureTick();
     };
 
-    const open = (photo: MoodboardPhoto, event: React.MouseEvent<HTMLButtonElement>) => {
-      if (suppressClick.current) {
-        suppressClick.current = false;
-        return;
-      }
-      const root = rootRef.current?.getBoundingClientRect();
-      const rect = event.currentTarget.getBoundingClientRect();
-      if (!root) return;
-      const targetWidth = Math.min(root.width * 0.86, 760);
-      const targetHeight = Math.min(root.height * 0.82, 640);
-      setOpenPhoto({
-        photo,
-        from: {
-          x: rect.left - root.left,
-          y: rect.top - root.top,
-          width: rect.width,
-          height: rect.height,
-        },
-        target: { width: targetWidth, height: targetHeight },
-      });
-      onFocusChange?.(photo);
-    };
-
-    const close = React.useCallback((restore = true) => {
-      setOpenPhoto(null);
-      onFocusChange?.(null);
-      if (restore) {
-        window.requestAnimationFrame(() => {
-          const node = rootRef.current?.querySelector<HTMLButtonElement>('[data-photo-open="true"]');
-          node?.focus({ preventScroll: true });
-        });
-      }
-    }, [onFocusChange]);
-
-    React.useEffect(() => {
-      if (!openPhoto) return;
-      const frameId = window.requestAnimationFrame(() => closeRef.current?.focus({ preventScroll: true }));
-      const onKeyDown = (event: KeyboardEvent) => {
+    const handleKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
+      onKeyDown?.(event);
+      if (focus) {
         if (event.key === "Escape") {
           event.preventDefault();
-          close();
+          closePhoto();
         }
-      };
-      document.addEventListener("keydown", onKeyDown);
-      return () => {
-        window.cancelAnimationFrame(frameId);
-        document.removeEventListener("keydown", onKeyDown);
-      };
-    }, [close, openPhoto]);
-
-    const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>) => {
-      if (openPhoto) return;
-      let dx = 0;
-      let dy = 0;
-      if (event.key === "ArrowLeft") dx = cell;
-      else if (event.key === "ArrowRight") dx = -cell;
-      else if (event.key === "ArrowUp") dy = cell;
-      else if (event.key === "ArrowDown") dy = -cell;
-      if (!dx && !dy) return;
+        return;
+      }
+      const target = (event.target as HTMLElement).closest<HTMLElement>("[data-key]");
+      const direction = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[
+        event.key
+      ] as [number, number] | undefined;
+      if (target && direction) {
+        event.preventDefault();
+        const [col, row] = (target.dataset.key ?? "").split(":").map(Number);
+        rootRef.current
+          ?.querySelector<HTMLButtonElement>(`[data-key="${(col ?? 0) + direction[0]}:${(row ?? 0) + direction[1]}"]`)
+          ?.focus({ preventScroll: true });
+        return;
+      }
+      if (event.key === "+" || event.key === "=") {
+        event.preventDefault();
+        zoomBy(1.25);
+        return;
+      }
+      if (event.key === "-" || event.key === "_") {
+        event.preventDefault();
+        zoomBy(0.8);
+        return;
+      }
+      if (!direction) return;
       event.preventDefault();
-      stopMomentum();
-      camera.current.x += dx;
-      camera.current.y += dy;
-      applyCamera(true);
-      updateRange();
-      window.clearTimeout(settleFrame.current);
-      settleFrame.current = window.setTimeout(() => applyCamera(false), 160);
+      const cam = camera.current;
+      const origin = cam.gliding ? { x: cam.glideX, y: cam.glideY } : cam;
+      const nextX = origin.x + direction[0] * cell;
+      const nextY = origin.y + direction[1] * cell;
+      if (reduced) {
+        cam.x = nextX;
+        cam.y = nextY;
+        cam.prevX = nextX;
+        cam.prevY = nextY;
+        cam.vx = 0;
+        cam.vy = 0;
+        refresh();
+        applyPlanes();
+        return;
+      }
+      cam.glideX = nextX;
+      cam.glideY = nextY;
+      cam.gliding = true;
+      cam.vx = 0;
+      cam.vy = 0;
+      ensureTick();
     };
 
-    const tiles: React.ReactNode[] = [];
-    if (photos.length > 0 && cell > 0) {
-      const gap = 10;
-      for (let row = range.minR; row <= range.maxR; row += 1) {
-        for (let col = range.minC; col <= range.maxC; col += 1) {
-          const index =
-            ((col * 7 + row * 11 + Math.floor((col + row * 5) / Math.max(1, photos.length)) * 3) %
-              photos.length +
-              photos.length) %
-            photos.length;
-          const photo = photos[index];
-          if (!photo) continue;
-          const depth = ((((col * 31 + row * 17) % 11) + 11) % 11) / 11 - 0.5;
-          tiles.push(
-            <button
-              key={`${col}:${row}`}
-              ref={(node) => {
-                if (node) tileRefs.current.set(`${col}:${row}`, node);
-                else tileRefs.current.delete(`${col}:${row}`);
-              }}
-              type="button"
-              className={styles.tile}
-              data-photo-open={openPhoto?.photo.src === photo.src ? "true" : undefined}
-              data-depth={depth}
-              style={{
-                left: col * cell + gap / 2,
-                top: row * cell + gap / 2,
-                width: cell - gap,
-                height: cell - gap,
-              }}
-              aria-label={photo.alt}
-              onClick={(event) => open(photo, event)}
-            >
-              <img
-                src={photo.src}
-                alt=""
-                draggable={false}
-                loading="lazy"
-                decoding="async"
-                onLoad={(event) => {
-                  event.currentTarget.dataset.loaded = "true";
-                }}
-              />
-            </button>,
-          );
-        }
+    const zoomBy = (factor: number) => {
+      const root = rootRef.current;
+      if (!root) return;
+      const cam = camera.current;
+      const next = clamp((cam.zooming ? cam.scaleTarget : cam.scale) * factor, 0.6 / zoom, 1.6 / zoom);
+      cam.anchorX = root.clientWidth / 2 || config.current.width / 2;
+      cam.anchorY = root.clientHeight / 2 || config.current.height / 2;
+      if (reduced) {
+        scaleAround(next, cam.anchorX, cam.anchorY);
+        cam.scaleTarget = next;
+        refresh();
+        applyPlanes();
+        commitZoom();
+        return;
       }
-    }
+      cam.scaleTarget = next;
+      cam.zooming = true;
+      ensureTick();
+    };
+
+    React.useEffect(() => {
+      if (!focus) return;
+      const onEscape = (event: KeyboardEvent) => {
+        if (event.key === "Escape") {
+          event.preventDefault();
+          closePhoto();
+        }
+      };
+      document.addEventListener("keydown", onEscape);
+      return () => document.removeEventListener("keydown", onEscape);
+    }, [closePhoto, focus]);
+
+    const focusPhoto = focus ? photos[focus.cell.photo] : null;
+    const resolvedActiveKey =
+      selectedKey && board.cells.some((entry) => entry.key === selectedKey)
+        ? selectedKey
+        : board.center;
+
+    const focusTransition = reduced
+      ? { duration: 0 }
+      : motionTokens.spring.morph;
+    const closeTransition = reduced ? { duration: 0 } : motionTokens.spring.snappy;
 
     return (
       <div
@@ -375,74 +809,176 @@ export const InfiniteMoodboard = React.forwardRef<HTMLDivElement, InfiniteMoodbo
         role="region"
         aria-roledescription="pannable board"
         aria-label={label}
-        data-open={openPhoto ? "true" : undefined}
-        data-reduced={reduced || undefined}
-        style={{ ...style, "--board-ratio": aspectRatio } as React.CSSProperties}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={(event) => finishDrag(event)}
-        onPointerCancel={(event) => finishDrag(event, true)}
-        onLostPointerCapture={(event) => finishDrag(event, true)}
-        onKeyDown={onKeyDown}
+        tabIndex={0}
+        data-fullscreen={fullscreen ? "" : undefined}
+        style={{
+          ...style,
+          ...(fullscreen || aspectRatio === "none" ? {} : { aspectRatio }),
+        }}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={(event) => {
+          onPointerUp?.(event);
+          finishPointer(event);
+        }}
+        onPointerCancel={(event) => {
+          onPointerCancel?.(event);
+          finishPointer(event);
+        }}
+        onLostPointerCapture={finishPointer}
+        onKeyDown={handleKeyDown}
         {...props}
       >
-        <div ref={layerRef} className={styles.layer}>
-          {tiles}
+        <div className={styles.board} data-dimmed={focus ? "" : undefined}>
+          {PLANE_DEPTHS.map((_, plane) => (
+            <div
+              key={plane}
+              className={styles.plane}
+              ref={(node) => {
+                planeRefs.current[plane] = node;
+                if (node && planeTransforms.current[plane]) {
+                  node.style.transform = planeTransforms.current[plane];
+                }
+              }}
+            >
+              {board.cells.map((entry) =>
+                entry.plane === plane ? (
+                  <button
+                    key={entry.key}
+                    type="button"
+                    className={styles.tile}
+                    data-key={entry.key}
+                    data-hidden={selectedKey === entry.key ? "" : undefined}
+                    tabIndex={focus || entry.key !== resolvedActiveKey ? -1 : 0}
+                    aria-label={photos[entry.photo]?.alt}
+                    style={{
+                      left: entry.x,
+                      top: entry.y,
+                      width: entry.w,
+                      height: entry.h,
+                    }}
+                    onClick={(event) => openPhoto(entry, event.currentTarget)}
+                    onFocus={() => reveal(entry)}
+                  >
+                    <img
+                      className={styles.image}
+                      src={photos[entry.photo]?.src}
+                      alt=""
+                      draggable={false}
+                      decoding="async"
+                      onLoad={(event) => event.currentTarget.dataset.loaded = "true"}
+                      ref={(node) => {
+                        if (node?.complete && node.naturalWidth) node.dataset.loaded = "true";
+                      }}
+                    />
+                  </button>
+                ) : null,
+              )}
+            </div>
+          ))}
         </div>
-        {openPhoto ? (
-          <Lightbox photo={openPhoto} reduced={reduced} closeRef={closeRef} onClose={() => close()} />
+        {canFullscreen ? (
+          <button
+            type="button"
+            className={styles.fullscreen}
+            aria-label={fullscreen ? "Exit full screen" : "Full screen"}
+            aria-pressed={fullscreen}
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={() => {
+              if (document.fullscreenElement) {
+                document.exitFullscreen().catch(() => undefined);
+              } else {
+                rootRef.current?.requestFullscreen().catch(() => undefined);
+              }
+            }}
+          >
+            {fullscreen ? (
+              <Minimize2 size={16} strokeWidth={1.6} aria-hidden="true" />
+            ) : (
+              <Maximize2 size={16} strokeWidth={1.6} aria-hidden="true" />
+            )}
+          </button>
         ) : null}
+        <AnimatePresence onExitComplete={() => setSelectedKey(null)}>
+          {focus && focusPhoto ? (
+            <motion.div
+              key="scrim"
+              className={styles.scrim}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={
+                reduced
+                  ? { duration: 0 }
+                  : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }
+              }
+              onClick={closePhoto}
+            />
+          ) : null}
+          {focus && focusPhoto ? (
+            <motion.div
+              key="focus-dialog"
+              className={styles.focusLayer}
+              role="dialog"
+              aria-modal="true"
+              aria-label={focusPhoto.alt}
+            >
+              <motion.button
+                type="button"
+                className={styles.focus}
+                aria-label={`Close ${focusPhoto.alt}`}
+                autoFocus
+                style={{
+                  left: focus.to.x,
+                  top: focus.to.y,
+                  width: focus.to.w,
+                  height: focus.to.h,
+                  transformOrigin: "0 0",
+                }}
+                initial={
+                  reduced
+                    ? { opacity: 0 }
+                    : {
+                        x: focus.from.x - focus.to.x,
+                        y: focus.from.y - focus.to.y,
+                        scale: focus.from.w / focus.to.w,
+                        borderRadius: (10 * focus.to.w) / focus.from.w,
+                        opacity: 1,
+                      }
+                }
+                animate={
+                  reduced
+                    ? { opacity: 1 }
+                    : { x: 0, y: 0, scale: 1, borderRadius: 18, opacity: 1 }
+                }
+                exit={
+                  reduced
+                    ? { opacity: 0 }
+                    : {
+                        x: focus.from.x - focus.to.x,
+                        y: focus.from.y - focus.to.y,
+                        scale: focus.from.w / focus.to.w,
+                        borderRadius: (10 * focus.to.w) / focus.from.w,
+                        transition: closeTransition,
+                      }
+                }
+                transition={focusTransition}
+                onClick={closePhoto}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    event.stopPropagation();
+                    closePhoto();
+                  }
+                }}
+              >
+                <img className={styles.focusImage} src={focusPhoto.src} alt={focusPhoto.alt} draggable={false} />
+              </motion.button>
+            </motion.div>
+          ) : null}
+        </AnimatePresence>
       </div>
     );
   },
 );
-
-function Lightbox({
-  photo,
-  reduced,
-  closeRef,
-  onClose,
-}: {
-  photo: OpenPhoto;
-  reduced: boolean;
-  closeRef: React.RefObject<HTMLButtonElement | null>;
-  onClose: () => void;
-}) {
-  const fromX = photo.from.x + photo.from.width / 2 - photo.target.width / 2;
-  const fromY = photo.from.y + photo.from.height / 2 - photo.target.height / 2;
-
-  return (
-    <motion.div
-      className={styles.lightbox}
-      role="presentation"
-      initial={reduced ? false : { opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={reduced ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.standard] }}
-      onClick={(event) => {
-        if (event.target === event.currentTarget) onClose();
-      }}
-    >
-      <div className={styles.lightboxDialog} role="dialog" aria-modal="true" aria-label={photo.photo.alt}>
-        <button ref={closeRef} type="button" className={styles.lightboxClose} aria-label="Close photo" onClick={onClose}>
-          <X size={16} strokeWidth={1.8} aria-hidden="true" />
-        </button>
-        <motion.div
-          className={styles.lightboxFrame}
-          style={{ width: photo.target.width, height: photo.target.height }}
-          initial={reduced ? { opacity: 0 } : {
-            x: fromX,
-            y: fromY,
-            scaleX: photo.from.width / Math.max(1, photo.target.width),
-            scaleY: photo.from.height / Math.max(1, photo.target.height),
-          }}
-          animate={{ x: 0, y: 0, scaleX: 1, scaleY: 1, opacity: 1 }}
-          transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
-        >
-          <img src={photo.photo.src} alt={photo.photo.alt} draggable={false} />
-        </motion.div>
-      </div>
-    </motion.div>
-  );
-}
 
 export default InfiniteMoodboard;
