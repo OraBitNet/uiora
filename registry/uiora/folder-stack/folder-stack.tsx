@@ -68,6 +68,7 @@ export const FolderStack = React.forwardRef<HTMLDivElement, FolderStackProps>(
     const [preview, setPreview] = React.useState<PreviewState | null>(null);
     const [focusedIndex, setFocusedIndex] = React.useState(0);
     const clickedOpen = React.useRef(false);
+    const shouldRestoreFocus = React.useRef(false);
     const uid = React.useId();
     const open = controlledOpen ?? ownOpen;
 
@@ -101,18 +102,21 @@ export const FolderStack = React.forwardRef<HTMLDivElement, FolderStackProps>(
     }, [open]);
 
     const closePreview = React.useCallback((restoreFocus = true) => {
+      shouldRestoreFocus.current = restoreFocus;
       setPreview(null);
       onPreview?.(null);
-      if (restoreFocus) {
-        window.requestAnimationFrame(() => {
-          fileRefs.current[focusedIndex]?.focus({ preventScroll: true });
-        });
-      }
-    }, [focusedIndex, onPreview]);
+    }, [onPreview]);
 
-    React.useEffect(() => {
-      if (!preview) return;
-      const frame = window.requestAnimationFrame(() => closeRef.current?.focus({ preventScroll: true }));
+    React.useLayoutEffect(() => {
+      if (!preview) {
+        if (shouldRestoreFocus.current) {
+          shouldRestoreFocus.current = false;
+          const target = fileRefs.current[focusedIndex] ?? fileRefs.current.find(Boolean);
+          target?.focus({ preventScroll: true });
+        }
+        return;
+      }
+      closeRef.current?.focus({ preventScroll: true });
       const onKeyDown = (event: KeyboardEvent) => {
         if (event.key === "Escape") {
           event.preventDefault();
@@ -121,10 +125,9 @@ export const FolderStack = React.forwardRef<HTMLDivElement, FolderStackProps>(
       };
       document.addEventListener("keydown", onKeyDown);
       return () => {
-        window.cancelAnimationFrame(frame);
         document.removeEventListener("keydown", onKeyDown);
       };
-    }, [closePreview, preview]);
+    }, [closePreview, focusedIndex, preview]);
 
     const folderWidth = clamp(stageWidth * 0.31, 200, 270);
     const folderHeight = folderWidth * 0.56;
@@ -134,6 +137,7 @@ export const FolderStack = React.forwardRef<HTMLDivElement, FolderStackProps>(
 
     const openPreview = (item: FolderStackItem, index: number, event: React.MouseEvent<HTMLButtonElement>) => {
       const rect = event.currentTarget.getBoundingClientRect();
+      shouldRestoreFocus.current = false;
       setFocusedIndex(index);
       setPreview({
         item,
