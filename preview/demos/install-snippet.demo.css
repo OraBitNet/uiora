@@ -1,0 +1,9 @@
+.is-demo {
+  display: grid;
+  width: 100%;
+  min-height: 620px;
+  border-radius: 16px;
+  padding: 28px;
+  background: var(--surface);
+  place-items: start center;
+}

@@ -3942,6 +3942,196 @@ export const registry: RegistryItem[] = [
     whenToUseZh:
       "复选框可选的表格与网格的批量操作。仅在有选中项时显示，并靠近集合放置，例如固定在底部居中。",
   },
+  {
+    name: "dot-grid",
+    preview: { strategy: "isolated" },
+    title: "Dot Grid",
+    description:
+      "A dot field that bulges around the pointer like a lens and ripples from every click.",
+    descriptionZh:
+      "随指针像透镜一样隆起、并在每次点击时荡开涟漪的点阵背景。",
+    type: "registry:ui",
+    status: "beta",
+    category: "媒体",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx"],
+    files: ui("dot-grid"),
+    whenToUse:
+      "A hero, empty state, or sign in panel that should feel alive without video. Use a static dot pattern when nothing should move, and avoid placing it behind dense reading or data.",
+    whenToUseZh:
+      "首屏、空状态或登录面板需要不靠视频也显得有生命力时使用。不需要运动时用静态点阵；不要放在密集阅读或数据内容背后。",
+  },
+  {
+    name: "dot-matrix-loader",
+    preview: { strategy: "isolated" },
+    title: "Dot Matrix Loader",
+    description:
+      "Dot grid loaders that play a pattern while waiting, fill in their own order as progress arrives, and resolve into a check or cross drawn in dots.",
+    descriptionZh:
+      "点阵加载器：等待时播放图案，收到进度后按图案自身顺序填充，结束时用点阵画出勾或叉。",
+    type: "registry:ui",
+    status: "beta",
+    category: "进度",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx"],
+    files: ui("dot-matrix-loader"),
+    whenToUse:
+      "A compact loading state on an upload, export, sync, or device card where a generic spinner feels flat and the result should land in place. Use `progress` for a plain bar and `skeleton` for content placeholders.",
+    whenToUseZh:
+      "上传、导出、同步或设备卡片上的紧凑加载状态，通用转圈显得平淡且结果需要原地落位时使用。普通进度条用 progress；内容占位用 skeleton。",
+  },
+  {
+    name: "feedback-morph",
+    preview: { strategy: "isolated" },
+    title: "Feedback Morph",
+    description:
+      "A feedback button that becomes a form, then a thank-you, in one shape.",
+    descriptionZh:
+      "一个反馈按钮在同一外形中变成表单，再变成感谢状态。",
+    type: "registry:ui",
+    status: "beta",
+    category: "浮层",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("feedback-morph"),
+    whenToUse:
+      "Quick in-context feedback on a page or feature where a mood and a short note are enough. Use `dialog` when contact details or attachments are required and `rating` for a standalone score.",
+    whenToUseZh:
+      "页面或功能上的快速反馈，只需要情绪与一句短评时使用。需要联系方式或附件时用 dialog；单独评分用 rating。",
+  },
+  {
+    name: "folder-stack",
+    preview: { strategy: "isolated" },
+    title: "Folder Stack",
+    description:
+      "A folder that falls open and fans its photos out like a hand of cards, with a fly-out preview.",
+    descriptionZh:
+      "会翻开并把照片像手牌一样扇形展开的文件夹，点击照片飞入预览。",
+    type: "registry:ui",
+    status: "beta",
+    category: "媒体",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("folder-stack"),
+    whenToUse:
+      "A small set of images that belong together, such as a moodboard, album, project assets, or message attachments. Use a plain grid or `infinite-moodboard` for large galleries and a table for files people scan.",
+    whenToUseZh:
+      "属于同一组的小批图片，例如情绪板、相册、项目素材或消息附件。大片图库用普通网格或 infinite-moodboard；需要浏览大量文件时用表格。",
+  },
+  {
+    name: "gooey-menu",
+    preview: { strategy: "isolated" },
+    title: "Gooey Menu",
+    description:
+      "A floating action button whose actions bud off like liquid and merge back in.",
+    descriptionZh:
+      "悬浮操作按钮：动作像液体一样从按钮上生长、分离，并在关闭时重新融合。",
+    type: "registry:ui",
+    status: "beta",
+    category: "菜单",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("gooey-menu"),
+    whenToUse:
+      "A floating create action on a mobile, canvas, or map screen with three to five quick choices. Use `dropdown-menu` for longer lists with descriptions and a plain button when there is only one action.",
+    whenToUseZh:
+      "移动端、画布或地图界面上带三到五个快捷动作的悬浮创建按钮。更长、需要说明的列表用 dropdown-menu；只有一个动作时用普通按钮。",
+  },
+  {
+    name: "holo-card",
+    preview: { strategy: "isolated" },
+    title: "Holo Card",
+    description:
+      "A member card that tilts toward you with a holographic foil and flips to its back.",
+    descriptionZh:
+      "随指针倾斜、带全息箔层并可翻到背面的会员卡。",
+    type: "registry:ui",
+    status: "beta",
+    category: "卡片",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("holo-card"),
+    whenToUse:
+      "One hero object such as a membership card, badge, achievement, or gift card reveal. Use `card` for ordinary content and avoid it for text people need to read carefully.",
+    whenToUseZh:
+      "会员卡、徽章、成就或礼品卡揭示等单个主角对象。普通内容用 card；需要认真阅读的文字不要放在全息卡片上。",
+  },
+  {
+    name: "image-trail",
+    preview: { strategy: "isolated" },
+    title: "Image Trail",
+    description:
+      "Moving the pointer leaves a curated trail of photos that pop in, lean, and fade away.",
+    descriptionZh:
+      "指针移动时留下一串精心排序的照片，照片弹入、倾斜并逐渐淡出。",
+    type: "registry:ui",
+    status: "beta",
+    category: "媒体",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx"],
+    files: ui("image-trail"),
+    whenToUse:
+      "A portfolio, travel, or studio hero where photos are the story and the first pointer move should surprise. Use `cover-flow` or a grid when every photo must be inspected.",
+    whenToUseZh:
+      "作品集、旅行或工作室首屏，照片就是叙事且第一次移动指针就应带来惊喜时使用。每张照片都需要仔细查看时用 cover-flow 或网格。",
+  },
+  {
+    name: "infinite-moodboard",
+    preview: { strategy: "isolated" },
+    title: "Infinite Moodboard",
+    description:
+      "An endless board of photos you can throw around with momentum, where a click grows any photo to fill the frame.",
+    descriptionZh:
+      "可以带惯性甩动的无限照片板，点击任意照片会从原位放大并铺满画框。",
+    type: "registry:ui",
+    status: "beta",
+    category: "媒体",
+    dependencies: ["motion", "lucide-react"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("infinite-moodboard"),
+    whenToUse:
+      "Inspiration boards, portfolios, and brand galleries meant to be explored rather than counted. Use `carousel` when the order matters and a plain grid when the wheel must scroll the page.",
+    whenToUseZh:
+      "以探索为主、不需要计数的灵感板、作品集与品牌图库。顺序重要时用 carousel；滚轮必须用于页面滚动时用普通网格。",
+  },
+  {
+    name: "ink-fluid",
+    preview: { strategy: "isolated" },
+    title: "Ink Fluid",
+    description:
+      "A real time fluid simulation behind your hero: the pointer stirs soft ink that swirls, settles, and fades.",
+    descriptionZh:
+      "首屏背后的实时流体模拟：指针搅动柔和墨迹，墨色旋转、沉降并淡出。",
+    type: "registry:ui",
+    status: "beta",
+    category: "媒体",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx"],
+    files: ui("ink-fluid"),
+    whenToUse:
+      "A landing hero, sign in screen, or empty state that should feel alive without video. Avoid it behind dense data or forms, and keep one instance per page.",
+    whenToUseZh:
+      "不靠视频也应有生命力的落地页首屏、登录页或空状态。不要放在密集数据或表单背后；每页只保留一个实例。",
+  },
+  {
+    name: "install-snippet",
+    preview: { strategy: "isolated" },
+    title: "Install Snippet",
+    description:
+      "A get-started card with framework tabs, three numbered steps, highlighted snippets, and an API key that wipes into place.",
+    descriptionZh:
+      "快速开始卡片：框架标签、三步编号指引、高亮代码片段，以及擦入占位符的 API Key。",
+    type: "registry:ui",
+    status: "beta",
+    category: "表格",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/copy-button", "@uiora/cx"],
+    files: ui("install-snippet"),
+    whenToUse:
+      "An SDK, API, or CLI quickstart that must work across frameworks and includes creating an API key. Use `code-block` for one sample and link to full docs when setup has many branches.",
+    whenToUseZh:
+      "需要覆盖多个框架并包含创建 API Key 的 SDK、API 或 CLI 快速开始。单个代码示例用 code-block；设置流程分支很多时链接到完整文档。",
+  },
 ];
 
 export function getRegistryItem(name: string): RegistryItem | undefined {
