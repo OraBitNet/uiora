@@ -18,9 +18,7 @@ import {
 
 export function TextStyle() {
   const [fontStyles, setFontStyles] = React.useState(["underline"]);
-  const [alignment, setAlignment] = React.useState<string[]>([]);
-
-  const align = alignment[0] as "left" | "center" | "right" | "justify" | undefined;
+  const [alignment, setAlignment] = React.useState("left");
 
   return (
     <div className="s-toggle-demo">
@@ -42,7 +40,7 @@ export function TextStyle() {
           </ToggleGroupItem>
         </ToggleGroup>
         <ToggleGroup
-          type="multiple"
+          type="single"
           label="Alignment"
           value={alignment}
           onValueChange={setAlignment}
@@ -67,7 +65,7 @@ export function TextStyle() {
           data-bold={fontStyles.includes("bold") || undefined}
           data-italic={fontStyles.includes("italic") || undefined}
           data-underline={fontStyles.includes("underline") || undefined}
-          style={{ textAlign: align }}
+          style={{ textAlign: alignment as React.CSSProperties["textAlign"] }}
         >
           Spring release notes are ready for review.
         </p>
