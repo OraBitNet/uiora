@@ -5,7 +5,7 @@
   color: var(--foreground);
   font-family: var(--font-body);
   letter-spacing: var(--tracking-body);
-  transform-style: preserve-3d;
+  isolation: isolate;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
@@ -29,8 +29,8 @@
   box-shadow: 0 30px 50px color-mix(in oklab, var(--scrim) 58%, transparent);
   filter: blur(12px);
   opacity: 0.56;
-  transform: translate(var(--holo-shift, 0 0));
-  transition: transform 180ms var(--ease-standard);
+  translate: var(--holo-shift, 0 0);
+  transition: translate var(--duration-standard) var(--ease-standard);
 }
 
 .flipper {
@@ -43,30 +43,19 @@
 .face {
   position: absolute;
   inset: 0;
-  border-radius: 20px;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
   background: var(--surface);
   box-shadow:
     inset 0 0 0 1px color-mix(in oklab, var(--foreground) 11%, transparent),
     inset 0 1px 0 color-mix(in oklab, var(--surface) 35%, transparent);
-  transform-style: preserve-3d;
+  isolation: isolate;
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
 }
 
-.face[data-side="front"] {
-  transform: translateZ(0.3px);
-}
-
 .face[data-side="back"] {
-  transform: translateZ(0.15px) rotateY(180deg);
-}
-
-.root:not([data-flipped]) .face[data-side="back"] {
-  visibility: hidden;
-}
-
-.root[data-reduced]:not([data-flipped]) .face[data-side="back"] {
-  visibility: hidden;
+  transform: rotateY(180deg);
 }
 
 .content {
@@ -74,8 +63,6 @@
   z-index: 1;
   width: 100%;
   height: 100%;
-  overflow: hidden;
-  border-radius: inherit;
 }
 
 .foil,
@@ -132,7 +119,7 @@
 }
 
 .root[data-reduced] .shadow {
-  transform: none;
+  translate: none;
 }
 
 .root[data-reduced] .foil,

@@ -1,18 +1,23 @@
 .if-demo {
   width: 100%;
-  min-height: 520px;
-  border-radius: 16px;
+  min-height: 100%;
+  border: 0;
+  border-radius: 0;
   background: var(--surface);
+  cursor: crosshair;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .if-demo-copy {
   display: grid;
   height: 100%;
-  min-height: 520px;
+  min-height: inherit;
   place-content: center;
   justify-items: center;
   gap: 8px;
   text-align: center;
+  pointer-events: none;
 }
 
 .if-demo-title {
