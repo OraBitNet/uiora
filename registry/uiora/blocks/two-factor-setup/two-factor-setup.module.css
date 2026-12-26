@@ -51,7 +51,7 @@
 .slotGroup { display: contents; }
 .dash { width: 12px; height: 2px; border-radius: 1px; background: var(--border-strong); }
 .slot { position: relative; min-width: 0; height: 52px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); transition: border-color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard); }
-.slot[data-active] { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-subtle); }
+.slot:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-subtle); }
 .otp[data-error] .slot { border-color: color-mix(in oklab, var(--danger) 70%, var(--border)); background: color-mix(in oklab, var(--danger) 4%, var(--surface)); }
 .slotInput { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; border-radius: inherit; padding: 0; background: none; color: transparent; caret-color: transparent; font: inherit; font-size: var(--text-base); text-align: center; outline: none; }
 .slotInput::selection { background: none; }
