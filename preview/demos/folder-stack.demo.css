@@ -1,0 +1,14 @@
+.fs-demo {
+  display: grid;
+  width: 100%;
+  min-height: 520px;
+  border-radius: 16px;
+  padding: 24px;
+  background: var(--surface);
+  place-items: center;
+}
+
+.fs-demo > div {
+  --folder-stack-height: 472px;
+  width: min(100%, 720px);
+}

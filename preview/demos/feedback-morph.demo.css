@@ -1,0 +1,60 @@
+.fm-demo {
+  display: grid;
+  width: 100%;
+  min-height: 520px;
+  padding: 32px;
+  border-radius: 16px;
+  background: var(--surface);
+  align-content: space-between;
+  justify-items: center;
+}
+
+.fm-stage {
+  display: flex;
+  width: 100%;
+  min-height: 360px;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  padding-block: 40px;
+}
+
+.fm-stage[data-side="top"] {
+  align-items: flex-end;
+  padding-bottom: 26px;
+}
+
+.fm-controls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+.fm-switch {
+  display: flex;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-muted);
+  border: 0;
+  margin: 0;
+}
+
+.fm-switch button {
+  height: 30px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  padding: 0 13px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.fm-switch button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: 0 1px 3px color-mix(in oklab, var(--scrim) 20%, transparent);
+}

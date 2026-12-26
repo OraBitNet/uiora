@@ -1,0 +1,174 @@
+.hc-demo {
+  display: grid;
+  width: 100%;
+  min-height: 520px;
+  border-radius: 16px;
+  background: var(--surface);
+  place-items: center;
+}
+
+.hc-face {
+  position: relative;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  padding: 20px;
+  color: oklch(96% 0 0);
+}
+
+.hc-front {
+  background:
+    radial-gradient(circle at 50% 38%, color-mix(in oklab, var(--tone-violet) 18%, transparent), transparent 38%),
+    linear-gradient(160deg, oklch(19% 0.01 280), oklch(8% 0 0));
+}
+
+.hc-back {
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 50% 52%, color-mix(in oklab, var(--tone-teal) 14%, transparent), transparent 40%),
+    linear-gradient(160deg, oklch(17% 0.01 280), oklch(8% 0 0));
+}
+
+.hc-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hc-mark {
+  position: relative;
+  display: inline-flex;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: oklch(96% 0 0);
+}
+
+.hc-mark::after {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  border-radius: 1.5px;
+  background: oklch(16% 0 0);
+  content: "";
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.hc-chip {
+  border-radius: var(--radius-pill);
+  padding: 4px 9px;
+  background: oklch(100% 0 0 / 0.12);
+  color: oklch(96% 0 0);
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.hc-orb {
+  display: block;
+  width: 148px;
+  height: 148px;
+  align-self: center;
+  margin-top: 32px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 36% 30%, oklch(97% 0.03 200 / 0.95), transparent 18%),
+    radial-gradient(circle at 68% 28%, oklch(72% 0.18 340 / 0.9), transparent 38%),
+    radial-gradient(circle at 42% 68%, oklch(76% 0.16 200 / 0.9), transparent 44%),
+    conic-gradient(from 220deg, oklch(68% 0.18 15), oklch(74% 0.17 300), oklch(80% 0.13 190), oklch(72% 0.17 275), oklch(68% 0.18 15));
+  box-shadow:
+    inset -10px -14px 28px oklch(25% 0.08 280 / 0.45),
+    inset 8px 10px 24px oklch(100% 0 0 / 0.28),
+    0 18px 34px oklch(0% 0 0 / 0.45);
+}
+
+.hc-person {
+  margin-top: auto;
+}
+
+.hc-name {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+.hc-role {
+  margin: 2px 0 0;
+  color: oklch(80% 0 0);
+  font-size: 13px;
+}
+
+.hc-meta {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 13px;
+  border-top: 1px solid oklch(100% 0 0 / 0.14);
+}
+
+.hc-meta div {
+  display: grid;
+  gap: 2px;
+}
+
+.hc-meta span {
+  color: oklch(72% 0 0);
+  font-size: 11px;
+}
+
+.hc-meta strong {
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.hc-back-glow {
+  position: absolute;
+  inset: 18% 12%;
+  border-radius: 50%;
+  background: color-mix(in oklab, var(--tone-teal) 18%, transparent);
+  filter: blur(32px);
+}
+
+.hc-back-center {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 7px;
+  text-align: center;
+}
+
+.hc-mark-large {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+}
+
+.hc-mark-large::after {
+  width: 14px;
+  height: 14px;
+  border-radius: 2px;
+}
+
+.hc-back-title {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.hc-back-copy {
+  margin: 0;
+  color: oklch(78% 0 0);
+  font-size: 12px;
+}
+
+.hc-back-link {
+  position: absolute;
+  bottom: 20px;
+  color: oklch(62% 0 0);
+  font-size: 10px;
+}

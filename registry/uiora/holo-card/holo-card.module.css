@@ -1,0 +1,184 @@
+.root {
+  position: relative;
+  width: min(300px, 100%);
+  aspect-ratio: 5 / 7;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  transform-style: preserve-3d;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root[data-interactive] {
+  cursor: pointer;
+}
+
+.root[data-interactive]:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: 6px;
+  border-radius: 20px;
+}
+
+.shadow {
+  position: absolute;
+  z-index: -1;
+  inset: 12% 6% -4%;
+  border-radius: 22px;
+  background: color-mix(in oklab, var(--scrim) 58%, transparent);
+  box-shadow: 0 30px 50px color-mix(in oklab, var(--scrim) 58%, transparent);
+  filter: blur(12px);
+  opacity: 0.56;
+  transform: translate(var(--holo-shift, 0 0));
+  transition: transform 180ms var(--ease-standard);
+}
+
+.flipper {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  border-radius: 20px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in oklab, var(--foreground) 11%, transparent),
+    inset 0 1px 0 color-mix(in oklab, var(--surface) 35%, transparent);
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.face[data-side="front"] {
+  transform: translateZ(0.3px);
+}
+
+.face[data-side="back"] {
+  transform: translateZ(0.15px) rotateY(180deg);
+}
+
+.root:not([data-flipped]) .face[data-side="back"] {
+  visibility: hidden;
+}
+
+.root[data-reduced]:not([data-flipped]) .face[data-side="back"] {
+  visibility: hidden;
+}
+
+.content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: inherit;
+}
+
+.foil,
+.glitter,
+.glare {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.foil {
+  background:
+    linear-gradient(
+      115deg,
+      transparent 4%,
+      color-mix(in oklab, var(--tone-violet) 42%, transparent) 18%,
+      color-mix(in oklab, var(--tone-sky) 46%, transparent) 31%,
+      color-mix(in oklab, var(--tone-rose) 42%, transparent) 46%,
+      color-mix(in oklab, var(--tone-amber) 38%, transparent) 61%,
+      color-mix(in oklab, var(--tone-teal) 34%, transparent) 73%,
+      transparent 92%
+    );
+  background-size: 220% 220%;
+  background-position: var(--holo-x, 50%) var(--holo-y, 50%);
+  filter: blur(4px) saturate(1.35);
+  mix-blend-mode: color-dodge;
+  opacity: calc(0.55 * var(--holo-intensity));
+  transition: background-position 120ms linear;
+}
+
+.glitter {
+  background-image: radial-gradient(
+    circle at center,
+    color-mix(in oklab, var(--surface) 80%, transparent) 0 1.5px,
+    transparent 2.2px
+  );
+  background-size: 26px 26px;
+  opacity: calc(0.28 * var(--holo-intensity));
+  mix-blend-mode: overlay;
+  transform: translate(var(--glitter-x, 0), var(--glitter-y, 0));
+}
+
+.glare {
+  background: radial-gradient(
+    circle at var(--holo-x, 50%) var(--holo-y, 50%),
+    color-mix(in oklab, var(--surface) 48%, transparent) 0,
+    color-mix(in oklab, var(--surface) 18%, transparent) 22%,
+    transparent 58%
+  );
+  mix-blend-mode: soft-light;
+  opacity: calc(0.9 * var(--holo-intensity));
+}
+
+.root[data-reduced] .shadow {
+  transform: none;
+}
+
+.root[data-reduced] .foil,
+.root[data-reduced] .glitter {
+  display: none;
+}
+
+.root[data-reduced] .flipper {
+  transform-style: flat;
+}
+
+.root[data-reduced] .face {
+  backface-visibility: visible;
+  transition: opacity var(--duration-standard) var(--ease-standard);
+}
+
+.root[data-reduced] .face[data-side="front"] {
+  opacity: 1;
+}
+
+.root[data-reduced] .face[data-side="back"] {
+  transform: none;
+  opacity: 0;
+}
+
+.root[data-reduced][data-flipped] .face[data-side="front"] {
+  opacity: 0;
+}
+
+.root[data-reduced][data-flipped] .face[data-side="back"] {
+  opacity: 1;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .foil,
+  .glitter {
+    display: none;
+  }
+
+  .face {
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shadow {
+    transition: none;
+  }
+}

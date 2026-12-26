@@ -1,0 +1,14 @@
+.im-demo {
+  display: grid;
+  width: 100%;
+  min-height: 560px;
+  border-radius: 16px;
+  padding: 18px;
+  background: var(--surface);
+  place-items: center;
+}
+
+.im-demo > div {
+  width: 100%;
+  max-height: 560px;
+}

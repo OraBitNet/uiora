@@ -1,0 +1,150 @@
+.root {
+  position: relative;
+  width: 100%;
+  aspect-ratio: var(--board-ratio, 16 / 11);
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: grab;
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.root:active {
+  cursor: grabbing;
+}
+
+.root:focus-visible {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+}
+
+.layer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  transform: translate3d(0, 0, 0);
+  will-change: transform;
+}
+
+.tile {
+  position: absolute;
+  display: block;
+  overflow: hidden;
+  border: 0;
+  border-radius: 10px;
+  padding: 0;
+  background: var(--surface-muted);
+  cursor: pointer;
+  transform: translate3d(var(--trail-x, 0), var(--trail-y, 0), 0);
+  transition: transform 160ms var(--ease-standard);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.tile::after {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--foreground) 7%, transparent);
+  content: "";
+  pointer-events: none;
+}
+
+.tile img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  object-fit: cover;
+  transition: opacity var(--duration-considered) var(--ease-standard);
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.tile img[data-loaded="true"] {
+  opacity: 1;
+}
+
+.root[data-open] .layer {
+  filter: blur(2px);
+  opacity: 0.62;
+}
+
+.lightbox {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  display: grid;
+  padding: var(--space-6);
+  background: color-mix(in oklab, var(--surface-muted) 48%, transparent);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  place-items: center;
+}
+
+.lightboxDialog {
+  position: relative;
+  display: grid;
+  max-width: 88%;
+  max-height: 88%;
+  place-items: center;
+}
+
+.lightboxClose {
+  position: absolute;
+  top: -8px;
+  right: -8px;
+  z-index: 2;
+  display: grid;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface);
+  color: var(--foreground);
+  box-shadow: var(--shadow-raised);
+  cursor: pointer;
+  place-items: center;
+}
+
+.lightboxFrame {
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--surface-muted);
+  box-shadow:
+    0 28px 64px color-mix(in oklab, var(--scrim) 66%, transparent),
+    0 4px 12px color-mix(in oklab, var(--scrim) 35%, transparent);
+}
+
+.lightboxFrame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.root[data-reduced] .tile {
+  transition-duration: 0ms;
+}
+
+@media (max-width: 640px) {
+  .root {
+    border-radius: var(--radius-control);
+  }
+
+  .lightbox {
+    padding: var(--space-4);
+  }
+
+  .lightboxDialog {
+    max-width: 92%;
+    max-height: 92%;
+  }
+}
