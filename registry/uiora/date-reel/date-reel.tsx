@@ -333,7 +333,14 @@ function Reel({
     }
   }, []);
 
-  const settle = useCallback((index: number) => {
+  const settle = useCallback((destination: number) => {
+    // Rebase a completed turn without animating back through the entire list.
+    const length = optionsRef.current.length;
+    const index = cyclicRef.current && length ? ((destination % length) + length) % length : destination;
+    if (index !== destination) {
+      position.current = index;
+      target.current = index;
+    }
     const option = optionAt(index);
     if (!option) return;
     const accepted = settleRef.current(reelKey, option.value);
@@ -383,15 +390,8 @@ function Reel({
     let destination = next;
     if (cyclicRef.current && optionsRef.current.length) {
       const length = optionsRef.current.length;
-      const baseIndex = targetIndexRef.current;
-      const current = position.current;
-      const whole = Math.floor(current / length) * length;
-      let candidate = whole + next;
-      const normalizedCurrent = ((Math.round(current) % length) + length) % length;
-      const delta = ((next - normalizedCurrent + length * 1.5) % length) - length * 0.5;
-      candidate = current + delta;
-      if (Math.abs(candidate - current) > length / 2) candidate = baseIndex + next;
-      destination = candidate;
+      // Pick the nearest whole turn of the requested option, never a fractional row.
+      destination = next + Math.round((position.current - next) / length) * length;
     }
     target.current = destination;
     if (reducedRef.current || pausedRef.current) {
@@ -471,8 +471,8 @@ function Reel({
       window.clearTimeout(wheelTimer.current);
       wheelTimer.current = window.setTimeout(() => {
         const max = optionsRef.current.length - 1;
-        const next = clamp(Math.round(position.current), 0, max);
-        animateTo(next);
+        const next = Math.round(position.current);
+        animateTo(cyclicRef.current ? next : clamp(next, 0, max));
       }, 190);
     };
     node.addEventListener("wheel", onWheel, { passive: false });
