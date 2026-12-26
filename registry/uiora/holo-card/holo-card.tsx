@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { motion, useReducedMotion, useSpring } from "motion/react";
+import { motion, useReducedMotion, useSpring, useTransform } from "motion/react";
 import { motionTokens } from "../lib/motion-tokens";
 import { cx } from "../lib/cx";
 import styles from "./holo-card.module.css";
@@ -62,18 +62,20 @@ export const HoloCard = React.forwardRef<HTMLDivElement, HoloCardProps>(
     const rootRef = React.useRef<HTMLDivElement>(null);
     const [ownFlipped, setOwnFlipped] = React.useState(defaultFlipped);
     const flipped = controlledFlipped ?? ownFlipped;
-    const flip = useSpring(flipped ? 180 : 0, reduced ? { duration: 0 } : { stiffness: 220, damping: 24 });
+    const flip = useSpring(flipped ? 180 : 0, motionTokens.spring.gentle);
     const tiltX = useSpring(0, { stiffness: 260, damping: 24 });
     const tiltY = useSpring(0, { stiffness: 260, damping: 24 });
-    const activePointer = React.useRef<number | null>(null);
+    const rotationY = useTransform(() => tiltY.get() + flip.get());
     const gyroAttached = React.useRef(false);
     const isInteractive = Boolean(back);
 
     React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
 
     React.useEffect(() => {
-      flip.set(flipped ? 180 : 0);
-    }, [flip, flipped]);
+      const angle = flipped ? 180 : 0;
+      if (reduced) flip.jump(angle);
+      else flip.set(angle);
+    }, [flip, flipped, reduced]);
 
     const setFlipped = (next: boolean) => {
       if (controlledFlipped === undefined) setOwnFlipped(next);
@@ -107,7 +109,6 @@ export const HoloCard = React.forwardRef<HTMLDivElement, HoloCardProps>(
 
     const handlePointerLeave = (event: React.PointerEvent<HTMLDivElement>) => {
       onPointerLeave?.(event);
-      activePointer.current = null;
       moveLight(0, 0);
       tiltX.set(0);
       tiltY.set(0);
@@ -189,7 +190,7 @@ export const HoloCard = React.forwardRef<HTMLDivElement, HoloCardProps>(
       : {};
 
     return (
-      <motion.div
+      <div
         ref={rootRef}
         className={cx(styles.root, className)}
         data-flipped={flipped || undefined}
@@ -199,9 +200,6 @@ export const HoloCard = React.forwardRef<HTMLDivElement, HoloCardProps>(
           ...style,
           "--holo-intensity": Math.max(0, Math.min(1, intensity)),
           "--holo-max-tilt": `${maxTilt}deg`,
-          rotateX: tiltX,
-          rotateY: tiltY,
-          transformPerspective: 1000,
         } as React.CSSProperties}
         onPointerMove={handlePointerMove}
         onPointerLeave={handlePointerLeave}
@@ -210,8 +208,7 @@ export const HoloCard = React.forwardRef<HTMLDivElement, HoloCardProps>(
         <span className={styles.shadow} aria-hidden="true" />
         <motion.div
           className={styles.flipper}
-          style={{ rotateY: reduced ? 0 : flip, transformStyle: "preserve-3d" }}
-          transition={reduced ? { duration: 0 } : motionTokens.spring.gentle}
+          style={reduced ? undefined : { transformPerspective: 1000, rotateX: tiltX, rotateY: rotationY }}
         >
           <div className={styles.face} data-side="front" aria-hidden={flipped ? true : undefined}>
             <div className={styles.content}>{front}</div>
@@ -228,7 +225,7 @@ export const HoloCard = React.forwardRef<HTMLDivElement, HoloCardProps>(
             </div>
           ) : null}
         </motion.div>
-      </motion.div>
+      </div>
     );
   },
 );

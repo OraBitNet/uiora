@@ -1,25 +1,40 @@
 .root {
+  --ink-color: var(--foreground);
+  --ink-accent: var(--accent);
+  --ink-dark: 0;
   position: relative;
   overflow: hidden;
   isolation: isolate;
+  background: var(--surface);
   color: var(--foreground);
   font-family: var(--font-body);
   letter-spacing: var(--tracking-body);
   touch-action: pan-y;
 }
 
+:global([data-theme="dark"]) .root {
+  --ink-dark: 1;
+}
+
 .canvas {
   position: absolute;
   inset: 0;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
-  filter: blur(3px) saturate(1.08);
   pointer-events: none;
 }
 
 .root[data-unsupported] .canvas {
   display: none;
+}
+
+.root[data-unsupported] {
+  background:
+    radial-gradient(ellipse at 32% 10%, color-mix(in oklab, var(--foreground) 13%, transparent), transparent 48%),
+    radial-gradient(ellipse at 72% 0%, color-mix(in oklab, var(--foreground) 9%, transparent), transparent 42%),
+    var(--surface);
 }
 
 .content {

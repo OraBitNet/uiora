@@ -41,145 +41,239 @@ export interface DotMatrixLoaderProps {
   style?: React.CSSProperties;
 }
 
-type Dot = {
+type DotPoint = {
   x: number;
   y: number;
-  dx: number;
-  dy: number;
-  distance: number;
-  ring: number;
+  rho: number;
+  theta: number;
 };
 
 const GRID = 5;
-const CENTER = 2;
-const TWO_PI = Math.PI * 2;
-const MAX_DISTANCE = Math.hypot(2, 2);
+const CELL_COUNT = GRID * GRID;
+const BASE_RADIUS = 3.1;
 
-const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
-const angleFromTop = (dx: number, dy: number) =>
-  (Math.atan2(dx, -dy) + TWO_PI) % TWO_PI;
-
-function fillRank(variant: DotMatrixVariant, dot: Dot): number {
-  if (variant === "wave" || variant === "scan") {
-    return (dot.y * GRID + dot.x) / (GRID * GRID - 1);
-  }
-  if (variant === "spiral" || variant === "orbit") {
-    return clamp01(angleFromTop(dot.dx, dot.dy) / TWO_PI * 0.86 + dot.distance / MAX_DISTANCE * 0.14);
-  }
-  if (variant === "rain") {
-    return ((GRID - 1 - dot.y) * GRID + dot.x) / (GRID * GRID - 1);
-  }
-  if (variant === "ripple" || variant === "spin") {
-    return dot.distance / MAX_DISTANCE;
-  }
-  if (variant === "snake") {
-    const perimeter = angleFromTop(dot.dx, dot.dy) / TWO_PI;
-    return clamp01((CENTER - dot.ring) / CENTER * 0.82 + perimeter * 0.18);
-  }
-  return clamp01(dot.x / (GRID - 1) * 0.78 + (GRID - 1 - dot.y) / (GRID - 1) * 0.22);
-}
-
-const DOTS: Dot[] = Array.from({ length: GRID * GRID }, (_, index) => {
+const DOTS: DotPoint[] = Array.from({ length: CELL_COUNT }, (_, index) => {
   const x = index % GRID;
   const y = Math.floor(index / GRID);
-  const dx = x - CENTER;
-  const dy = y - CENTER;
-  return {
-    x,
-    y,
-    dx,
-    dy,
-    distance: Math.hypot(dx, dy),
-    ring: Math.max(Math.abs(dx), Math.abs(dy)),
-  };
+  const dx = x - 2;
+  const dy = y - 2;
+  return { x, y, rho: Math.hypot(dx, dy), theta: Math.atan2(dy, dx) };
 });
 
-function patternFor(variant: DotMatrixVariant, dot: Dot, time: number): number {
-  const { dx, dy, x } = dot;
-  switch (variant) {
-    case "spiral":
-    case "orbit": {
-      const angle = Math.atan2(dy, dx);
-      return 0.5 + 0.5 * Math.sin(angle * 2 - dot.distance * 0.8 + time * 1.8);
-    }
-    case "rain": {
-      const phase = (time * 1.15 + x * 0.17) % 1;
-      const lit = 1 - phase * 2;
-      return clamp01(Math.exp(-(((dy - lit) / 0.75) ** 2)) * (0.72 + 0.28 * Math.sin(time * 2.1 + x)));
-    }
-    case "ripple":
-      return 0.5 + 0.5 * Math.sin(dot.distance * 2.2 - time * 3.2);
-    case "snake": {
-      const angle = Math.atan2(dy, dx);
-      return 0.5 + 0.5 * Math.sin(angle * 3 + dot.ring * 1.6 - time * 2.4);
-    }
-    case "scan": {
-      const line = Math.sin(time * 1.1) * 2.2;
-      const core = Math.exp(-(((dy - line) / 0.55) ** 2));
-      const afterglow = Math.exp(-(((dy - line - 0.9) / 0.9) ** 2)) * 0.35;
-      return clamp01(core + afterglow);
-    }
-    case "bars": {
-      const level = 0.5 + 0.5 * Math.sin(time * 2.1 + x * 0.9);
-      return dy <= level ? 0.55 + 0.45 * (1 - Math.abs(dy - level)) : 0.08;
-    }
-    case "spin": {
-      const angle = Math.atan2(dy, dx);
-      const cross = 0.5 + 0.5 * Math.cos(angle * 4 - time * 3);
-      return clamp01(cross * (1 - Math.min(1, dot.distance / 3) * 0.25));
-    }
-    default:
-      return 0.5 + 0.5 * Math.sin((dx + dy) * 0.9 - time * 2.4);
-  }
-}
-
-type Glyph = {
-  points: Array<{ x: number; y: number }>;
+const noise = (seed: number) => {
+  const value = 43758.5453 * Math.sin(127.1 * seed + 311.7);
+  return value - Math.floor(value);
 };
 
-/** Sample a polyline so the existing dots can slide into a recognizable glyph. */
-function samplePath(path: Array<{ x: number; y: number }>, count: number): Glyph {
-  const segmentCount = Math.max(1, path.length - 1);
-  const perSegment = Math.ceil(count / segmentCount);
-  const points: Array<{ x: number; y: number }> = [];
-  for (let segment = 0; segment < segmentCount; segment += 1) {
-    const from = path[segment];
-    const to = path[segment + 1];
-    if (!from || !to) continue;
-    for (let index = 0; index < perSegment; index += 1) {
-      const t = (index + 0.5) / perSegment;
-      points.push({
-        x: from.x + (to.x - from.x) * t,
-        y: from.y + (to.y - from.y) * t,
-      });
-    }
-  }
-  return { points: points.slice(0, count) };
+const mod = (value: number, divisor: number) => ((value % divisor) + divisor) % divisor;
+const clamp01 = (value: number) => Math.min(1, Math.max(0, value));
+const smoothstep = (value: number) => {
+  const clamped = clamp01(value);
+  return clamped * clamped * (3 - 2 * clamped);
+};
+
+function buildOrder(score: (index: number) => number) {
+  const indices = DOTS.map((_, index) => index);
+  indices.sort((left, right) => score(left) - score(right));
+  const ranks = Array<number>(CELL_COUNT);
+  indices.forEach((index, rank) => {
+    ranks[index] = rank;
+  });
+  return ranks;
 }
 
-const CHECK = samplePath(
-  [
-    { x: 12, y: 27 },
-    { x: 21, y: 35 },
-    { x: 39, y: 13 },
-  ],
-  18,
-);
-const CROSS = samplePath(
-  [
-    { x: 14, y: 14 },
-    { x: 36, y: 36 },
-  ],
-  11,
-);
-const CROSS_SECOND = samplePath(
-  [
-    { x: 36, y: 14 },
-    { x: 14, y: 36 },
-  ],
-  11,
-);
-const CROSS_POINTS = { points: [...CROSS.points, ...CROSS_SECOND.points] };
+const RINGS = (() => {
+  const rings: number[][] = [];
+  for (let ring = 0; ring <= 2; ring += 1) {
+    const min = ring;
+    const max = GRID - 1 - ring;
+    const indices: number[] = [];
+    if (min === max) {
+      indices.push(GRID * min + min);
+      rings.push(indices);
+      break;
+    }
+    for (let x = min; x < max; x += 1) indices.push(GRID * min + x);
+    for (let y = min; y < max; y += 1) indices.push(GRID * y + max);
+    for (let x = max; x > min; x -= 1) indices.push(GRID * max + x);
+    for (let y = max; y > min; y -= 1) indices.push(GRID * y + min);
+    rings.push(indices);
+  }
+  return rings;
+})();
+
+const RING_INDEX = Array<[number, number]>(CELL_COUNT);
+RINGS.forEach((ring, ringIndex) => {
+  ring.forEach((dotIndex, indexInRing) => {
+    RING_INDEX[dotIndex] = [ringIndex, indexInRing];
+  });
+});
+const RING_ORDER = RINGS.flat();
+
+const normalizedAngle = (index: number) =>
+  mod(DOTS[index].theta + Math.PI / 2, Math.PI * 2) / (Math.PI * 2);
+const isCross = (index: number) => DOTS[index].x === 2 || DOTS[index].y === 2;
+const isDiagonal = (index: number) => {
+  const dot = DOTS[index];
+  return dot.x === dot.y || dot.x + dot.y === 4;
+};
+
+const VARIANT_ORDER: Record<DotMatrixVariant, number[]> = {
+  wave: buildOrder((index) => DOTS[index].x + 0.42 * DOTS[index].y),
+  spiral: buildOrder((index) =>
+    DOTS[index].rho === 0 ? -1 : normalizedAngle(index) + 0.001 * DOTS[index].rho,
+  ),
+  rain: buildOrder((index) => 4 - DOTS[index].y + 0.92 * noise(3.1 * index)),
+  ripple: buildOrder((index) => DOTS[index].rho + 0.02 * normalizedAngle(index)),
+  snake: buildOrder((index) => RING_ORDER.indexOf(index)),
+  orbit: buildOrder((index) => RING_ORDER.indexOf(index)),
+  scan: buildOrder((index) => {
+    const dot = DOTS[index];
+    return GRID * dot.y + (dot.y % 2 ? GRID - 1 - dot.x : dot.x);
+  }),
+  bars: buildOrder((index) => GRID * DOTS[index].x + (GRID - 1 - DOTS[index].y)),
+  spin: buildOrder((index) => {
+    const dot = DOTS[index];
+    const group = dot.rho === 0 ? 0 : isCross(index) ? 1 : isDiagonal(index) ? 2 : 3;
+    return group * 10 + dot.rho;
+  }),
+};
+
+function patternFor(variant: DotMatrixVariant, index: number, time: number) {
+  const dot = DOTS[index];
+  switch (variant) {
+    case "spiral": {
+      const wave = (Math.cos(dot.theta - 1.1 * dot.rho - 4 * time) + 1) / 2;
+      return dot.rho === 0 ? 0.5 + 0.3 * Math.sin(4 * time) : wave ** 4;
+    }
+    case "rain": {
+      const speed = 4 + 2.5 * noise(dot.x + 1);
+      const spread = 1.5 + 4 * noise(dot.x + 9);
+      const drop = mod(time * speed + 20 * noise(dot.x + 21), 7.5 + spread) - 1 - dot.y;
+      if (drop < -0.5 || drop > 2.5) return 0;
+      return drop < 0 ? 1 + 2 * drop : (1 - drop / 2.5) ** 1.4;
+    }
+    case "ripple": {
+      let value = 0;
+      for (let wave = 0; wave < 2; wave += 1) {
+        const radius = mod(2.2 * time - (3.4 * wave) / 2, 3.4) - 0.3;
+        value = Math.max(
+          value,
+          Math.exp(-((dot.rho - radius) ** 2) / 0.3) * (1 - 0.7 * clamp01(radius / 3.4)),
+        );
+      }
+      return value;
+    }
+    case "snake":
+    case "orbit": {
+      const [ringIndex, indexInRing] = RING_INDEX[index];
+      const ring = RINGS[ringIndex];
+      if (!ring) return 0;
+      if (ring.length === 1) return 0.25 + 0.3 * ((Math.sin(3.6 * time) + 1) / 2);
+      const span = ringIndex === 0 ? 5 : 3;
+      const direction = ringIndex % 2 ? -1 : 1;
+      const head = mod((direction * time * ring.length) / 1.6, ring.length);
+      const tail = mod(direction * (head - indexInRing), ring.length);
+      return tail < span ? (1 - tail / span) ** 1.2 : 0;
+    }
+    case "scan":
+      return (
+        clamp01(1 - Math.abs(dot.y - (2 + 2.4 * Math.sin(2.6 * time))) / 0.9) ** 1.4
+      );
+    case "bars":
+      return smoothstep(
+        1.2 +
+          3.6 *
+            ((Math.sin(time * (3 + 2.2 * noise(dot.x + 3)) + 6.3 * noise(dot.x + 17)) + 1) /
+              2) -
+          (4 - dot.y),
+      );
+    case "spin": {
+      if (dot.rho === 0) return 1;
+      const pulse = smoothstep((Math.sin(4.4 * time) + 1) / 2);
+      return Math.max(isCross(index) ? 1 - pulse : 0, isDiagonal(index) ? pulse : 0) *
+        (dot.rho > 1.5 ? 0.7 : 1);
+    }
+    default:
+      return ((Math.sin(4.2 * time - (dot.x + dot.y) * 0.62) + 1) / 2) ** 3.2;
+  }
+}
+
+const parseMask = (rows: string[]) =>
+  rows.join("").split("").map((cell) => cell === "#");
+
+const SUCCESS_MASK = parseMask([
+  ".....",
+  "....#",
+  "...#.",
+  "#.#..",
+  ".#...",
+]);
+
+const ERROR_MASK = parseMask([
+  "#...#",
+  ".#.#.",
+  "..#..",
+  ".#.#.",
+  "#...#",
+]);
+
+type AnimationState = {
+  clock: number;
+  determinate: number;
+  determinateVelocity: number;
+  progress: number;
+  progressVelocity: number;
+  weight: Float32Array;
+  weightVelocity: Float32Array;
+  glyph: Float32Array;
+  glyphVelocity: Float32Array;
+  weightTarget: Float32Array;
+  glyphTarget: Float32Array;
+  glow: Float32Array;
+  lastState: DotMatrixState | null;
+  written: Float32Array;
+  shakeAt: number;
+  shake: number;
+};
+
+function createAnimationState(): AnimationState {
+  return {
+    clock: 0,
+    determinate: 0,
+    determinateVelocity: 0,
+    progress: 0,
+    progressVelocity: 0,
+    weight: new Float32Array(CELL_COUNT),
+    weightVelocity: new Float32Array(CELL_COUNT),
+    glyph: new Float32Array(CELL_COUNT),
+    glyphVelocity: new Float32Array(CELL_COUNT),
+    weightTarget: new Float32Array(CELL_COUNT),
+    glyphTarget: new Float32Array(CELL_COUNT),
+    glow: new Float32Array(CELL_COUNT),
+    lastState: null,
+    written: new Float32Array(CELL_COUNT).fill(-1),
+    shakeAt: -1,
+    shake: 0,
+  };
+}
+
+/** Critically damped spring used for every dot transition. */
+function spring(
+  current: number,
+  velocity: number,
+  target: number,
+  delta: number,
+  stiffness: number,
+  damping: number,
+) {
+  const halfStep = delta / 2;
+  for (let pass = 0; pass < 2; pass += 1) {
+    velocity += (-stiffness * (current - target) - 2 * damping * velocity) * halfStep;
+    current += velocity * halfStep;
+  }
+  return [current, velocity] as const;
+}
 
 export const DotMatrixLoader = React.forwardRef<HTMLDivElement, DotMatrixLoaderProps>(
   function DotMatrixLoader(
@@ -199,205 +293,251 @@ export const DotMatrixLoader = React.forwardRef<HTMLDivElement, DotMatrixLoaderP
     ref,
   ) {
     const reduced = useReducedMotion() ?? false;
+    const rootRef = React.useRef<HTMLDivElement>(null);
+    const groupRef = React.useRef<SVGGElement | null>(null);
     const circles = React.useRef<Array<SVGCircleElement | null>>([]);
-    const group = React.useRef<SVGGElement | null>(null);
-    const progressRef = React.useRef<number | undefined>(progress);
-    const variantRef = React.useRef(variant);
-    const stateRef = React.useRef(state);
-    const reducedRef = React.useRef(reduced);
-    const visibleRef = React.useRef(true);
-    const [announcement, setAnnouncement] = React.useState("");
-    const previousState = React.useRef<DotMatrixState>(state);
-    const normalizedProgress = progress === undefined ? undefined : clamp01(progress);
+    const visible = React.useRef(true);
+    const animation = React.useRef(createAnimationState());
+    const startDrawing = React.useRef<() => void>(() => undefined);
+    const normalizedProgress =
+      typeof progress === "number" && Number.isFinite(progress) ? clamp01(progress) : undefined;
+    const snapshot = React.useRef({
+      variant,
+      state,
+      progress: normalizedProgress,
+      determinate: normalizedProgress !== undefined,
+      reduced,
+    });
 
-    progressRef.current = normalizedProgress;
-    variantRef.current = variant;
-    stateRef.current = state;
-    reducedRef.current = reduced;
-
-    React.useEffect(() => {
-      if (previousState.current === state) return;
-      previousState.current = state;
-      if (state === "success") setAnnouncement(successLabel);
-      else if (state === "error") setAnnouncement(errorLabel);
-      else setAnnouncement("");
-    }, [errorLabel, state, successLabel]);
-
-    React.useEffect(() => {
-      if (typeof IntersectionObserver === "undefined") return;
-      const node = group.current?.ownerSVGElement;
-      if (!node) return;
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          visibleRef.current = entry?.isIntersecting ?? true;
-        },
-        { rootMargin: "80px" },
-      );
-      observer.observe(node);
-      return () => observer.disconnect();
-    }, []);
-
-    React.useEffect(() => {
-      const onVisibility = () => {
-        visibleRef.current = !document.hidden;
+    React.useImperativeHandle(ref, () => rootRef.current as HTMLDivElement, []);
+    React.useLayoutEffect(() => {
+      snapshot.current = {
+        variant,
+        state,
+        progress: normalizedProgress,
+        determinate: normalizedProgress !== undefined,
+        reduced,
       };
-      document.addEventListener("visibilitychange", onVisibility);
-      return () => document.removeEventListener("visibilitychange", onVisibility);
-    }, []);
+    });
 
     React.useEffect(() => {
       let frame = 0;
-      const start = performance.now();
-      const stateStart = state === "loading" ? 0 : performance.now();
-      let displayed = normalizedProgress ?? 0;
-      let settledAt = 0;
+      let last = 0;
+      let running = false;
 
-      const paintStatic = () => {
-        const currentVariant = variantRef.current;
-        const currentState = stateRef.current;
-        const currentProgress = normalizedProgress;
-        const glyph = currentState === "success" ? CHECK : currentState === "error" ? CROSS_POINTS : null;
-        DOTS.forEach((dot, index) => {
-          const circle = circles.current[index];
-          if (!circle) return;
-          const baseX = dot.x * 10 + 5;
-          const baseY = dot.y * 10 + 5;
-          let opacity = 0;
-          let radius = 2.05;
-          let cx = baseX;
-          let cy = baseY;
-          if (!glyph) {
-            const pattern = patternFor(currentVariant, dot, 0.9);
-            opacity = currentProgress === undefined
-              ? 0.12 + pattern * 0.88
-              : fillRank(currentVariant, dot) <= currentProgress
-                ? 0.9
-                : 0.12 + pattern * 0.25;
-          } else {
-            const point = glyph.points[index];
-            if (point) {
-              opacity = 1;
-              radius = 2.35;
-              cx = point.x;
-              cy = point.y;
-            } else {
-              opacity = 0.03;
-              radius = 1.3;
-            }
+      const paint = (now: number) => {
+        const anim = animation.current;
+        const dt = Math.min(last ? (now - last) / 1000 : 1 / 60, 1 / 30);
+        last = now;
+        const current = snapshot.current;
+        if (!current.reduced) anim.clock += dt;
+
+        if (current.reduced) {
+          anim.determinate = Number(current.determinate);
+          anim.progress = current.progress ?? 0;
+          anim.determinateVelocity = 0;
+          anim.progressVelocity = 0;
+        }
+
+        [anim.determinate, anim.determinateVelocity] = spring(
+          anim.determinate,
+          anim.determinateVelocity,
+          Number(current.determinate),
+          dt,
+          current.reduced ? 30 : 9,
+          1,
+        );
+        [anim.progress, anim.progressVelocity] = spring(
+          anim.progress,
+          anim.progressVelocity,
+          current.progress ?? anim.progress,
+          dt,
+          current.reduced ? 30 : 11,
+          1,
+        );
+
+        const order =
+          VARIANT_ORDER[current.variant in VARIANT_ORDER ? current.variant : "wave"];
+        const threshold = CELL_COUNT * anim.progress;
+        const glowDecay = Math.exp(-4.2 * dt);
+        const stateChanging =
+          (current.state === "loading" && !current.reduced) ||
+          Math.abs(anim.determinate - Number(current.determinate)) > 0.002 ||
+          (Math.abs(anim.progress - (current.progress ?? anim.progress)) > 0.002 &&
+            current.determinate);
+        let keepAnimating = stateChanging;
+
+        for (let index = 0; index < CELL_COUNT; index += 1) {
+          [anim.weight[index], anim.weightVelocity[index]] = spring(
+            anim.weight[index] ?? 0,
+            anim.weightVelocity[index] ?? 0,
+            anim.weightTarget[index] ?? 0,
+            dt,
+            32,
+            1,
+          );
+          [anim.glyph[index], anim.glyphVelocity[index]] = spring(
+            anim.glyph[index] ?? 0,
+            anim.glyphVelocity[index] ?? 0,
+            anim.glyphTarget[index] ?? 0,
+            dt,
+            32,
+            1,
+          );
+
+          if (
+            Math.abs((anim.weight[index] ?? 0) - (anim.weightTarget[index] ?? 0)) > 0.002 ||
+            Math.abs(anim.weightVelocity[index] ?? 0) > 0.01 ||
+            Math.abs((anim.glyph[index] ?? 0) - (anim.glyphTarget[index] ?? 0)) > 0.002 ||
+            Math.abs(anim.glyphVelocity[index] ?? 0) > 0.01
+          ) {
+            keepAnimating = true;
           }
-          circle.setAttribute("cx", cx.toFixed(2));
-          circle.setAttribute("cy", cy.toFixed(2));
-          circle.setAttribute("opacity", opacity.toFixed(3));
-          circle.setAttribute("r", radius.toFixed(2));
-        });
-        if (group.current) group.current.style.transform = "";
+
+          let target = 0;
+          if ((anim.weight[index] ?? 0) < 0.999 || Math.abs(anim.weightVelocity[index] ?? 0) > 0.01) {
+            let pattern = patternFor(
+              current.variant,
+              index,
+              current.reduced ? 1.35 : anim.clock,
+            );
+            if (current.variant === "scan") {
+              anim.glow[index] = Math.max(pattern, (anim.glow[index] ?? 0) * glowDecay);
+              pattern = anim.glow[index] ?? pattern;
+            }
+
+            const position = threshold - (order[index] ?? 0);
+            const fill = smoothstep(position + 0.5);
+            const edge =
+              anim.progress < 0.999
+                ? 0.24 * Math.max(0, 1 - Math.abs(position - 0.4) / 1.6)
+                : 0;
+            const blended = 0.74 * fill + edge + (1 - fill) * pattern * 0.3;
+            target = pattern + (blended - pattern) * anim.determinate;
+          }
+
+          const glyphWeight = anim.glyph[index] ?? 0;
+          const weight = anim.weight[index] ?? 0;
+          const opacity = 0.14 + 0.86 * clamp01(target + (glyphWeight - target) * weight);
+          const rounded = Math.round(opacity * 1000) / 1000;
+          const circle = circles.current[index];
+          if (circle && anim.written[index] !== rounded) {
+            circle.setAttribute("fill-opacity", String(rounded));
+            anim.written[index] = rounded;
+          }
+        }
+
+        let shake = 0;
+        if (anim.shakeAt >= 0 && !current.reduced) {
+          const age = anim.clock - anim.shakeAt;
+          if (age > 0 && age < 0.7) {
+            shake = 2.4 * Math.exp(-7.5 * age) * Math.sin(44 * age);
+            keepAnimating = true;
+          } else if (age >= 0.7) {
+            anim.shakeAt = -1;
+          } else {
+            keepAnimating = true;
+          }
+        }
+        if (shake !== anim.shake && groupRef.current) {
+          groupRef.current.setAttribute("transform", `translate(${shake.toFixed(2)} 0)`);
+          anim.shake = shake;
+        }
+
+        if (keepAnimating || (current.reduced && current.state === "loading")) {
+          frame = requestAnimationFrame(tick);
+        } else {
+          running = false;
+          last = 0;
+        }
       };
 
       const tick = (now: number) => {
-        frame = requestAnimationFrame(tick);
-        if (!visibleRef.current) return;
-        if (reducedRef.current) {
-          paintStatic();
+        frame = 0;
+        if (!visible.current || document.hidden) {
+          running = false;
+          last = 0;
           return;
         }
-
-        const currentVariant = variantRef.current;
-        const currentState = stateRef.current;
-        const targetProgress = normalizedProgress;
-        if (targetProgress !== undefined) {
-          displayed += (targetProgress - displayed) * 0.14;
-          if (Math.abs(targetProgress - displayed) < 0.0005) displayed = targetProgress;
-        }
-        const elapsed = now - start;
-        const time = elapsed / 1000;
-        const glyph = currentState === "success" ? CHECK : currentState === "error" ? CROSS_POINTS : null;
-        const stateAge = currentState === "loading" ? 0 : now - stateStart;
-
-        if (currentState !== "loading" && stateAge > 1150) {
-          if (!settledAt) {
-            settledAt = now;
-            paintStatic();
-          }
-          if (now - settledAt > 80) {
-            cancelAnimationFrame(frame);
-            return;
-          }
-        }
-
-        DOTS.forEach((dot, index) => {
-          const circle = circles.current[index];
-          if (!circle) return;
-          const baseX = dot.x * 10 + 5;
-          const baseY = dot.y * 10 + 5;
-          let opacity = 0;
-          let radius = 2.05;
-          let cx = baseX;
-          let cy = baseY;
-
-          if (!glyph) {
-            const pattern = patternFor(currentVariant, dot, time);
-            if (targetProgress === undefined) {
-              opacity = 0.1 + pattern * 0.9;
-              radius = 1.75 + pattern * 0.75;
-            } else {
-              const lead = 0.055;
-              const fill = fillRank(currentVariant, dot);
-              if (fill <= displayed - lead) {
-                opacity = 0.72;
-                radius = 2.05;
-              } else if (fill <= displayed + lead) {
-                opacity = 1;
-                radius = 2.6;
-              } else {
-                opacity = 0.07 + pattern * 0.2;
-                radius = 1.45 + pattern * 0.35;
-              }
-            }
-          } else {
-            const point = glyph.points[index];
-            if (point) {
-              const rank = index / Math.max(1, glyph.points.length - 1);
-              const reveal = rank * 620;
-              if (stateAge >= reveal) {
-                const land = clamp01((stateAge - reveal) / 260);
-                const eased = 1 - (1 - land) ** 3;
-                cx = baseX + (point.x - baseX) * eased;
-                cy = baseY + (point.y - baseY) * eased;
-                opacity = 0.3 + land * 0.7;
-                radius = 2.05 + Math.sin(land * Math.PI) * 0.55 + land * 0.5;
-              }
-            } else {
-              const fade = clamp01(1 - stateAge / 420);
-              const centerFade = clamp01(1 - dot.distance / 3.6);
-              opacity = 0.03 + fade * 0.16 * (0.4 + centerFade * 0.6);
-              radius = 1.35;
-            }
-          }
-
-          circle.setAttribute("cx", cx.toFixed(2));
-          circle.setAttribute("cy", cy.toFixed(2));
-          circle.setAttribute("opacity", opacity.toFixed(3));
-          circle.setAttribute("r", radius.toFixed(2));
-        });
-
-        if (group.current) {
-          if (currentState === "error" && stateAge < 420) {
-            const decay = 1 - stateAge / 420;
-            group.current.style.transform = `translateX(${(Math.sin(stateAge * 0.055) * 2.4 * decay).toFixed(2)}px)`;
-          } else {
-            group.current.style.transform = "";
-          }
-        }
+        paint(now);
       };
 
-      paintStatic();
-      frame = requestAnimationFrame(tick);
-      return () => cancelAnimationFrame(frame);
-    }, [normalizedProgress, state]);
+      const start = () => {
+        if (running || !visible.current || document.hidden) return;
+        running = true;
+        last = 0;
+        frame = requestAnimationFrame(tick);
+      };
+
+      startDrawing.current = start;
+      start();
+
+      const onVisibility = () => {
+        if (document.hidden) {
+          cancelAnimationFrame(frame);
+          running = false;
+          last = 0;
+        } else {
+          start();
+        }
+      };
+      document.addEventListener("visibilitychange", onVisibility);
+
+      let observer: IntersectionObserver | null = null;
+      const element = rootRef.current;
+      if (element && typeof IntersectionObserver !== "undefined") {
+        observer = new IntersectionObserver(
+          ([entry]) => {
+            visible.current = entry?.isIntersecting ?? true;
+            if (visible.current) start();
+          },
+          { rootMargin: "80px" },
+        );
+        observer.observe(element);
+      }
+
+      return () => {
+        cancelAnimationFrame(frame);
+        document.removeEventListener("visibilitychange", onVisibility);
+        observer?.disconnect();
+        startDrawing.current = () => undefined;
+      };
+    }, []);
+
+    React.useEffect(() => {
+      const anim = animation.current;
+      if (anim.lastState === state) return;
+      const firstRender = anim.lastState === null;
+      anim.lastState = state;
+      const glyph = state === "success" ? SUCCESS_MASK : state === "error" ? ERROR_MASK : null;
+
+      for (let index = 0; index < CELL_COUNT; index += 1) {
+        if (firstRender) {
+          anim.weight[index] = anim.weightTarget[index] = Number(Boolean(glyph));
+          anim.glyph[index] = anim.glyphTarget[index] = Number(Boolean(glyph?.[index]));
+          anim.weightVelocity[index] = 0;
+          anim.glyphVelocity[index] = 0;
+          continue;
+        }
+        anim.weightTarget[index] = Number(Boolean(glyph));
+        if (glyph) anim.glyphTarget[index] = Number(Boolean(glyph[index]));
+      }
+
+      if (state === "error" && !firstRender && !reduced) {
+        anim.shakeAt = anim.clock + 0.12;
+      }
+      startDrawing.current();
+    }, [reduced, state]);
+
+    React.useEffect(() => {
+      startDrawing.current();
+    }, [normalizedProgress, reduced, variant]);
 
     const accessibleName =
       state === "success" ? successLabel : state === "error" ? errorLabel : label;
-    const progressValue = normalizedProgress === undefined ? undefined : Math.round(normalizedProgress * 100);
+    const progressValue =
+      normalizedProgress === undefined ? undefined : Math.round(normalizedProgress * 100);
+    const announcement = state === "success" ? successLabel : state === "error" ? errorLabel : "";
     const ariaProps: React.HTMLAttributes<HTMLDivElement> = decorative
       ? { "aria-hidden": true }
       : state === "loading"
@@ -406,6 +546,7 @@ export const DotMatrixLoader = React.forwardRef<HTMLDivElement, DotMatrixLoaderP
             "aria-label": label,
             "aria-valuemin": 0,
             "aria-valuemax": 100,
+            "aria-busy": true,
             ...(progressValue === undefined
               ? {}
               : { "aria-valuenow": progressValue, "aria-valuetext": `${progressValue}%` }),
@@ -414,14 +555,29 @@ export const DotMatrixLoader = React.forwardRef<HTMLDivElement, DotMatrixLoaderP
 
     return (
       <div
-        ref={ref}
+        ref={rootRef}
         className={cx(styles.root, className)}
         data-state={state}
-        style={{ width: size, height: size, ...style, ...(accent ? { "--dot-accent": accent } : {}) } as React.CSSProperties}
+        data-variant={variant}
+        style={
+          {
+            width: size,
+            height: size,
+            ...style,
+            ...(accent ? { "--dot-matrix-accent": accent } : {}),
+          } as React.CSSProperties
+        }
         {...ariaProps}
       >
-        <svg className={styles.svg} viewBox="0 0 50 50" aria-hidden="true" focusable="false">
-          <g ref={group}>
+        <svg
+          className={styles.svg}
+          viewBox={`0 0 ${GRID * 10} ${GRID * 10}`}
+          width={size}
+          height={size}
+          aria-hidden="true"
+          focusable="false"
+        >
+          <g ref={groupRef}>
             {DOTS.map((dot, index) => (
               <circle
                 key={`${dot.x}-${dot.y}`}
@@ -429,10 +585,10 @@ export const DotMatrixLoader = React.forwardRef<HTMLDivElement, DotMatrixLoaderP
                   circles.current[index] = node;
                 }}
                 className={styles.dot}
-                cx={dot.x * 10 + 5}
-                cy={dot.y * 10 + 5}
-                r={2.05}
-                opacity={0.15}
+                cx={(dot.x + 0.5) * 10}
+                cy={(dot.y + 0.5) * 10}
+                r={BASE_RADIUS}
+                fillOpacity={0.14}
               />
             ))}
           </g>
