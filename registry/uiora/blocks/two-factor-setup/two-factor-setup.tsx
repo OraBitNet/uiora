@@ -138,53 +138,57 @@ function CodeSlots({
   reduce: boolean;
 }) {
   const refs = useRef<Array<HTMLInputElement | null>>([]);
-  const digits = Array.from({ length: 6 }, (_, index) => value[index] ?? "");
+  // A compact controlled value cannot represent gaps left by editing a middle slot.
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const matches = draft && draft.length === 6 && draft.join("") === value;
+  if (draft && !matches) setDraft(null);
+  const digits = matches ? draft : Array.from({ length: 6 }, (_, index) => value[index] ?? "");
   const focusAt = (index: number) => refs.current[Math.max(0, Math.min(5, index))]?.focus();
-  function setAt(index: number, raw: string) {
-    const clean = raw.replace(/\D/g, "").slice(-1);
+  const sanitize = (text: string) => text.replace(/\D/g, "");
+  useEffect(() => {
+    if (!disabled) refs.current[0]?.focus();
+  }, [disabled]);
+
+  function edit(index: number, text: string) {
     const next = digits.slice();
-    next[index] = clean;
+    const chunk = text.slice(0, 6 - index);
+    if (!chunk) next[index] = "";
+    else next.splice(index, chunk.length, ...chunk.split(""));
     const joined = next.join("");
+    setDraft(next.slice(0, joined.length).includes("") ? next : null);
     onChange(joined);
-    if (clean && index < 5) focusAt(index + 1);
-    if (joined.length === 6) onComplete?.(joined);
+    if (chunk) focusAt(index + chunk.length);
+    if (joined.length === 6 && chunk) onComplete?.(joined);
   }
+
   function paste(index: number, event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault();
-    const pasted = event.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6 - index);
-    if (!pasted) return;
-    const next = digits.slice();
-    pasted.split("").forEach((digit, offset) => {
-      next[index + offset] = digit;
-    });
-    const joined = next.join("");
-    onChange(joined);
-    focusAt(index + pasted.length);
-    if (joined.length === 6) onComplete?.(joined);
+    const pasted = sanitize(event.clipboardData.getData("text"));
+    if (pasted) edit(index, pasted);
   }
+
   function keyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    if (event.key === "ArrowLeft") {
+    if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      focusAt(index - 1);
-    }
-    if (event.key === "ArrowRight") {
+      focusAt(index + (event.key === "ArrowLeft" ? -1 : 1));
+    } else if (event.key === "Backspace" || event.key === "Delete") {
       event.preventDefault();
-      focusAt(index + 1);
-    }
-    if (event.key === "Backspace" && !digits[index] && index > 0) {
+      const target = event.key === "Backspace" && !digits[index] && index > 0 ? index - 1 : index;
+      edit(target, "");
+      focusAt(target);
+    } else if (event.key.length === 1) {
       event.preventDefault();
-      const next = digits.slice();
-      next[index - 1] = "";
-      onChange(next.join(""));
-      focusAt(index - 1);
+      if (sanitize(event.key)) edit(index, event.key);
     }
   }
+
   return (
     <div className={styles.otp} data-error={invalid ? "" : undefined}>
       {digits.map((digit, index) => (
         <div key={index} className={styles.slotGroup}>
           {index === 3 ? <span className={styles.dash} aria-hidden="true" /> : null}
-          <div className={styles.slot} data-active={value.length === index ? "" : undefined}>
+          <div className={styles.slot}>
             <input
               ref={(node) => {
                 refs.current[index] = node;
@@ -197,7 +201,13 @@ function CodeSlots({
               aria-label={`Verification code, digit ${index + 1} of 6`}
               aria-invalid={invalid ? true : undefined}
               disabled={disabled}
-              onChange={(event) => setAt(index, event.target.value)}
+              onFocus={(event) => event.currentTarget.select()}
+              onClick={(event) => event.currentTarget.select()}
+              onChange={(event) => {
+                const raw = event.currentTarget.value;
+                const clean = sanitize(raw);
+                if (!raw || clean) edit(index, clean);
+              }}
               onPaste={(event) => paste(index, event)}
               onKeyDown={(event) => keyDown(index, event)}
             />
@@ -239,7 +249,10 @@ export function TwoFactorSetup({
   const [error, setError] = useState("");
   const [doneMessage, setDoneMessage] = useState("");
   const [busy, setBusy] = useState<null | "verify" | "enable">(null);
-  const [copied, setCopied] = useState(false);
+  const [copyState, setCopyState] = useState<"idle" | "copied" | "failed">("idle");
+  const copied = copyState === "copied";
+  const copyRequest = useRef(0);
+  const copyTimer = useRef<number | undefined>(undefined);
   const [saved, setSaved] = useState(false);
   const [liveCode, setLiveCode] = useState("");
   const [seconds, setSeconds] = useState(30);
@@ -248,11 +261,13 @@ export function TwoFactorSetup({
 
   const go = useCallback(
     (next: TwoFactorStep, towards: number) => {
+      copyRequest.current += 1;
+      setCopyState("idle");
       setDirection(towards);
       setStep(next);
       setError("");
       onStepChange?.(next);
-      window.setTimeout(() => titleRef.current?.focus(), 80);
+      if (next !== "verify") window.setTimeout(() => titleRef.current?.focus(), 80);
     },
     [onStepChange],
   );
@@ -274,11 +289,11 @@ export function TwoFactorSetup({
     };
   }, [secret, step]);
 
-  useEffect(() => {
-    if (step === "verify") window.setTimeout(() => document.querySelector<HTMLInputElement>("[class*='slotInput']")?.focus(), 120);
-  }, [step]);
-
-  useEffect(() => () => abortRef.current?.abort(), []);
+  useEffect(() => () => {
+    abortRef.current?.abort();
+    copyRequest.current += 1;
+    window.clearTimeout(copyTimer.current);
+  }, []);
 
   async function verify(value?: string) {
     if (busy) return;
@@ -334,18 +349,18 @@ export function TwoFactorSetup({
     }
   }
 
-  function copyKey() {
-    void navigator.clipboard?.writeText(secret).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    });
-  }
-
-  function copyCodes() {
-    void navigator.clipboard?.writeText(backupCodes.join("\n")).then(() => {
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    });
+  async function copy(text: string) {
+    const request = ++copyRequest.current;
+    window.clearTimeout(copyTimer.current);
+    setCopyState("idle");
+    try {
+      await navigator.clipboard.writeText(text);
+      if (request !== copyRequest.current) return;
+      setCopyState("copied");
+      copyTimer.current = window.setTimeout(() => setCopyState("idle"), 1600);
+    } catch {
+      if (request === copyRequest.current) setCopyState("failed");
+    }
   }
 
   function downloadCodes() {
@@ -392,12 +407,13 @@ export function TwoFactorSetup({
             <span className={styles.meta}>Can't scan it? Enter this key</span>
             <div className={styles.keyField}>
               <span className={styles.key}>{groupSecret(secret)}</span>
-              <button type="button" className={styles.iconButton} onClick={copyKey} aria-label={copied ? "Copied" : "Copy setup key"}>
+              <button type="button" className={styles.iconButton} onClick={() => void copy(secret)} aria-label={copied ? "Copied" : "Copy setup key"}>
                 {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
               </button>
             </div>
           </div>
         </div>
+        {copyState === "failed" ? <p className={styles.errorText} role="alert">Couldn't copy the key. Select it and copy manually.</p> : null}
         <p className={styles.srOnly} role="status" aria-live="polite">
           {copied ? "Copied" : ""}
         </p>
@@ -413,6 +429,7 @@ export function TwoFactorSetup({
           <button
             type="button"
             className={`${styles.entry} ${styles.entryButton}`}
+            disabled={busy === "verify"}
             onClick={() => {
               setCode(liveCode);
               setError("");
@@ -440,7 +457,7 @@ export function TwoFactorSetup({
             </span>
           </button>
         ) : null}
-        <CodeSlots value={code} onChange={(next) => { setCode(next); if (error) setError(""); }} invalid={!!error} reduce={reduce} onComplete={(next) => void verify(next)} />
+        <CodeSlots disabled={busy === "verify"} value={code} onChange={(next) => { setCode(next); if (error) setError(""); }} invalid={!!error} reduce={reduce} onComplete={(next) => void verify(next)} />
         <div className={styles.message}>
           {error ? (
             <span className={styles.errorText} role="alert">{error}</span>
@@ -473,12 +490,13 @@ export function TwoFactorSetup({
               <Download size={14} aria-hidden="true" />
               Download
             </button>
-            <button type="button" className={styles.ghostButton} onClick={copyCodes}>
+            <button type="button" className={styles.ghostButton} onClick={() => void copy(backupCodes.join("\n"))}>
               {copied ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
-              Copy
+              {copied ? "Copied" : "Copy"}
             </button>
           </div>
         </div>
+        {copyState === "failed" ? <p className={styles.errorText} role="alert">Couldn't copy the codes. Try again or use Download.</p> : null}
         {error ? <p className={styles.errorText} role="alert">{error}</p> : null}
       </div>
     ),
@@ -552,7 +570,7 @@ export function TwoFactorSetup({
               Cancel
             </button>
           ) : step === "verify" || step === "backup" ? (
-            <button type="button" className={styles.textButton} onClick={() => go(step === "verify" ? "scan" : "verify", -1)}>
+            <button type="button" className={styles.textButton} disabled={busy === "verify"} onClick={() => go(step === "verify" ? "scan" : "verify", -1)}>
               Back
             </button>
           ) : null}
