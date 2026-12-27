@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { ClipboardEvent, KeyboardEvent, ChangeEvent, FocusEvent } from "react";
+import type { ClipboardEvent, KeyboardEvent, FocusEvent } from "react";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { cx } from "../../lib/cx";
@@ -126,7 +126,11 @@ export function OtpInput({
   const reduced = useReducedMotion();
   const [scope, animate] = useAnimate<HTMLDivElement>();
   const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-  const values = Array.from({ length }, (_, index) => value[index] ?? "");
+  // A compact controlled value cannot represent gaps left by editing a middle slot.
+  const [draft, setDraft] = useState<string[] | null>(null);
+  const matches = draft && draft.length === length && draft.join("") === value;
+  if (draft && !matches) setDraft(null);
+  const values = matches ? draft : Array.from({ length }, (_, index) => value[index] ?? "");
   const hintId = description ? `${generatedId}-description` : undefined;
   const errorId = error ? `${generatedId}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
@@ -174,68 +178,41 @@ export function OtpInput({
     lastError.current = error;
   }, [error, reduced, animate, scope]);
 
-  const updateAt = (index: number, raw: string) => {
+  function edit(index: number, text: string) {
     const next = values.slice();
-    const clean = sanitize(raw).slice(-1);
-    next[index] = clean;
-    onChange?.(next.join(""));
-    if (clean && index < length - 1) focusAt(index + 1);
-  };
+    const chunk = text.slice(0, length - index);
+    if (!chunk) next[index] = "";
+    else next.splice(index, chunk.length, ...chunk.split(""));
+    const joined = next.join("");
+    setDraft(next.slice(0, joined.length).includes("") ? next : null);
+    onChange?.(joined);
+    if (chunk) focusAt(index + chunk.length);
+  }
 
-  const handleChange = (index: number, event: ChangeEvent<HTMLInputElement>) => {
-    const raw = sanitize(event.target.value);
-    if (raw.length <= 1) {
-      updateAt(index, raw);
-      return;
-    }
-
-    const next = values.slice();
-    raw
-      .slice(0, length - index)
-      .split("")
-      .forEach((character, offset) => {
-        next[index + offset] = character;
-      });
-    onChange?.(next.join(""));
-    focusAt(Math.min(index + raw.length, length - 1));
-  };
-
-  const handlePaste = (index: number, event: ClipboardEvent<HTMLInputElement>) => {
+  function handlePaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
     event.preventDefault();
-    const pasted = sanitize(event.clipboardData.getData("text")).slice(0, length - index);
-    if (!pasted) return;
-    const next = values.slice();
-    pasted.split("").forEach((character, offset) => {
-      next[index + offset] = character;
-    });
-    onChange?.(next.join(""));
-    focusAt(Math.min(index + pasted.length, length - 1));
-  };
+    const pasted = sanitize(event.clipboardData.getData("text"));
+    if (pasted) edit(index, pasted);
+  }
 
-  const handleKeyDown = (index: number, event: KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "ArrowLeft") {
+  function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
+    if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
       event.preventDefault();
-      focusAt(index - 1);
-    }
-    if (event.key === "ArrowRight") {
+      focusAt(index + (event.key === "ArrowLeft" ? -1 : 1));
+    } else if (event.key === "Backspace" || event.key === "Delete") {
       event.preventDefault();
-      focusAt(index + 1);
-    }
-    if (event.key === "Backspace" && !values[index] && index > 0) {
+      const target = event.key === "Backspace" && !values[index] && index > 0 ? index - 1 : index;
+      edit(target, "");
+      focusAt(target);
+    } else if (event.key.length === 1) {
       event.preventDefault();
-      const next = values.slice();
-      next[index - 1] = "";
-      onChange?.(next.join(""));
-      focusAt(index - 1);
+      if (sanitize(event.key)) edit(index, event.key);
     }
-    if (event.key === "Delete" && values[index]) {
-      const next = values.slice();
-      next[index] = "";
-      onChange?.(next.join(""));
-    }
-  };
+  }
 
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
+    event.currentTarget.select();
     const slot = event.currentTarget.parentElement as HTMLElement;
     setRing((current) => ({ x: slot.offsetLeft, width: slot.offsetWidth, shown: true, glide: current.shown }));
   };
@@ -271,7 +248,12 @@ export function OtpInput({
               inputMode={inputMode}
               autoComplete={index === 0 ? "one-time-code" : "off"}
               disabled={disabled}
-              onChange={(event) => handleChange(index, event)}
+              onClick={(event) => event.currentTarget.select()}
+              onChange={(event) => {
+                const raw = event.currentTarget.value;
+                const clean = sanitize(raw);
+                if (!raw || clean) edit(index, clean);
+              }}
               onPaste={(event) => handlePaste(index, event)}
               onKeyDown={(event) => handleKeyDown(index, event)}
               onFocus={handleFocus}
