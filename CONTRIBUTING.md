@@ -22,7 +22,7 @@
 
 ## 开发环境
 
-需要 Node.js 22.18 或更高版本。
+需要 Node.js 24 或更高版本。
 
 ```bash
 npm install
