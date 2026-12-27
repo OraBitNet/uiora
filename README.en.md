@@ -266,7 +266,7 @@ public/r/                 build output, gitignored
 
 ## Local development
 
-Requires Node.js 22.18 or later (the check scripts rely on native TypeScript type stripping).
+Requires Node.js 24 or later (the check scripts rely on native TypeScript type stripping).
 
 ```bash
 npm install

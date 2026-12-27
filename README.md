@@ -268,7 +268,7 @@ public/r/                 构建产物，已 gitignore
 
 ## 本地开发
 
-要求 Node.js 22.18 或更高版本（校验脚本使用原生 TypeScript 类型擦除）。
+要求 Node.js 24 或更高版本（校验脚本使用原生 TypeScript 类型擦除）。
 
 ```bash
 npm install

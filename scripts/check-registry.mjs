@@ -11,7 +11,7 @@
  * 站点侧的文档覆盖（Props、可访问性、示例）由 uiora-web 仓库的 check:content 负责，
  * 本脚本只校验分发内容自身。
  *
- * 运行：npm run check:registry（需要 Node 22.18+，使用原生 TypeScript 类型擦除）
+ * 运行：npm run check:registry（需要 Node 24+，使用原生 TypeScript 类型擦除）
  */
 import { readFile, stat } from "node:fs/promises";
 import path from "node:path";
@@ -41,7 +41,7 @@ try {
   ));
 } catch (error) {
   console.error(
-    "无法加载 registry/registry.ts：此脚本需要 Node 22.18+（原生 TypeScript 类型擦除）。",
+    "无法加载 registry/registry.ts：此脚本需要 Node 24+（原生 TypeScript 类型擦除）。",
   );
   throw error;
 }
