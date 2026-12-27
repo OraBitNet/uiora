@@ -3017,7 +3017,14 @@ export const registry: RegistryItem[] = [
     category: "认证",
     dependencies: ["motion"],
     registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
-    files: block("otp-input"),
+    files: [
+      ...block("otp-input"),
+      {
+        path: "registry/uiora/lib/use-code-slots.ts",
+        target: "components/uiora/lib/use-code-slots.ts",
+        type: "registry:lib",
+      },
+    ],
     sampleData: ["registry/uiora/blocks/otp-input/otp-input.data.ts"],
     whenToUse:
       "Verification codes from email or SMS, including two-factor code entry. Use `password-field` for secrets people type from memory and `input` for any other text.",
@@ -3172,7 +3179,14 @@ export const registry: RegistryItem[] = [
     category: "认证",
     dependencies: ["motion", "lucide-react"],
     registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
-    files: block("two-factor-setup"),
+    files: [
+      ...block("two-factor-setup"),
+      {
+        path: "registry/uiora/lib/use-code-slots.ts",
+        target: "components/uiora/lib/use-code-slots.ts",
+        type: "registry:lib",
+      },
+    ],
     sampleData: ["registry/uiora/blocks/two-factor-setup/two-factor-setup.data.ts"],
     whenToUse:
       "Turning on authenticator app two-factor from account or workspace security settings, including enforced onboarding after sign-in. Use `otp-input` for SMS or email codes only and `security-settings` for a full security page.",

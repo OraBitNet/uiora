@@ -1,11 +1,12 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import type { ClipboardEvent, KeyboardEvent, FocusEvent } from "react";
+import type { FocusEvent } from "react";
 import { AnimatePresence, motion, useAnimate, useReducedMotion } from "motion/react";
 import type { Transition } from "motion/react";
 import { cx } from "../../lib/cx";
 import { motionTokens } from "../../lib/motion-tokens";
+import { useCodeSlots } from "../../lib/use-code-slots";
 import styles from "./otp-input.module.css";
 
 export interface OtpInputProps {
@@ -125,17 +126,17 @@ export function OtpInput({
   const generatedId = useId();
   const reduced = useReducedMotion();
   const [scope, animate] = useAnimate<HTMLDivElement>();
-  const inputRefs = useRef<Array<HTMLInputElement | null>>([]);
-  // A compact controlled value cannot represent gaps left by editing a middle slot.
-  const [draft, setDraft] = useState<string[] | null>(null);
-  const matches = draft && draft.length === length && draft.join("") === value;
-  if (draft && !matches) setDraft(null);
-  const values = matches ? draft : Array.from({ length }, (_, index) => value[index] ?? "");
+  const codeSlots = useCodeSlots({
+    value,
+    length,
+    onChange: (next) => onChange?.(next),
+    sanitize: (next) => (inputMode === "numeric" ? next.replace(/\D/g, "") : next),
+    locked: disabled,
+  });
+  const { inputRefs, values } = codeSlots;
   const hintId = description ? `${generatedId}-description` : undefined;
   const errorId = error ? `${generatedId}-error` : undefined;
   const describedBy = [hintId, errorId].filter(Boolean).join(" ") || undefined;
-  const focusAt = (index: number) => inputRefs.current[Math.max(0, Math.min(index, length - 1))]?.focus();
-  const sanitize = (next: string) => (inputMode === "numeric" ? next.replace(/\D/g, "") : next);
   const [ring, setRing] = useState({ x: 0, width: 0, shown: false, glide: false });
   const [fill, setFill] = useState({ value, wave: false });
   if (fill.value !== value) {
@@ -178,41 +179,8 @@ export function OtpInput({
     lastError.current = error;
   }, [error, reduced, animate, scope]);
 
-  function edit(index: number, text: string) {
-    const next = values.slice();
-    const chunk = text.slice(0, length - index);
-    if (!chunk) next[index] = "";
-    else next.splice(index, chunk.length, ...chunk.split(""));
-    const joined = next.join("");
-    setDraft(next.slice(0, joined.length).includes("") ? next : null);
-    onChange?.(joined);
-    if (chunk) focusAt(index + chunk.length);
-  }
-
-  function handlePaste(index: number, event: ClipboardEvent<HTMLInputElement>) {
-    event.preventDefault();
-    const pasted = sanitize(event.clipboardData.getData("text"));
-    if (pasted) edit(index, pasted);
-  }
-
-  function handleKeyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      focusAt(index + (event.key === "ArrowLeft" ? -1 : 1));
-    } else if (event.key === "Backspace" || event.key === "Delete") {
-      event.preventDefault();
-      const target = event.key === "Backspace" && !values[index] && index > 0 ? index - 1 : index;
-      edit(target, "");
-      focusAt(target);
-    } else if (event.key.length === 1) {
-      event.preventDefault();
-      if (sanitize(event.key)) edit(index, event.key);
-    }
-  }
-
   const handleFocus = (event: FocusEvent<HTMLInputElement>) => {
-    event.currentTarget.select();
+    codeSlots.handleFocus(event);
     const slot = event.currentTarget.parentElement as HTMLElement;
     setRing((current) => ({ x: slot.offsetLeft, width: slot.offsetWidth, shown: true, glide: current.shown }));
   };
@@ -248,14 +216,10 @@ export function OtpInput({
               inputMode={inputMode}
               autoComplete={index === 0 ? "one-time-code" : "off"}
               disabled={disabled}
-              onClick={(event) => event.currentTarget.select()}
-              onChange={(event) => {
-                const raw = event.currentTarget.value;
-                const clean = sanitize(raw);
-                if (!raw || clean) edit(index, clean);
-              }}
-              onPaste={(event) => handlePaste(index, event)}
-              onKeyDown={(event) => handleKeyDown(index, event)}
+              onClick={codeSlots.select}
+              onChange={(event) => codeSlots.handleChange(index, event)}
+              onPaste={(event) => codeSlots.handlePaste(index, event)}
+              onKeyDown={(event) => codeSlots.handleKeyDown(index, event)}
               onFocus={handleFocus}
               onBlur={handleBlur}
             />

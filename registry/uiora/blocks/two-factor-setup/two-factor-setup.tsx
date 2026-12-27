@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState, type ClipboardEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { AnimatePresence, motion, useReducedMotion, type Transition } from "motion/react";
 import { Check, Copy, Download, ShieldCheck } from "lucide-react";
 import { motionTokens } from "../../lib/motion-tokens";
+import { useCodeSlots } from "../../lib/use-code-slots";
 import styles from "./two-factor-setup.module.css";
 
 export type TwoFactorStep = "scan" | "verify" | "backup" | "enabled";
@@ -125,63 +126,30 @@ function groupSecret(secret: string) {
 function CodeSlots({
   value,
   onChange,
-  disabled,
+  locked,
   invalid,
   onComplete,
   reduce,
 }: {
   value: string;
   onChange: (next: string) => void;
-  disabled?: boolean;
+  locked?: boolean;
   invalid?: boolean;
   onComplete?: (code: string) => void;
   reduce: boolean;
 }) {
-  const refs = useRef<Array<HTMLInputElement | null>>([]);
-  // A compact controlled value cannot represent gaps left by editing a middle slot.
-  const [draft, setDraft] = useState<string[] | null>(null);
-  const matches = draft && draft.length === 6 && draft.join("") === value;
-  if (draft && !matches) setDraft(null);
-  const digits = matches ? draft : Array.from({ length: 6 }, (_, index) => value[index] ?? "");
-  const focusAt = (index: number) => refs.current[Math.max(0, Math.min(5, index))]?.focus();
-  const sanitize = (text: string) => text.replace(/\D/g, "");
+  const codeSlots = useCodeSlots({
+    value,
+    length: 6,
+    onChange,
+    sanitize: (text) => text.replace(/\D/g, ""),
+    onComplete,
+    locked,
+  });
+  const { inputRefs, values: digits, focusAt } = codeSlots;
   useEffect(() => {
-    if (!disabled) refs.current[0]?.focus();
-  }, [disabled]);
-
-  function edit(index: number, text: string) {
-    const next = digits.slice();
-    const chunk = text.slice(0, 6 - index);
-    if (!chunk) next[index] = "";
-    else next.splice(index, chunk.length, ...chunk.split(""));
-    const joined = next.join("");
-    setDraft(next.slice(0, joined.length).includes("") ? next : null);
-    onChange(joined);
-    if (chunk) focusAt(index + chunk.length);
-    if (joined.length === 6 && chunk) onComplete?.(joined);
-  }
-
-  function paste(index: number, event: ClipboardEvent<HTMLInputElement>) {
-    event.preventDefault();
-    const pasted = sanitize(event.clipboardData.getData("text"));
-    if (pasted) edit(index, pasted);
-  }
-
-  function keyDown(index: number, event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || event.ctrlKey || event.metaKey || event.altKey) return;
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
-      event.preventDefault();
-      focusAt(index + (event.key === "ArrowLeft" ? -1 : 1));
-    } else if (event.key === "Backspace" || event.key === "Delete") {
-      event.preventDefault();
-      const target = event.key === "Backspace" && !digits[index] && index > 0 ? index - 1 : index;
-      edit(target, "");
-      focusAt(target);
-    } else if (event.key.length === 1) {
-      event.preventDefault();
-      if (sanitize(event.key)) edit(index, event.key);
-    }
-  }
+    if (!locked) focusAt(0);
+  }, [focusAt, locked]);
 
   return (
     <div className={styles.otp} data-error={invalid ? "" : undefined}>
@@ -191,7 +159,7 @@ function CodeSlots({
           <div className={styles.slot}>
             <input
               ref={(node) => {
-                refs.current[index] = node;
+                inputRefs.current[index] = node;
               }}
               className={styles.slotInput}
               value={digit}
@@ -200,16 +168,13 @@ function CodeSlots({
               autoComplete={index === 0 ? "one-time-code" : "off"}
               aria-label={`Verification code, digit ${index + 1} of 6`}
               aria-invalid={invalid ? true : undefined}
-              disabled={disabled}
-              onFocus={(event) => event.currentTarget.select()}
-              onClick={(event) => event.currentTarget.select()}
-              onChange={(event) => {
-                const raw = event.currentTarget.value;
-                const clean = sanitize(raw);
-                if (!raw || clean) edit(index, clean);
-              }}
-              onPaste={(event) => paste(index, event)}
-              onKeyDown={(event) => keyDown(index, event)}
+              aria-disabled={locked || undefined}
+              readOnly={locked}
+              onFocus={codeSlots.handleFocus}
+              onClick={codeSlots.select}
+              onChange={(event) => codeSlots.handleChange(index, event)}
+              onPaste={(event) => codeSlots.handlePaste(index, event)}
+              onKeyDown={(event) => codeSlots.handleKeyDown(index, event)}
             />
             <span className={styles.glyph} aria-hidden="true">
               <AnimatePresence initial={false} mode="popLayout">
@@ -374,6 +339,7 @@ export function TwoFactorSetup({
   }
 
   const stepIndex = step === "scan" ? 1 : step === "verify" ? 2 : 3;
+  const verifying = busy === "verify";
   const label = step === "enabled" ? "Enabled" : `Step ${stepIndex} of 3`;
   const swap: Transition = reduce ? { duration: 0 } : { duration: motionTokens.duration.standard, ease: [...motionTokens.ease.enter] };
   const panels: Record<TwoFactorStep, ReactNode> = {
@@ -429,8 +395,9 @@ export function TwoFactorSetup({
           <button
             type="button"
             className={`${styles.entry} ${styles.entryButton}`}
-            disabled={busy === "verify"}
+            aria-disabled={verifying || undefined}
             onClick={() => {
+              if (verifying) return;
               setCode(liveCode);
               setError("");
             }}
@@ -457,7 +424,7 @@ export function TwoFactorSetup({
             </span>
           </button>
         ) : null}
-        <CodeSlots disabled={busy === "verify"} value={code} onChange={(next) => { setCode(next); if (error) setError(""); }} invalid={!!error} reduce={reduce} onComplete={(next) => void verify(next)} />
+        <CodeSlots locked={verifying} value={code} onChange={(next) => { setCode(next); if (error) setError(""); }} invalid={!!error} reduce={reduce} onComplete={(next) => void verify(next)} />
         <div className={styles.message}>
           {error ? (
             <span className={styles.errorText} role="alert">{error}</span>
@@ -570,7 +537,7 @@ export function TwoFactorSetup({
               Cancel
             </button>
           ) : step === "verify" || step === "backup" ? (
-            <button type="button" className={styles.textButton} disabled={busy === "verify"} onClick={() => go(step === "verify" ? "scan" : "verify", -1)}>
+            <button type="button" className={styles.textButton} aria-disabled={verifying || undefined} onClick={() => { if (!verifying) go(step === "verify" ? "scan" : "verify", -1); }}>
               Back
             </button>
           ) : null}
@@ -580,8 +547,8 @@ export function TwoFactorSetup({
             Continue
           </button>
         ) : step === "verify" ? (
-          <button type="button" className={styles.primary} onClick={() => void verify()} aria-busy={busy === "verify" || undefined} aria-disabled={code.length !== 6 || busy === "verify" || undefined}>
-            {busy === "verify" ? <span className={styles.spinner} aria-hidden="true" /> : null}
+          <button type="button" className={styles.primary} onClick={() => void verify()} aria-busy={verifying || undefined} aria-disabled={code.length !== 6 || verifying || undefined}>
+            {verifying ? <span className={styles.spinner} aria-hidden="true" /> : null}
             Verify
           </button>
         ) : step === "backup" ? (

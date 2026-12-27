@@ -32,8 +32,9 @@
 .iconButton:hover { color: var(--foreground); background: var(--surface-muted); }
 .entry { display: grid; width: 100%; min-height: 52px; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--tfs-inner-radius); padding: 0 var(--space-3); background: var(--surface); color: inherit; font: inherit; letter-spacing: inherit; text-align: left; }
 .entryButton { cursor: pointer; -webkit-tap-highlight-color: transparent; transition: background-color var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard); }
-.entryButton:active { background: var(--surface-muted); }
-.entryButton:hover { border-color: var(--border); background: color-mix(in oklab, var(--surface-muted) 70%, var(--surface)); }
+.entryButton:not([aria-disabled="true"]):active { background: var(--surface-muted); }
+.entryButton:not([aria-disabled="true"]):hover { border-color: var(--border); background: color-mix(in oklab, var(--surface-muted) 70%, var(--surface)); }
+.entryButton[aria-disabled="true"] { cursor: default; }
 .entryWho { display: flex; min-width: 0; align-items: center; gap: var(--space-3); }
 .entryLogo { display: grid; flex: 0 0 auto; place-items: center; color: var(--foreground); }
 .entryLogo svg { display: block; width: 28px; height: 28px; }
@@ -80,7 +81,8 @@
 .footer { display: flex; min-height: 69px; align-items: center; justify-content: space-between; gap: var(--space-3); border-top: 1px solid var(--border-subtle); padding: var(--space-4) var(--tfs-pad); }
 .footLeft { display: flex; min-width: 0; flex: 1 1 auto; align-items: center; margin-left: calc(var(--space-3) * -1); }
 .textButton { display: inline-flex; min-height: var(--control-height-sm); align-items: center; border: 0; border-radius: var(--radius-pill); padding: 0 var(--space-3); background: none; color: var(--text-secondary); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; transition: color var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard); }
-.textButton:hover { color: var(--foreground); background: var(--surface-muted); }
+.textButton:not([aria-disabled="true"]):hover { color: var(--foreground); background: var(--surface-muted); }
+.textButton[aria-disabled="true"] { color: var(--text-muted); cursor: default; }
 .primary { display: inline-flex; min-height: var(--control-height-sm); align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--foreground); border-radius: var(--radius-control); padding: 0 14px; background: var(--foreground); color: var(--background); font: inherit; font-size: var(--text-sm); font-weight: 500; cursor: pointer; transition: opacity var(--duration-fast) var(--ease-standard), background-color var(--duration-fast) var(--ease-standard), color var(--duration-fast) var(--ease-standard); }
 .primary:hover:not([aria-disabled="true"]) { opacity: .88; }
 .primary[aria-disabled="true"] { border-color: var(--border); background: var(--surface-muted); color: var(--text-muted); cursor: default; }
