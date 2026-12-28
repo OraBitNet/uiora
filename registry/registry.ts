@@ -4146,6 +4146,184 @@ export const registry: RegistryItem[] = [
     whenToUseZh:
       "需要覆盖多个框架并包含创建 API Key 的 SDK、API 或 CLI 快速开始。单个代码示例用 code-block；设置流程分支很多时链接到完整文档。",
   },
+  {
+    name: "lightbox-gallery",
+    preview: { strategy: "isolated" },
+    title: "Lightbox Gallery",
+    description:
+      "A masonry photo gallery whose images grow from their grid slot into a gesture-driven full-screen viewer.",
+    descriptionZh:
+      "瀑布流照片图库；点击照片会从网格原位移入支持滑动、缩放与拖拽关闭的全屏查看器。",
+    type: "registry:ui",
+    status: "stable",
+    category: "媒体",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("lightbox-gallery"),
+    whenToUse:
+      "Photo collections people browse and inspect up close, such as trips, portfolios, or listings. Use `carousel` for one inline row without a viewer and `dialog` for arbitrary content.",
+    whenToUseZh:
+      "适合需要逐张放大查看的照片集，例如旅行、作品集或房源。只需要单行浏览时用 carousel；任意内容用 dialog。",
+  },
+  {
+    name: "link-unfurl",
+    preview: { strategy: "isolated" },
+    title: "Link Unfurl",
+    description:
+      "A message composer where pasted links resolve into expandable preview cards with loading, retry, collapse, and remove states.",
+    descriptionZh:
+      "消息输入框会把粘贴的链接解析成可展开预览卡，并完整显示加载、重试、折叠与移除状态。",
+    type: "registry:ui",
+    status: "stable",
+    category: "文本输入",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("link-unfurl"),
+    whenToUse:
+      "A chat, comment, or notes composer where a pasted URL should explain what it points to before sending. Use `hover-card` when reading an existing link and `rich-text-editor` for long formatted documents.",
+    whenToUseZh:
+      "聊天、评论或笔记输入框需要在发送前预览粘贴链接时使用。阅读已有链接用 hover-card；长格式文档用 rich-text-editor。",
+  },
+  {
+    name: "liquid-tab-bar",
+    preview: { strategy: "isolated" },
+    title: "Liquid Tab Bar",
+    description:
+      "Tabs with a draggable liquid lens that slides between sections, fills icons as it passes, and rolls badge counts.",
+    descriptionZh:
+      "带可拖动液体透镜的标签栏；选中态滑动时会填实图标，并让徽标数字逐位滚动。",
+    type: "registry:ui",
+    status: "stable",
+    category: "导航",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens", "@uiora/animated-counter"],
+    files: ui("liquid-tab-bar"),
+    whenToUse:
+      "A handful of peer app sections with icons, optional counts, and a physical selection control. Use `tabs` for text-only panels and `segmented-control` for compact filters.",
+    whenToUseZh:
+      "少量同级应用分区，带图标、可选计数且需要实体感选中态时使用。纯文本面板用 tabs；紧凑筛选或视图切换用 segmented-control。",
+  },
+  {
+    name: "live-visitors",
+    preview: { strategy: "isolated" },
+    title: "Live Visitors",
+    description:
+      "A realtime visitors card with rolling counts, arrival pings on a dotted world map, ranked pages, and conversion events.",
+    descriptionZh:
+      "实时访客卡片，包含滚动人数、点阵世界地图到访波纹、热门页面排行与转化事件。",
+    type: "registry:ui",
+    status: "stable",
+    category: "活动",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: [
+      ...ui("live-visitors"),
+      {
+        path: "registry/uiora/live-visitors/live-visitors-world.ts",
+        target: "components/uiora/live-visitors/live-visitors-world.ts",
+        type: "registry:file",
+      },
+    ],
+    whenToUse:
+      "A realtime site or app dashboard that answers who is here now and what just happened. Use charts for historical trends and a table for precise geographic reporting.",
+    whenToUseZh:
+      "需要即时了解当前在线人数与刚发生事件的站点或应用仪表盘。历史趋势用图表；精确地区报表用表格。",
+  },
+  {
+    name: "morph-loader",
+    preview: { strategy: "isolated" },
+    title: "Morph Loader",
+    description:
+      "A compact SVG loader whose four strokes morph between shapes and fold into a check or cross when work finishes.",
+    descriptionZh:
+      "紧凑的 SVG 加载器，四条笔画可在不同形态间连续变形，并在结束时折叠成勾或叉。",
+    type: "registry:ui",
+    status: "stable",
+    category: "进度",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("morph-loader"),
+    whenToUse:
+      "An upload, sync, or short task that needs a compact animated status and an inline success or failure result. Use `progress` when exact completion matters and `skeleton` for content placeholders.",
+    whenToUseZh:
+      "上传、同步或短任务需要紧凑动态状态与原位成功或失败结果时使用。需要精确完成度用 progress；内容占位用 skeleton。",
+  },
+  {
+    name: "now-playing",
+    preview: { strategy: "isolated" },
+    title: "Now Playing",
+    description:
+      "A compact music player that grows into a full waveform player in one continuous shell.",
+    descriptionZh:
+      "紧凑音乐播放器，可在同一连续壳体中展开为带波形、时间与切歌控制的完整播放器。",
+    type: "registry:ui",
+    status: "stable",
+    category: "媒体",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("now-playing"),
+    whenToUse:
+      "A music or podcast queue where one current track should expand into seeking and transport controls. Use a recorder for capture and a separate audio library when many tracks need browsing.",
+    whenToUseZh:
+      "音乐或播客队列需要把当前曲目展开为寻址与播放控制时使用。录音用 recorder；需要大量曲目浏览时使用独立音频库。",
+  },
+  {
+    name: "observability-trace",
+    preview: { strategy: "isolated" },
+    title: "Observability Trace",
+    description:
+      "A distributed trace that builds a span waterfall and service map together, calling out slow paths and failures.",
+    descriptionZh:
+      "分布式追踪视图，会同步构建 span 瀑布图与服务关系图，并标出慢路径和失败节点。",
+    type: "registry:ui",
+    status: "stable",
+    category: "图表",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/cx"],
+    files: ui("observability-trace"),
+    whenToUse:
+      "A request detail, incident, or debugging panel that explains one distributed trace and its slowest or failed hop. Use a metrics chart for aggregate trends and a log table for raw events.",
+    whenToUseZh:
+      "请求详情、事故或调试面板需要解释单条分布式链路及最慢或失败环节时使用。聚合趋势用指标图表；原始事件用日志表格。",
+  },
+  {
+    name: "orbit-logos",
+    preview: { strategy: "isolated" },
+    title: "Orbit Logos",
+    description:
+      "An integrations showcase with logos orbiting a central product mark, filterable details, and connect states.",
+    descriptionZh:
+      "集成展示组件，品牌标识围绕中心产品标记运行，并可筛选详情、显示连接状态。",
+    type: "registry:ui",
+    status: "stable",
+    category: "卡片",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/cx"],
+    files: ui("orbit-logos"),
+    whenToUse:
+      "An integrations directory or product ecosystem showcase where selection opens connection details. Use a plain logo wall when no action follows and a data table for many comparable integrations.",
+    whenToUseZh:
+      "集成目录或产品生态展示，选择标识后会打开连接详情时使用。不需要后续操作的标识墙用普通展示；大量可比集成用表格。",
+  },
+  {
+    name: "orbit-menu",
+    preview: { strategy: "isolated" },
+    title: "Orbit Menu",
+    description:
+      "A radial action menu that opens from a press or drag and lets people choose an action by angle.",
+    descriptionZh:
+      "径向操作菜单，可按住拖选或点击展开，并通过角度与磁吸提示确定动作。",
+    type: "registry:ui",
+    status: "stable",
+    category: "菜单",
+    dependencies: ["lucide-react"],
+    registryDependencies: ["@uiora/cx"],
+    files: ui("orbit-menu"),
+    whenToUse:
+      "Three to six spatial actions on a canvas, photo, or touch surface where press and drag is faster than a list. Use `dropdown-menu` for text-heavy commands and `gooey-menu` for linear quick actions.",
+    whenToUseZh:
+      "画布、照片或触控界面上的三到六个空间化操作，按住拖选比列表更快时使用。文字较多的命令用 dropdown-menu；线性快捷操作用 gooey-menu。",
+  },
 ];
 
 export function getRegistryItem(name: string): RegistryItem | undefined {

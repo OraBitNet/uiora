@@ -884,23 +884,20 @@ export const DateReel = React.forwardRef<HTMLDivElement, DateReelProps>(function
       };
     });
     const dates: ReelOption[] = [];
-    const firstDay = startOfDay(minDate);
-    const lastDay = startOfDay(maxDate);
-    for (let stamp = new Date(firstDay); stamp.getTime() <= lastDay.getTime(); stamp = new Date(stamp.getFullYear(), stamp.getMonth(), stamp.getDate() + 1)) {
-      const delta = Math.round((stamp.getTime() - firstDay.getTime()) / 86400000);
-      const relative = Math.round((stamp.getTime() - today.getTime()) / 86400000);
-      const isSelected =
-        stamp.getFullYear() === date.getFullYear() &&
-        stamp.getMonth() === date.getMonth() &&
-        stamp.getDate() === date.getDate();
-      dates.push({
-        value: delta,
-        label: isSelected
-          ? `${weekDay.format(stamp)}, ${monthShort.format(stamp)} ${stamp.getDate()}`
-          : relative === 0 ? labels.today : relative === 1 ? labels.tomorrow : `${weekDay.format(stamp)}, ${monthShort.format(stamp)} ${stamp.getDate()}`,
-        today: relative === 0,
-        a11y: `${weekDay.format(stamp)}, ${monthLong.format(stamp)} ${stamp.getDate()}`,
-      });
+    if (mode === "datetime") {
+      const selectedDay = startOfDay(date).getTime();
+      for (let stamp = new Date(minDate); stamp <= maxDate; stamp.setDate(stamp.getDate() + 1)) {
+        const relative = Math.round((stamp.getTime() - today.getTime()) / 86400000);
+        const weekday = weekDay.format(stamp);
+        const short = `${weekday}, ${monthShort.format(stamp)} ${stamp.getDate()}`;
+        dates.push({
+          value: Math.round((stamp.getTime() - minDate.getTime()) / 86400000),
+          label: stamp.getTime() === selectedDay ? short
+            : relative === 0 ? labels.today : relative === 1 ? labels.tomorrow : short,
+          today: relative === 0,
+          a11y: `${weekday}, ${monthLong.format(stamp)} ${stamp.getDate()}`,
+        });
+      }
     }
     const hours: ReelOption[] = hourCycle === 12
       ? Array.from({ length: 12 }, (_, index) => ({ value: index + 1, label: String(index + 1) }))

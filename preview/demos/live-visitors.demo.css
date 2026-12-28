@@ -1,0 +1,20 @@
+.lv-demo {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: var(--preview-min-height, 584px);
+  place-items: center;
+  padding: var(--space-2) var(--space-4);
+  box-sizing: border-box;
+  margin-inline: auto;
+  background: var(--surface-muted);
+  border-radius: var(--radius-surface);
+}
+
+@media (max-width: 640px) {
+  .lv-demo {
+    min-height: 0;
+    padding: var(--space-4);
+    border-radius: var(--radius-panel);
+  }
+}

@@ -1,0 +1,17 @@
+.lg-demo {
+  width: 100%;
+  padding: 56px 60px;
+  box-sizing: border-box;
+  margin-inline: auto;
+}
+
+.lg-demo > section {
+  width: min(100%, 640px);
+  margin-inline: auto;
+}
+
+@media (max-width: 639px) {
+  .lg-demo {
+    padding: 10px;
+  }
+}
