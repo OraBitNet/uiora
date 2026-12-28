@@ -1,0 +1,24 @@
+.ot-demo {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: var(--preview-min-height, 584px);
+  padding: var(--space-4);
+  box-sizing: border-box;
+  margin-inline: auto;
+  background: var(--surface-muted);
+  border-radius: var(--radius-surface);
+  place-items: center;
+}
+
+.ot-demo > figure {
+  width: min(100%, 773px);
+}
+
+@media (max-width: 640px) {
+  .ot-demo {
+    min-height: 0;
+    padding: 14px;
+    border-radius: var(--radius-panel);
+  }
+}

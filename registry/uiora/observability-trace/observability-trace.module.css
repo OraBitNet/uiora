@@ -1,0 +1,542 @@
+.root {
+  width: 100%;
+  margin: 0;
+  container-type: inline-size;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+}
+
+.header {
+  display: flex;
+  min-height: 48px;
+  box-sizing: border-box;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: 0 var(--space-6);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.heading {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.requestMark {
+  display: grid;
+  flex: none;
+  color: var(--trace-accent);
+  place-items: center;
+}
+
+.requestMark svg {
+  width: 16px;
+  height: 16px;
+}
+
+.title {
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.count {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.total {
+  min-width: 54px;
+  color: var(--foreground);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.diagram {
+  display: grid;
+  min-height: 260px;
+  grid-template-columns: minmax(0, 1fr) 34%;
+}
+
+.diagram[data-hide-map] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.diagram[data-stacked] {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.waterfall {
+  --label-size: clamp(128px, 33%, 168px);
+  --end-space: clamp(76px, 18%, 92px);
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  margin-left: var(--space-6);
+  padding-bottom: var(--space-4);
+}
+
+.ruler {
+  position: relative;
+  height: 34px;
+  margin-inline: var(--label-size) var(--end-space);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.ruler span {
+  position: absolute;
+  top: 10px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.ruler span:first-child {
+  transform: none;
+}
+
+.waterfallGrid {
+  position: absolute;
+  inset: 34px var(--end-space) var(--space-3) var(--label-size);
+  pointer-events: none;
+}
+
+.gridLine,
+.playhead {
+  position: absolute;
+  inset-block: 0;
+  width: 1px;
+  border-left: 1px dashed var(--border-subtle);
+}
+
+.playhead {
+  z-index: 3;
+  border: 0;
+  background: color-mix(in oklab, var(--trace-accent) 55%, transparent);
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+
+.playhead span {
+  position: absolute;
+  top: -4px;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: var(--trace-accent);
+  transform: translateX(-50%);
+}
+
+.rows {
+  position: relative;
+  display: grid;
+}
+
+.row {
+  position: relative;
+  display: grid;
+  min-height: 30px;
+  grid-template-columns: var(--label-size) minmax(0, 1fr) var(--end-space);
+  align-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--text-secondary);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-base) var(--ease-enter);
+}
+
+.row[data-state="waiting"],
+.row[data-row-out] {
+  opacity: 0;
+  transform: translateX(-8px);
+}
+
+.row[data-related] {
+  background: color-mix(in oklab, var(--trace-accent) 7%, transparent);
+}
+
+.row[data-dimmed] {
+  opacity: 0.5;
+}
+
+.rowName {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-1);
+  padding-right: var(--space-2);
+}
+
+.branch {
+  position: relative;
+  display: grid;
+  color: var(--text-muted);
+}
+
+.rowName[data-nested] .branch::before {
+  position: absolute;
+  right: 100%;
+  bottom: 50%;
+  width: var(--space-2);
+  height: 26px;
+  border-bottom: 1px solid var(--border-strong);
+  border-left: 1px solid var(--border-strong);
+  border-bottom-left-radius: var(--space-1);
+  content: "";
+}
+
+.row[data-state="running"] .branch {
+  color: var(--trace-accent);
+}
+
+.nameText {
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.track {
+  position: relative;
+  height: 10px;
+}
+
+.bar {
+  position: absolute;
+  inset-block: 0;
+  min-width: 2px;
+  border-radius: 3px;
+  background: var(--trace-accent);
+}
+
+.row[data-state="done"] .bar {
+  background: color-mix(in oklab, var(--foreground) 24%, var(--surface));
+}
+
+.row[data-slow] .bar {
+  background: var(--trace-accent);
+}
+
+.row[data-error] .bar {
+  background: var(--danger);
+}
+
+.rowMeta {
+  position: absolute;
+  top: 50%;
+  left: calc(100% + var(--space-2));
+  display: flex;
+  align-items: center;
+  transform: translateY(-50%);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.row[data-slow] .rowMeta {
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.slowBadge,
+.errorBadge {
+  border-radius: var(--radius-pill);
+  padding: 1px var(--space-2);
+  font-weight: 500;
+  line-height: var(--leading-body);
+}
+
+.slowBadge {
+  background: var(--trace-accent);
+  color: var(--accent-foreground);
+}
+
+.errorBadge {
+  border: 1px solid color-mix(in oklab, var(--danger) 32%, var(--border));
+  background: var(--danger-subtle);
+  color: var(--danger);
+}
+
+.rowTag,
+.serviceTag {
+  position: absolute;
+  z-index: 8;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 4px var(--space-2);
+  background: var(--surface-raised);
+  color: var(--foreground);
+  box-shadow: var(--shadow-raised);
+  font-size: var(--text-xs);
+  white-space: nowrap;
+}
+
+.rowTag {
+  top: calc(100% + 2px);
+  right: 0;
+}
+
+.empty {
+  margin: var(--space-10) 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.map {
+  min-width: 0;
+  border-left: 1px solid var(--border-subtle);
+  display: grid;
+  align-items: center;
+}
+
+.diagram[data-hide-map] .map {
+  display: none;
+}
+
+.diagram[data-stacked] .map {
+  border-top: 1px solid var(--border-subtle);
+  border-left: 0;
+  padding: 0;
+}
+
+.mapStage {
+  position: relative;
+  width: min(100%, 440px);
+  margin: 0 auto;
+}
+
+.connections {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.edgeHalo,
+.edge {
+  fill: none;
+  vector-effect: non-scaling-stroke;
+}
+
+.edgeHalo {
+  stroke: transparent;
+  stroke-width: 8px;
+}
+
+.edge {
+  stroke: var(--border-strong);
+  stroke-width: 1px;
+  opacity: 0.85;
+  transition:
+    stroke var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.connections g[data-active] .edge {
+  stroke: var(--trace-accent);
+  opacity: 1;
+}
+
+.packet {
+  fill: var(--trace-accent);
+  opacity: 0.88;
+}
+
+.service {
+  position: absolute;
+  display: grid;
+  width: 44px;
+  height: 44px;
+  justify-items: center;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  cursor: default;
+  place-items: center;
+  transform: translate(-50%, -50%);
+  transition:
+    opacity var(--duration-base) var(--ease-standard),
+    transform var(--duration-base) var(--ease-enter);
+}
+
+.service:not([data-active]) {
+  opacity: 0.34;
+  transform: translate(-50%, -50%) scale(0.9);
+}
+
+.service[data-dimmed] {
+  opacity: 0.35;
+}
+
+.serviceIcon {
+  position: relative;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  box-sizing: border-box;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--service-color, var(--text-secondary));
+  place-items: center;
+  transition:
+    box-shadow var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.serviceIcon svg,
+.serviceIcon img {
+  width: 14px;
+  height: 14px;
+  object-fit: contain;
+}
+
+.serviceIcon .pathIcon {
+  fill: currentColor;
+  stroke: none;
+}
+
+.serviceIcon img {
+  border-radius: 3px;
+}
+
+.serviceIcon svg:not(.pathIcon) {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.service[data-running] .serviceIcon,
+.service[data-slow] .serviceIcon {
+  border-color: var(--trace-accent);
+  background: color-mix(in oklab, var(--trace-accent) 10%, var(--surface));
+}
+
+.service:hover .serviceIcon {
+  border-color: var(--trace-accent);
+  transform: scale(1.08);
+}
+
+.serviceLabel {
+  position: absolute;
+  top: calc(100% - var(--space-1));
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: 64px;
+  overflow: hidden;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.serviceError {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 7px;
+  height: 7px;
+  border: 1px solid var(--surface);
+  border-radius: var(--radius-pill);
+  background: var(--danger);
+}
+
+.serviceTag {
+  bottom: calc(100% + var(--space-1));
+  max-width: 112px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.caption {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: var(--leading-body);
+}
+
+.diagram[data-stacked] .waterfall {
+  --label-size: 0px;
+  --end-space: var(--space-4);
+  margin-left: var(--space-4);
+}
+
+.diagram[data-stacked] .row {
+  min-height: 44px;
+  grid-template-columns: minmax(0, 1fr) var(--end-space);
+  grid-template-rows: 24px 16px;
+}
+
+.diagram[data-stacked] .rowName {
+  grid-column: 1;
+  padding-right: 68px;
+}
+
+.diagram[data-stacked] .track {
+  grid-column: 1;
+}
+
+.diagram[data-stacked] .bar {
+  position: static;
+  display: block;
+  margin-left: var(--span-offset);
+  height: 100%;
+}
+
+.diagram[data-stacked] .rowMeta {
+  inset: -16px 0 auto auto;
+  transform: translateY(-50%);
+}
+
+@container (max-width: 639px) {
+  .header {
+    padding-inline: var(--space-4);
+  }
+
+  .count {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .playhead,
+  .row,
+  .rowMeta,
+  .edge,
+  .service,
+  .serviceIcon {
+    transition-duration: 0ms;
+  }
+
+  .packet {
+    display: none;
+  }
+}
