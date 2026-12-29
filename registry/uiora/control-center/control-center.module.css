@@ -35,16 +35,7 @@
 
 .slot {
   position: relative;
-  z-index: 1;
   min-width: 0;
-}
-
-.slot:nth-child(1) {
-  z-index: 3;
-}
-
-.slot:nth-child(2) {
-  z-index: 2;
 }
 
 .slot[data-wide] {
@@ -55,43 +46,12 @@
   position: absolute;
   inset: 0;
   border-radius: calc(var(--radius-control) + 8px);
-}
-
-.morphSurface {
-  position: absolute;
-  z-index: 0;
-  inset: 0;
-  overflow: hidden;
-  border-radius: inherit;
   background: var(--surface-muted);
   transition: background-color var(--duration-standard) var(--ease-standard);
-  pointer-events: none;
 }
 
-.tileSurface[data-active] .morphSurface {
-  background: var(--surface-muted);
-}
-
-.tileContent {
-  position: relative;
-  z-index: 1;
-  height: 100%;
-  overflow: hidden;
-  border-radius: inherit;
-  transition: opacity var(--duration-fast) var(--ease-standard);
-}
-
-.panel[data-returning="focus"] .slot:nth-child(1),
-.panel[data-returning="channels"] .slot:nth-child(2),
-.panel[data-returning="display"] .slot:nth-child(3) {
-  z-index: 20;
-}
-
-.panel[data-returning="focus"] .slot:nth-child(1) .tileContent,
-.panel[data-returning="channels"] .slot:nth-child(2) .tileContent,
-.panel[data-returning="display"] .slot:nth-child(3) .tileContent {
-  opacity: 0;
-  pointer-events: none;
+.tileSurface[data-active] {
+  background: color-mix(in oklab, var(--accent) 9%, var(--surface-muted));
 }
 
 .tileMain {
@@ -141,8 +101,8 @@
 }
 
 .tileIcon[data-active] {
-  background: var(--foreground);
-  color: var(--background);
+  background: var(--accent);
+  color: var(--accent-foreground);
 }
 
 .textSizeGlyph {
@@ -353,33 +313,22 @@
 
 .scrim {
   position: absolute;
-  z-index: 10;
+  z-index: 1;
   inset: 0;
   border-radius: inherit;
   background: color-mix(in oklab, var(--surface-raised) 55%, transparent);
   cursor: pointer;
 }
 
-.scrim[data-closing] {
-  cursor: default;
-  pointer-events: none;
-}
-
 .detail {
   position: absolute;
-  z-index: 11;
+  z-index: 2;
   inset: 8px;
-  overflow: hidden;
-  border-radius: var(--radius-surface);
-}
-
-.detailContent {
-  position: relative;
-  z-index: 1;
   display: flex;
-  height: 100%;
-  min-height: 0;
   flex-direction: column;
+  overflow: hidden;
+  border-radius: calc(var(--radius-control) + 8px);
+  background: var(--surface-muted);
 }
 
 .detailHead {
@@ -387,17 +336,6 @@
   align-items: center;
   gap: var(--space-3);
   padding: 12px 12px 4px 14px;
-}
-
-.detailIcon {
-  display: grid;
-  width: 34px;
-  height: 34px;
-  flex: none;
-  place-items: center;
-  border-radius: var(--radius-pill);
-  background: var(--accent-subtle);
-  color: var(--accent-strong);
 }
 
 .back {
@@ -950,7 +888,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .tileSurface,
-  .tileContent,
   .tileIcon,
   .tileExpand,
   .tileMain,

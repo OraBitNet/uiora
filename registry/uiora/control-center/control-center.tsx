@@ -16,7 +16,7 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import { motion, useReducedMotion } from "motion/react";
+import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "motion/react";
 import { Bell, Check, ChevronRight, Headphones, Monitor, Type, Volume2, VolumeX, X } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { motionTokens } from "../lib/motion-tokens";
@@ -348,50 +348,63 @@ interface DetailFrameProps {
   register: (node: HTMLDivElement | null) => void;
 }
 
-function MorphSurface({ detail, reduced }: { detail: DetailKey; reduced: boolean }) {
-  return (
-    <motion.div
-      layoutId={reduced ? undefined : `cc-${detail}`}
-      className={styles.morphSurface}
-      transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
-      aria-hidden="true"
-    />
-  );
-}
-
 function DetailFrame({ detail, title, icon, children, onBack, reduced, register }: DetailFrameProps) {
   const titleId = useId();
   return (
-    <div
+    <motion.div
       ref={register}
+      layoutId={reduced ? undefined : `cc-${detail}`}
       className={styles.detail}
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
+      initial={false}
+      transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
     >
-      <MorphSurface detail={detail} reduced={reduced} />
+      <div className={styles.detailHead}>
+        {icon ? (
+          <motion.span
+            layoutId={reduced ? undefined : `cc-${detail}-icon`}
+            layout="position"
+            className={styles.tileIcon}
+            data-active=""
+            aria-hidden="true"
+          >
+            {icon}
+          </motion.span>
+        ) : null}
+        <motion.h2
+          layoutId={reduced ? undefined : `cc-${detail}-title`}
+          layout="position"
+          id={titleId}
+          className={styles.detailTitle}
+        >
+          {title}
+        </motion.h2>
+        <motion.button
+          layoutId={reduced ? undefined : `cc-${detail}-action`}
+          layout="position"
+          type="button"
+          className={styles.back}
+          aria-label="Close"
+          onClick={onBack}
+        >
+          <X size={17} strokeWidth={1.8} aria-hidden="true" />
+        </motion.button>
+      </div>
       <motion.div
-        className={styles.detailContent}
-        initial={reduced ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={reduced
-          ? { duration: 0 }
-          : {
-              duration: motionTokens.duration.fast,
-              delay: motionTokens.duration.instant,
-              ease: [...motionTokens.ease.enter],
-            }}
+        layout="position"
+        className={styles.detailBody}
+        initial={reduced ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{
+          duration: reduced ? 0 : motionTokens.duration.standard,
+          ease: [...motionTokens.ease.enter],
+        }}
       >
-        <div className={styles.detailHead}>
-          {icon ? <span className={styles.detailIcon} aria-hidden="true">{icon}</span> : null}
-          <h2 id={titleId} className={styles.detailTitle}>{title}</h2>
-          <button type="button" className={styles.back} aria-label="Close" onClick={onBack}>
-            <X size={17} strokeWidth={1.8} aria-hidden="true" />
-          </button>
-        </div>
-        <div className={styles.detailBody}>{children}</div>
+        {children}
       </motion.div>
-    </div>
+    </motion.div>
   );
 }
 
@@ -421,13 +434,11 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
   const [presenting, setPresenting] = useState(false);
   const [clock, setClock] = useState(() => Date.now());
   const [detail, setDetail] = useState<DetailKey | null>(null);
-  const [returning, setReturning] = useState<DetailKey | null>(null);
   const [draftMode, setDraftMode] = useState(() => focusModes[0]?.id ?? "");
   const [draftMinutes, setDraftMinutes] = useState(() => focusModes[0]?.defaultMinutes ?? 45);
   const [announcement, setAnnouncement] = useState("");
   const detailRef = useRef<HTMLDivElement>(null);
   const returnFocus = useRef<DetailKey | null>(null);
-  const returnTimer = useRef<number | null>(null);
   const chevronRefs = useRef(new Map<DetailKey, HTMLButtonElement>());
   const firstEmit = useRef(true);
 
@@ -447,10 +458,6 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
     }
   }, [clock, focus]);
 
-  useEffect(() => () => {
-    if (returnTimer.current !== null) window.clearTimeout(returnTimer.current);
-  }, []);
-
   // One state shape for persistence. Focus draft edits are not included until Start or Update is pressed.
   useEffect(() => {
     if (firstEmit.current) {
@@ -468,11 +475,6 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
   }, [channelState, focus, notifications, onStateChange, presenting, textSize, volume]);
 
   const openDetail = (key: DetailKey) => {
-    if (returnTimer.current !== null) {
-      window.clearTimeout(returnTimer.current);
-      returnTimer.current = null;
-    }
-    setReturning(null);
     setDraftMode(focus?.mode ?? focusModes[0]?.id ?? "");
     setDraftMinutes(focus ? Math.max(5, remaining) : (focusModes[0]?.defaultMinutes ?? 45));
     returnFocus.current = null;
@@ -481,21 +483,13 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
 
   const closeDetail = () => {
     if (!detail) return;
-    const closing = detail;
     returnFocus.current = detail;
-    setReturning(closing);
     setDetail(null);
-    if (returnTimer.current !== null) window.clearTimeout(returnTimer.current);
-    returnTimer.current = window.setTimeout(() => {
-      setReturning((current) => current === closing ? null : current);
-      returnTimer.current = null;
-    }, reduced ? 0 : motionTokens.duration.considered * 1000);
   };
 
   // Focus enters the detail, cycles inside it, and returns to the chevron that opened it.
   useEffect(() => {
     if (!detail) {
-      if (returning) return;
       const target = returnFocus.current;
       if (!target) return;
       returnFocus.current = null;
@@ -547,7 +541,7 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
       document.removeEventListener("keydown", onKeyDown, true);
       document.removeEventListener("focusin", onFocusIn);
     };
-  }, [detail, returning]);
+  }, [detail]);
 
   const startFocus = (modeId: string, minutes: number) => {
     const mode = focusModes.find((entry) => entry.id === modeId);
@@ -614,103 +608,151 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
   const draftUntil = new Date(Date.now() + draftMinutes * 60000);
   const activeMode = focus ? focusModes.find((mode) => mode.id === focus.mode) : undefined;
 
-  return (
+  const panel = (
     <section
       ref={rootRef}
       className={[styles.panel, className].filter(Boolean).join(" ")}
       aria-label={label}
       data-detail={detail ?? undefined}
-      data-returning={returning ?? undefined}
     >
-      <div className={styles.panelInner} inert={detail || returning ? true : undefined} aria-hidden={detail || returning ? true : undefined}>
+      <div className={styles.panelInner} inert={detail ? true : undefined} aria-hidden={detail ? true : undefined}>
         <div className={styles.grid}>
           <div className={styles.slot} data-wide="">
             {detail !== "focus" ? (
-              <div className={styles.tileSurface} data-active={focus ? "" : undefined}>
-                <MorphSurface detail="focus" reduced={reduced} />
-                <div className={styles.tileContent}>
-                  <button type="button" className={styles.tileMain} data-wide="" aria-pressed={!!focus} onClick={toggleFocus}>
-                    <span className={styles.tileIcon} data-active={focus ? "" : undefined}>
-                      {activeMode ? <activeMode.icon size={19} strokeWidth={1.6} aria-hidden="true" /> : <Headphones size={19} strokeWidth={1.6} aria-hidden="true" />}
-                    </span>
-                    <span className={styles.tileText}>
-                      <span className={styles.tileTitle}>Focus</span>
-                      <span className={styles.tileStatus}>
-                        {focus ? `${activeMode?.label ?? "Session"} · ${remaining} min` : "Off"}
-                      </span>
-                    </span>
-                  </button>
-                  {focusModes.length > 0 && (
-                    <button
-                      ref={(node) => { if (node) chevronRefs.current.set("focus", node); else chevronRefs.current.delete("focus"); }}
-                      type="button"
-                      className={styles.tileExpand}
-                      data-wide=""
-                      aria-label="Focus session settings"
-                      aria-haspopup="dialog"
-                      onClick={() => openDetail("focus")}
+              <motion.div
+                layoutId={reduced ? undefined : "cc-focus"}
+                className={styles.tileSurface}
+                data-active={focus ? "" : undefined}
+                transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
+              >
+                <button type="button" className={styles.tileMain} data-wide="" aria-pressed={!!focus} onClick={toggleFocus}>
+                  <motion.span
+                    layoutId={reduced ? undefined : "cc-focus-icon"}
+                    layout="position"
+                    className={styles.tileIcon}
+                    data-active={focus ? "" : undefined}
+                  >
+                    {activeMode ? <activeMode.icon size={19} strokeWidth={1.6} aria-hidden="true" /> : <Headphones size={19} strokeWidth={1.6} aria-hidden="true" />}
+                  </motion.span>
+                  <span className={styles.tileText}>
+                    <motion.span
+                      layoutId={reduced ? undefined : "cc-focus-title"}
+                      layout="position"
+                      className={styles.tileTitle}
                     >
-                      <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
-                    </button>
-                  )}
-                </div>
-              </div>
+                      Focus
+                    </motion.span>
+                    <motion.span layout="position" className={styles.tileStatus}>
+                      {focus ? `${activeMode?.label ?? "Session"} · ${remaining} min` : "Off"}
+                    </motion.span>
+                  </span>
+                </button>
+                {focusModes.length > 0 && (
+                  <motion.button
+                    layoutId={reduced ? undefined : "cc-focus-action"}
+                    layout="position"
+                    ref={(node) => { if (node) chevronRefs.current.set("focus", node); else chevronRefs.current.delete("focus"); }}
+                    type="button"
+                    className={styles.tileExpand}
+                    data-wide=""
+                    aria-label="Focus session settings"
+                    aria-haspopup="dialog"
+                    onClick={() => openDetail("focus")}
+                  >
+                    <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
+                  </motion.button>
+                )}
+              </motion.div>
             ) : null}
           </div>
           <div className={styles.slot}>
             {detail !== "channels" ? (
-              <div className={styles.tileSurface} data-active={notifications ? "" : undefined}>
-                <MorphSurface detail="channels" reduced={reduced} />
-                <div className={styles.tileContent}>
-                  <button type="button" className={styles.tileMain} aria-pressed={notifications} onClick={toggleAllChannels}>
-                    <span className={styles.tileIcon} data-active={notifications ? "" : undefined}>
-                      <Bell size={18} strokeWidth={1.6} aria-hidden="true" />
-                    </span>
-                    <span className={styles.tileText}>
-                      <span className={styles.tileTitle}>Notifications</span>
-                      <span className={styles.tileStatus}>{Object.values(channelState).filter(Boolean).length} of {channels.length} channels</span>
-                    </span>
-                  </button>
-                  <button
-                    ref={(node) => { if (node) chevronRefs.current.set("channels", node); else chevronRefs.current.delete("channels"); }}
-                    type="button"
-                    className={styles.tileExpand}
-                    aria-label="Notification settings"
-                    aria-haspopup="dialog"
-                    onClick={() => openDetail("channels")}
+              <motion.div
+                layoutId={reduced ? undefined : "cc-channels"}
+                className={styles.tileSurface}
+                data-active={notifications ? "" : undefined}
+                transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
+              >
+                <button type="button" className={styles.tileMain} aria-pressed={notifications} onClick={toggleAllChannels}>
+                  <motion.span
+                    layoutId={reduced ? undefined : "cc-channels-icon"}
+                    layout="position"
+                    className={styles.tileIcon}
+                    data-active={notifications ? "" : undefined}
                   >
-                    <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
+                    <Bell size={18} strokeWidth={1.6} aria-hidden="true" />
+                  </motion.span>
+                  <span className={styles.tileText}>
+                    <motion.span
+                      layoutId={reduced ? undefined : "cc-channels-title"}
+                      layout="position"
+                      className={styles.tileTitle}
+                    >
+                      Notifications
+                    </motion.span>
+                    <motion.span layout="position" className={styles.tileStatus}>
+                      {Object.values(channelState).filter(Boolean).length} of {channels.length} channels
+                    </motion.span>
+                  </span>
+                </button>
+                <motion.button
+                  layoutId={reduced ? undefined : "cc-channels-action"}
+                  layout="position"
+                  ref={(node) => { if (node) chevronRefs.current.set("channels", node); else chevronRefs.current.delete("channels"); }}
+                  type="button"
+                  className={styles.tileExpand}
+                  aria-label="Notification settings"
+                  aria-haspopup="dialog"
+                  onClick={() => openDetail("channels")}
+                >
+                  <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
+                </motion.button>
+              </motion.div>
             ) : null}
           </div>
           <div className={styles.slot}>
             {detail !== "display" ? (
-              <div className={styles.tileSurface} data-active={presenting ? "" : undefined}>
-                <MorphSurface detail="display" reduced={reduced} />
-                <div className={styles.tileContent}>
-                  <button type="button" className={styles.tileMain} aria-pressed={presenting} onClick={() => setPresenting(value => !value)}>
-                    <span className={styles.tileIcon} data-active={presenting ? "" : undefined}>
-                      <Monitor size={18} strokeWidth={1.6} aria-hidden="true" />
-                    </span>
-                    <span className={styles.tileText}>
-                      <span className={styles.tileTitle}>Presenting</span>
-                      <span className={styles.tileStatus}>{presenting ? "On" : "Off"}</span>
-                    </span>
-                  </button>
-                  <button
-                    ref={(node) => { if (node) chevronRefs.current.set("display", node); else chevronRefs.current.delete("display"); }}
-                    type="button"
-                    className={styles.tileExpand}
-                    aria-label="Presentation settings"
-                    aria-haspopup="dialog"
-                    onClick={() => openDetail("display")}
+              <motion.div
+                layoutId={reduced ? undefined : "cc-display"}
+                className={styles.tileSurface}
+                data-active={presenting ? "" : undefined}
+                transition={reduced ? { duration: 0 } : motionTokens.spring.morph}
+              >
+                <button type="button" className={styles.tileMain} aria-pressed={presenting} onClick={() => setPresenting(value => !value)}>
+                  <motion.span
+                    layoutId={reduced ? undefined : "cc-display-icon"}
+                    layout="position"
+                    className={styles.tileIcon}
+                    data-active={presenting ? "" : undefined}
                   >
-                    <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
+                    <Monitor size={18} strokeWidth={1.6} aria-hidden="true" />
+                  </motion.span>
+                  <span className={styles.tileText}>
+                    <motion.span
+                      layoutId={reduced ? undefined : "cc-display-title"}
+                      layout="position"
+                      className={styles.tileTitle}
+                    >
+                      Presenting
+                    </motion.span>
+                    <motion.span layout="position" className={styles.tileStatus}>
+                      {presenting ? "On" : "Off"}
+                    </motion.span>
+                  </span>
+                </button>
+                <motion.button
+                  layoutId={reduced ? undefined : "cc-display-action"}
+                  layout="position"
+                  ref={(node) => { if (node) chevronRefs.current.set("display", node); else chevronRefs.current.delete("display"); }}
+                  type="button"
+                  className={styles.tileExpand}
+                  aria-label="Presentation settings"
+                  aria-haspopup="dialog"
+                  onClick={() => openDetail("display")}
+                >
+                  <ChevronRight size={16} strokeWidth={1.7} aria-hidden="true" />
+                </motion.button>
+              </motion.div>
             ) : null}
           </div>
           <div className={styles.meters}>
@@ -741,30 +783,27 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
         </div>
       </div>
 
-      {(detail || returning) && (
-        <motion.div
-          className={styles.scrim}
-          data-closing={!detail ? "" : undefined}
-          initial={{ opacity: detail ? 0 : 1 }}
-          animate={{ opacity: detail ? 1 : 0 }}
-          transition={{
-            duration: reduced
-              ? 0
-              : detail
-                ? motionTokens.duration.fast
-                : motionTokens.duration.considered,
-          }}
-          onClick={detail ? closeDetail : undefined}
-          aria-hidden="true"
-        />
-      )}
+      <AnimatePresence initial={false}>
+        {detail && (
+          <motion.div
+            key="scrim"
+            className={styles.scrim}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: reduced ? 0 : motionTokens.duration.standard }}
+            onClick={closeDetail}
+            aria-hidden="true"
+          />
+        )}
+      </AnimatePresence>
       {detail && (
         <>
           {detail === "focus" && (
             <DetailFrame
               detail="focus"
               title="Focus"
-              icon={<Headphones size={17} strokeWidth={1.7} />}
+              icon={selectedMode ? <selectedMode.icon size={19} strokeWidth={1.6} /> : <Headphones size={19} strokeWidth={1.6} />}
               onBack={closeDetail}
               reduced={reduced}
               register={(node) => { detailRef.current = node; }}
@@ -824,7 +863,7 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
             <DetailFrame
               detail="channels"
               title="Notifications"
-              icon={<Bell size={17} strokeWidth={1.7} />}
+              icon={<Bell size={19} strokeWidth={1.6} />}
               onBack={closeDetail}
               reduced={reduced}
               register={(node) => { detailRef.current = node; }}
@@ -860,7 +899,7 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
             <DetailFrame
               detail="sound"
               title="Sound"
-              icon={<Volume2 size={17} strokeWidth={1.7} />}
+              icon={<Volume2 size={19} strokeWidth={1.6} />}
               onBack={closeDetail}
               reduced={reduced}
               register={(node) => { detailRef.current = node; }}
@@ -886,7 +925,7 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
             <DetailFrame
               detail="display"
               title="Display"
-              icon={<Monitor size={17} strokeWidth={1.7} />}
+              icon={<Monitor size={19} strokeWidth={1.6} />}
               onBack={closeDetail}
               reduced={reduced}
               register={(node) => { detailRef.current = node; }}
@@ -914,6 +953,8 @@ export const ControlCenter = React.forwardRef<HTMLElement, ControlCenterProps>(f
       <span className={styles.srOnly} role="status" aria-live="polite">{announcement}</span>
     </section>
   );
+
+  return <MotionConfig reducedMotion="user">{panel}</MotionConfig>;
 });
 
 export default ControlCenter;
