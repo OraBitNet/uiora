@@ -19,7 +19,7 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { registry, kindOf, statusOf } from "../registry/registry.ts";
+import { KIND_ORDER, RESERVED_NAMES, libraryItems, registry } from "../registry/registry.ts";
 import { extractSignature } from "./lib/signatures.mjs";
 
 const ROOT = process.cwd();
@@ -66,8 +66,8 @@ function indexItem(item) {
   return {
     name: item.name,
     type: item.type,
-    kind: kindOf(item),
-    status: statusOf(item),
+    kind: item.kind,
+    status: item.status,
     title: item.title,
     description: item.description,
     dependencies: item.dependencies,
@@ -83,10 +83,9 @@ function indexItem(item) {
 function catalogItem(item, contract) {
   return {
     name: item.name,
-    kind: kindOf(item),
-    status: statusOf(item),
+    kind: item.kind,
+    status: item.status,
     type: item.type,
-    category: item.category,
     title: item.title,
     description: item.description,
     descriptionZh: item.descriptionZh,
@@ -124,7 +123,7 @@ for (const item of registry) {
     $schema: "https://ui.shadcn.com/schema/registry-item.json",
     name: item.name,
     type: item.type,
-    kind: kindOf(item),
+    kind: item.kind,
     title: item.title,
     description: item.description,
     dependencies: item.dependencies ?? [],
@@ -137,8 +136,8 @@ for (const item of registry) {
 
   items.push({
     name: item.name,
-    kind: kindOf(item),
-    status: statusOf(item),
+    kind: item.kind,
+    status: item.status,
     files: files.map(({ path: filePath, target, sha256 }) => ({
       path: filePath,
       target,
@@ -208,57 +207,35 @@ try {
 releases.sort((a, b) => String(b.date).localeCompare(String(a.date)));
 await writeJson(path.join(OUT, "changelog.json"), { name: "uiora", releases });
 
-// uiora-web 不再检出本仓库，只从线上产物构建。registry.ts（类型、category、
-// whenToUse）不是 shadcn item，单独随产物发布，供站点还原成 TS 源码。
+// 旧版消费者将 registrySource 单独保存为 registry.ts，快照必须自包含。
+const core = await readFile(path.join(REGISTRY_ROOT, "core.ts"), "utf8");
 await writeJson(path.join(OUT, "registry-meta.json"), {
   generatedAt: new Date().toISOString(),
   itemNames: registry.map((item) => item.name),
-  registrySource: await readFile(path.join(REGISTRY_ROOT, "registry.ts"), "utf8"),
+  registrySource: [
+    core,
+    `export const registry: RegistryItem[] = ${JSON.stringify(registry, null, 2)};`,
+    "export const { getRegistryItem, componentItems, libraryItems } = registryViews(registry);",
+    "",
+  ].join("\n"),
 });
 
-// 分发域名把 public 映射到站点根，所以 llms.txt 放在 public 根：
-// registry.orabit.net/llms.txt；组件条目仍在 /r/*.json。
-const CATEGORY_LABELS = {
-  基础: "Foundation",
-  按钮: "Buttons",
-  手势: "Gestures",
-  选择: "Selection",
-  选择器: "Pickers",
-  滑块: "Sliders",
-  开关: "Toggles",
-  菜单: "Menus",
-  文本输入: "Text input",
-  编辑: "Editing",
-  导航: "Navigation",
-  应用外壳: "App shell",
-  展开: "Disclosure",
-  卡片: "Cards",
-  浮层: "Overlays",
-  消息: "Feedback",
-  进度: "Progress",
-  图表: "Charts",
-  头像: "Identity",
-  表格: "Tables",
-  活动: "Activity",
-  媒体: "Media",
-  文本效果: "Text effects",
-  认证: "Auth",
-  设置: "Settings",
-};
-
-const presentCategories = [...new Set(registry.map((item) => item.category))];
-const missingLabels = presentCategories.filter(
-  (category) => !(category in CATEGORY_LABELS),
-);
-if (missingLabels.length > 0) {
-  throw new Error(
-    `llms.txt: 分类「${missingLabels.join("、")}」在 registry 中出现，但 CATEGORY_LABELS 缺少英文标题，请补充后再构建。`,
-  );
+// 只清理已下架的 shadcn 条目，保留独立发布的索引与其他文件。
+const published = new Set(registry.map((item) => `${item.name}.json`));
+for (const entry of await readdir(OUT, { withFileTypes: true })) {
+  if (!entry.isFile() || !entry.name.endsWith(".json") || published.has(entry.name)) continue;
+  if (RESERVED_NAMES.has(path.basename(entry.name, ".json"))) continue;
+  const file = path.join(OUT, entry.name);
+  const data = JSON.parse(await readFile(file, "utf8"));
+  if (
+    data.$schema === "https://ui.shadcn.com/schema/registry-item.json" &&
+    entry.name === `${data.name}.json`
+  ) {
+    await rm(file);
+  }
 }
-const orderedCategories = Object.keys(CATEGORY_LABELS).filter((category) =>
-  presentCategories.includes(category),
-);
 
+const titles = { component: "Components", block: "Blocks", screen: "Screens", ai: "AI" };
 const llms = [
   "# uiora registry",
   "",
@@ -271,10 +248,11 @@ const llms = [
   "- Documentation: https://ui.orabit.net",
   "",
 ];
-for (const category of orderedCategories) {
-  const itemsInCategory = registry.filter((item) => item.category === category);
-  llms.push(`## ${CATEGORY_LABELS[category]}`, "");
-  for (const item of itemsInCategory) {
+for (const kind of KIND_ORDER) {
+  const items = libraryItems.filter((item) => item.kind === kind);
+  llms.push(`## ${titles[kind]}`, "");
+  if (!items.length) llms.push("No items yet.");
+  for (const item of items) {
     llms.push(`- [${item.title}](/r/${item.name}.json)`);
   }
   llms.push("");

@@ -46,7 +46,7 @@ Issue / 需求
   → 需求就绪（DoR）
   → 设计确认（API、token、状态矩阵）
   → 分支
-  → 实现（registry + registry.ts）
+  → 实现（registry/uiora 源码 + registry/items 声明）
   → 自检（npm run check / registry:build）
   → PR（文档改动在 uiora-web 同步开 PR）
   → Review
@@ -111,7 +111,7 @@ chore(ci): run build on pull requests
 
 ### 5.5 实现
 
-- 先改 `registry/`，再更新 `registry/registry.ts`；需要同步文档时，在 uiora-web 更新 `content/props.ts`、`content/a11y.ts` 与 `components/site/examples.tsx`
+- 先改 `registry/uiora/`，再更新 `registry/items/<kind>/<name>.ts`；需要同步文档时，在 uiora-web 更新 `content/props.ts`、`content/a11y.ts` 与 `components/site/examples.tsx`
 - 组件源码只使用相对 import 与语义 token
 - 不新增依赖；确需新增时在 PR 说明用途、体积与对安装产物的影响
 - 不提交 `public/r`、`cache`
@@ -176,13 +176,13 @@ PR 标题与最终 squash 提交一致。描述必须包含：
 | `npm run typecheck` | 必须 | TypeScript strict |
 | `npm run lint` | 必须 | Biome |
 | `npm run check:registry` | 必须 | 文件、target、依赖、颜色、item 齐备 |
-| `npm run check:install` | 必须 | 安装后 import 可解析 |
-| `npm run registry:build` | 建议 | 涉及分发产物时必须跑，并抽查 `public/r` |
+| `npm run check:install` | 必须 | 按单项及其递归依赖检查安装后的 import |
+| `npm run registry:build`、`npm run preview:build`、`npm run check:artifacts` | 必须 | 检查注册清单、分发文件和预览的一致性 |
 | 单元测试 | 计划 | 行为、受控/非受控、键盘 |
 | 可访问性测试 | 计划 | axe 或等价检查 |
 | 视觉回归 | 计划 | 浅色/深色 × 390/1280 |
 
-CI 由 [.github/workflows/ci.yml](../.github/workflows/ci.yml) 执行 `npm run check` 与 `npm run registry:build`。分支保护开启后，这两项应设为必需检查。站点构建与文档校验属于 uiora-web 的 CI。
+[CI](../.github/workflows/ci.yml) 运行 `npm run check`，其中包含注册表和预览构建、公开产物校验。站点构建与文档校验由 uiora-web 的 CI 执行。
 
 ## 7. 发布
 
@@ -195,7 +195,7 @@ registry 采用滚动发布：`public/r/<name>.json` 永远指向最新内容，
 3. 运行 `npm run check` 与 `npm run registry:build`
 4. 检查 `public/r/*.json` 的 item 数量与内容
 5. 推送 `main`，记录本次发布的 commit SHA
-6. 在 uiora-web 同步该提交的 registry（`npm run sync:registry -- --from <path>` 或切到对应提交），确认站点与文档一致
+6. 在 uiora-web 运行 `npm run generate:registry` 和 `npm run generate:docs`，用 `npm run check` 验证消费端生成物。
 7. 在全新 Next.js 与 Vite 项目里各安装一次组件，确认真实安装路径
 8. 发布说明引用 CHANGELOG
 

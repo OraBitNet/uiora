@@ -2,7 +2,7 @@
  * Registry 校验
  * ---------------------------------------------------------------------------
  * 确认 registry/registry.ts 声明的分发内容与仓库实际状态一致：
- *   - 每个 item 的 name / category / type 合法，且不占用保留名 registry
+ *   - 每个 item 的 name / kind / type 合法，且不占用保留名 registry
  *   - 每个 files[].path 真实存在，target 与安装路径一一对应
  *   - registry 源码不使用 @/ 别名，相对 import 可以解析
  *   - 源码 import 的 npm 包都声明在 dependencies 里
@@ -13,8 +13,24 @@
  *
  * 运行：npm run check:registry（需要 Node 24+，使用原生 TypeScript 类型擦除）
  */
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
+import {
+  KIND_LEVEL,
+  KIND_ORDER,
+  componentItems,
+  getRegistryItem,
+  itemDirOf,
+  kindOf,
+  registry,
+  statusOf,
+} from "../registry/registry.ts";
+import {
+  PEER_PACKAGES,
+  packageNameOf,
+  resolveRelative,
+  specifiersOf,
+} from "./lib/registry-imports.mjs";
 
 const ROOT = process.cwd();
 const problems = [];
@@ -30,23 +46,6 @@ const exists = async (file) => {
   }
 };
 
-let registry;
-let KIND_LEVEL;
-let RESERVED_NAMES;
-let kindOf;
-let statusOf;
-try {
-  ({ registry, KIND_LEVEL, RESERVED_NAMES, kindOf, statusOf } = await import(
-    "../registry/registry.ts"
-  ));
-} catch (error) {
-  console.error(
-    "无法加载 registry/registry.ts：此脚本需要 Node 24+（原生 TypeScript 类型擦除）。",
-  );
-  throw error;
-}
-
-const NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const CJK = /[\u4e00-\u9fff]/;
 const PACKAGE = /^(?:@[a-z0-9-~][a-z0-9-._~]*\/)?[a-z0-9-~][a-z0-9-._~]*$/;
 const ITEM_TYPES = new Set([
@@ -56,37 +55,8 @@ const ITEM_TYPES = new Set([
   "registry:lib",
 ]);
 const FILE_TYPES = new Set(["registry:ui", "registry:file", "registry:lib"]);
-const KINDS = new Set(["component", "ai", "block", "screen"]);
 const STATUSES = new Set(["stable", "beta", "experimental"]);
 const CONTRACT_STATE_OWNERS = new Set(["component", "consumer", "shared"]);
-const CATEGORIES = new Set([
-  "基础",
-  "选择",
-  "选择器",
-  "开关",
-  "按钮",
-  "手势",
-  "菜单",
-  "文本输入",
-  "滑块",
-  "编辑",
-  "导航",
-  "应用外壳",
-  "展开",
-  "卡片",
-  "浮层",
-  "消息",
-  "进度",
-  "图表",
-  "头像",
-  "表格",
-  "活动",
-  "媒体",
-  "文本效果",
-  "认证",
-  "设置",
-]);
-const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
 const IMPORTANT_ALLOWLIST = new Set([
   "registry/uiora/button/button.module.css",
   "registry/uiora/expanding-button-group/expanding-button-group.module.css",
@@ -97,41 +67,6 @@ const IMPORTANT_ALLOWLIST = new Set([
   "registry/uiora/waffle-chart/waffle-chart.module.css",
 ]);
 const HEX_ALLOWLIST = new Set(["registry/uiora/foundation.css"]);
-const RESOLVE_SUFFIXES = [
-  "",
-  ".ts",
-  ".tsx",
-  ".css",
-  ".module.css",
-  "/index.ts",
-  "/index.tsx",
-];
-
-function specifiersOf(source) {
-  const found = new Set();
-  for (const pattern of [
-    /\bfrom\s+["']([^"']+)["']/g,
-    /\bimport\s+["']([^"']+)["']/g,
-  ]) {
-    for (const match of source.matchAll(pattern)) found.add(match[1]);
-  }
-  return [...found];
-}
-
-function packageNameOf(specifier) {
-  const parts = specifier.split("/");
-  return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
-}
-
-async function resolveRelative(fromFile, specifier) {
-  const base = path.posix.normalize(
-    path.posix.join(path.posix.dirname(fromFile), specifier),
-  );
-  for (const suffix of RESOLVE_SUFFIXES) {
-    if (await exists(base + suffix)) return base + suffix;
-  }
-  return null;
-}
 
 function validateContract(where, contract) {
   if (!contract || typeof contract !== "object" || Array.isArray(contract)) {
@@ -216,26 +151,13 @@ function validateContract(where, contract) {
   }
 }
 
-const names = new Set();
-
+const sourceFiles = new Set();
+const targets = new Map();
 for (const item of registry) {
-  const where = item.name ?? "(未命名 item)";
-
-  if (!NAME.test(item.name)) {
-    fail(`${where}: name 必须是全小写，多词用 kebab-case`);
-  }
-  if (RESERVED_NAMES.has(item.name)) {
-    fail(`${where}: ${item.name} 是目录/路由保留名`);
-  }
-  if (names.has(item.name)) {
-    fail(`${where}: name 重复（name 必须在所有 kind 间全局唯一）`);
-  }
-  names.add(item.name);
-
+  const where = item.name;
   const kind = kindOf(item);
-  if (item.kind !== undefined && !KINDS.has(item.kind)) {
-    fail(`${where}: kind 非法（应为 component / ai / block / screen）`);
-  }
+  if (!KIND_ORDER.includes(item.kind)) fail(`${where}: kind 非法`);
+  if ("category" in item) fail(`${where}: 请移除 category 字段`);
   if (item.status !== undefined && !STATUSES.has(item.status)) {
     fail(`${where}: status 非法（应为 stable / beta / experimental）`);
   }
@@ -281,9 +203,8 @@ for (const item of registry) {
   if (!item.title?.trim()) fail(`${where}: 缺少 title`);
   if (!item.description?.trim()) fail(`${where}: 缺少 description`);
   if (!ITEM_TYPES.has(item.type)) fail(`${where}: type 非法`);
-  if (!CATEGORIES.has(item.category)) fail(`${where}: category 非法`);
-  if (item.type === "registry:ui" && !item.whenToUse?.trim()) {
-    fail(`${where}: registry:ui 必须提供 whenToUse`);
+  if (["registry:ui", "registry:block"].includes(item.type) && !item.whenToUse?.trim()) {
+    fail(`${where}: ${item.type} 必须提供 whenToUse`);
   }
 
   // 产物默认字段是英文，中文副本只给文档站用；两者都不能缺，也不能放反。
@@ -296,7 +217,7 @@ for (const item of registry) {
   if (item.whenToUse && !item.whenToUseZh?.trim()) {
     fail(`${where}: 提供了 whenToUse 就必须同时提供 whenToUseZh`);
   }
-  if (item.whenToUseZh && CJK.test(item.whenToUse)) {
+  if (item.whenToUseZh && (!CJK.test(item.whenToUseZh) || CJK.test(item.whenToUse))) {
     fail(`${where}: whenToUse 必须是英文，中文写进 whenToUseZh`);
   }
 
@@ -312,7 +233,7 @@ for (const item of registry) {
       fail(`${where}: registryDependencies 必须使用 @uiora/<name> 形式`);
       continue;
     }
-    if (!registry.some((entry) => entry.name === match[1])) {
+    if (!getRegistryItem(match[1])) {
       fail(`${where}: registryDependencies 引用了不存在的 ${dependency}`);
     }
   }
@@ -322,7 +243,23 @@ for (const item of registry) {
     continue;
   }
 
+  const paths = new Set();
   for (const file of item.files) {
+    if (paths.has(file.path)) fail(`${where}: 文件重复 ${file.path}`);
+    paths.add(file.path);
+    sourceFiles.add(file.path);
+    const key = file.target.toLowerCase();
+    const previous = targets.get(key);
+    // 多个条目可以内联同一份共享 Hook，安装内容必须完全一致。
+    if (
+      previous &&
+      (previous.path !== file.path ||
+        previous.type !== file.type ||
+        !file.path.startsWith("registry/uiora/lib/"))
+    ) {
+      fail(`${where}: ${file.target} 与 ${previous.path} 的安装路径冲突`);
+    }
+    targets.set(key, file);
     if (!FILE_TYPES.has(file.type)) {
       fail(`${where}: ${file.path} 的 type 非法`);
     }
@@ -348,7 +285,7 @@ for (const item of registry) {
           continue;
         }
         if (specifier.startsWith(".")) {
-          if (!(await resolveRelative(file.path, specifier))) {
+          if (!(await resolveRelative(file.path, specifier, exists))) {
             fail(`${where}: ${file.path} 无法解析相对 import ${specifier}`);
           }
           continue;
@@ -376,27 +313,36 @@ for (const item of registry) {
     }
   }
 
-  if (item.type === "registry:ui") {
-    const dir =
-      kind === "component"
-        ? `registry/uiora/${item.name}`
-        : `registry/uiora/${kind}/${item.name}`;
-    const tsx = `${dir}/${item.name}.tsx`;
-    const css = `${dir}/${item.name}.module.css`;
-    const paths = new Set(item.files.map((file) => file.path));
-    if (!paths.has(tsx)) fail(`${where}: files 缺少 ${tsx}`);
-    if (!paths.has(css)) fail(`${where}: files 缺少 ${css}`);
+  if (item.type === "registry:ui" || item.type === "registry:block") {
+    const dir = itemDirOf(item);
+    for (const file of [`${item.name}.tsx`, `${item.name}.module.css`]) {
+      if (!paths.has(`${dir}/${file}`)) fail(`${where}: files 缺少 ${dir}/${file}`);
+    }
+    for (const sample of item.sampleData ?? []) {
+      if (!paths.has(sample)) fail(`${where}: 示例数据未随条目安装 ${sample}`);
+    }
   }
 }
 
+// 反向比对能发现整个条目漏注册、额外文件漏声明以及路径大小写错误。
+const diskFiles = new Set();
+for (const entry of await readdir("registry/uiora", { recursive: true, withFileTypes: true })) {
+  if (!entry.isFile() || entry.name.startsWith(".")) continue;
+  const file = path.join(entry.parentPath, entry.name).split(path.sep).join("/");
+  diskFiles.add(file);
+  if (!sourceFiles.has(file)) fail(`未注册的源码文件：${file}`);
+}
+for (const file of sourceFiles) {
+  if (!diskFiles.has(file)) fail(`请核对源码路径和大小写：${file}`);
+}
+
 // 依赖只能向下：低层级可以引用同层级或更低层级，不能引用更高层级。
-const byName = new Map(registry.map((item) => [item.name, item]));
 for (const item of registry) {
   const fromKind = kindOf(item);
   const fromLevel = KIND_LEVEL[fromKind];
   if (!Number.isInteger(fromLevel)) continue;
   for (const dependency of item.registryDependencies ?? []) {
-    const target = byName.get(dependency.replace(/^@uiora\//, ""));
+    const target = getRegistryItem(dependency.replace(/^@uiora\//, ""));
     if (!target) continue;
     const toKind = kindOf(target);
     const toLevel = KIND_LEVEL[toKind];
@@ -428,10 +374,10 @@ function walkDependencies(name) {
   }
   visitState.set(name, 1);
   stack.push(name);
-  const item = byName.get(name);
+  const item = getRegistryItem(name);
   for (const dependency of item?.registryDependencies ?? []) {
     const target = dependency.replace(/^@uiora\//, "");
-    if (byName.has(target)) walkDependencies(target);
+    if (getRegistryItem(target)) walkDependencies(target);
   }
   stack.pop();
   visitState.set(name, 2);
@@ -447,5 +393,5 @@ if (problems.length > 0) {
 }
 
 console.log(
-  `Registry OK: ${registry.length} 个 item，${registry.filter((entry) => entry.type === "registry:ui").length} 个组件。`,
+  `Registry OK: ${registry.length} 个 item，${componentItems.length} 个组件，${sourceFiles.size} 个独立文件。`,
 );

@@ -4,6 +4,12 @@
 
 ## 未发布
 
+### Registry 与 MCP 接口迁移
+
+- 注册声明迁入 `registry/items/<kind>/<name>.ts`，目录和文件名决定类型及安装名。`catalog.json` 删除 `category` 字段，客户端改读 `kind`。
+- MCP 的 `list_components` 改用 `kind`，支持 `component`、`block`、`screen` 和 `ai`。主题词传给 `search_components` 的 `query`。基础条目支持精确查询与安装。
+- 修复 `rich-text-editor`、`signature-pad`、`file-dropzone`、`avatar-upload`、`tabs`、`mega-menu-morph`、`toc-progress` 和 `settings-command` 缺少的 `@uiora/cx` 依赖。已安装且缺少 `lib/cx.ts` 的项目可运行 `npx shadcn@latest add @uiora/cx`。
+
 ### Changed
 
 - 拆分仓库：文档站、示例、Props 表与 `/r/[name]` 分发接口迁移到 `uiora-web`，本仓库只保留 `registry/`、校验与打包脚本
