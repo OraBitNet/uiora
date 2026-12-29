@@ -1,8 +1,7 @@
 /**
  * 生成静态 registry JSON
  * ---------------------------------------------------------------------------
- * 条目由 Nginx 从 registry.orabit.net 分发；构建前把同一份数据写入
- * public/r，让静态托管和 `npx shadcn add <url>` 也能拿到完整内容。
+ * public/r 发布到 registry.orabit.net，供 @uiora 安装和文档站同步。
  *
  *   npm run registry:build   # 生成 public/r/*.json 最新产物
  *   npm run registry:clean   # 删除 public/r
@@ -31,7 +30,7 @@ if (process.argv.includes("--clean")) {
   await rm(OUT, { recursive: true, force: true });
   await rm(path.join(PUBLIC, "preview"), { recursive: true, force: true });
   await rm(path.join(PUBLIC, "llms.txt"), { force: true });
-  console.log("Registry clean: public/r 与 public/preview 已删除，开发环境使用动态路由。");
+  console.log("已清理 registry、预览与 llms.txt 产物。");
   process.exit(0);
 }
 
@@ -188,7 +187,6 @@ try {
     delete release.version;
     release.changes = (release.changes ?? []).map((change) => ({
       ...change,
-      tier: undefined,
       files: change.files ?? [],
     }));
     release.changedFiles =
@@ -240,8 +238,9 @@ const llms = [
   "# uiora registry",
   "",
   "> uiora is a React component library distributed as a shadcn registry.",
-  "> Each component endpoint returns a complete registry item JSON that can be",
-  "> installed with `npx shadcn@latest add <url>`.",
+  '> In components.json, set registries["@uiora"] to "https://registry.orabit.net/r/{name}.json".',
+  "> Run `npx shadcn@latest add @uiora/foundation` once and import `@/components/uiora/foundation.css`.",
+  "> Install items with `npx shadcn@latest add @uiora/<name>`.",
   "",
   `- Full index (descriptions, dependencies, files): https://registry.orabit.net/r/registry.json`,
   `- Catalog (metadata only, no source): https://registry.orabit.net/r/catalog.json`,

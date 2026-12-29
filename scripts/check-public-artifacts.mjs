@@ -1,6 +1,6 @@
 /** npm run check:artifacts 在 registry:build 和 preview:build 后运行。 */
 import { createHash } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { libraryItems, registry } from "../registry/registry.ts";
@@ -32,6 +32,24 @@ const preview = await readJson(path.join(PREVIEW, "index.json"));
 const names = registry.map((item) => item.name);
 const visibleNames = libraryItems.map((item) => item.name);
 
+compare("registry 文档站", index.homepage, "https://ui.orabit.net");
+const published = await readdir(OUT);
+const expectedFiles = [
+  ...names.map((name) => `${name}.json`),
+  "registry.json", "catalog.json", "registry-meta.json", "manifest.json", "signatures.json", "changelog.json",
+];
+compare("公开分发文件", published.sort(), expectedFiles.sort());
+const changelog = await readJson(path.join(OUT, "changelog.json"));
+for (const release of changelog.releases) {
+  checkFields(release.id, release);
+  for (const change of release.changes) {
+    checkFields(`${release.id}/${change.item}`, change);
+    if (change.action === "reinstall" && !names.includes(change.item)) {
+      problems.push(`更新记录引用了无法安装的条目 ${change.item}`);
+    }
+  }
+}
+
 for (const [label, data] of Object.entries({ index, catalog, manifest, meta, signatures, preview })) {
   checkFields(label, data);
 }
@@ -44,6 +62,19 @@ if (!meta.registrySource.includes(JSON.stringify(registry, null, 2)) || /^import
   problems.push("registry-meta 快照必须内联完整注册表并可独立加载");
 }
 const llms = await readFile("public/llms.txt", "utf8");
+for (const file of ["public/llms.txt", "public/index.html", "README.md", "README.en.md"]) {
+  const text = file === "public/llms.txt" ? llms : await readFile(file, "utf8");
+  if (
+    !text.includes("https://registry.orabit.net/r/{name}.json") ||
+    !text.includes("npx shadcn@latest add @uiora/foundation") ||
+    /shadcn(?:@latest)? add (?!@uiora\/)/.test(text)
+  ) {
+    problems.push(`${file} 必须引导用户先登记 @uiora，再按安装名添加条目`);
+  }
+  for (const [, name] of text.matchAll(/@uiora\/([a-z0-9-]+)/g)) {
+    if (!names.includes(name)) problems.push(`${file} 引用了未知安装名 ${name}`);
+  }
+}
 const links = [...llms.matchAll(/\]\(\/r\/([a-z0-9-]+)\.json\)/g)].map((match) => match[1]);
 compare("llms.txt 可浏览条目", links, visibleNames);
 compare("签名条目", Object.keys(signatures.items).sort(), [...names].sort());
