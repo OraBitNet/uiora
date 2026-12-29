@@ -1,7 +1,7 @@
 {
   "id": "2026-12-22",
   "date": "2026-12-22",
-  "summary": "全部组件并入公开仓库：原先的 Pro 组件统一以免费、公开、可直接安装的方式分发。",
+  "summary": "全部组件并入公开仓库，通过同一个 shadcn registry 分发。",
   "contentHash": "e6b8ff110ed775d5514584d83925232b8de31d30cda4f98dacb04984877af4f3",
   "changes": [
     {
@@ -9,7 +9,7 @@
       "kind": "platform",
       "type": "changed",
       "title": "统一为公开 registry",
-      "body": "移除 tier 与私有 Pro 分发链路。所有条目都通过 @uiora 安装，源码、文档与预览公开可见。",
+      "body": "所有条目都通过 @uiora 安装，源码、文档与预览公开可见。",
       "action": "none",
       "files": []
     },

@@ -143,17 +143,20 @@
       </p>
 
       <h2>安装</h2>
-      <pre><code>npx shadcn@latest add @uiora/button</code></pre>
       <p>
-        没有配置命名空间时，可以直接使用 JSON 地址：<br />
-        <code>npx shadcn@latest add https://registry.orabit.net/r/button.json</code>
+        在 <code>components.json</code> 的 <code>registries</code> 中登记
+        <code>@uiora</code>，让 CLI 能递归安装条目依赖。
       </p>
+      <pre><code>"@uiora": "https://registry.orabit.net/r/{name}.json"</code></pre>
+      <p>每个项目安装一次 foundation，在根布局导入 <code>@/components/uiora/foundation.css</code>。</p>
+      <pre><code>npx shadcn@latest add @uiora/foundation
+npx shadcn@latest add @uiora/button</code></pre>
 
       <h2>端点</h2>
       <ul>
         <li>
           <code>/r/registry.json</code>
-          <span>全部条目的索引，含名称、分类、依赖与文件清单</span>
+          <span>全部条目的索引，含名称、类型、依赖与文件清单</span>
         </li>
         <li>
           <code>/r/{name}.json</code>

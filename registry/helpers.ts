@@ -25,7 +25,7 @@ export function buildItem(
   if (!definition || typeof definition !== "object" || Array.isArray(definition)) {
     throw new Error(`${kind}/${name}.ts 必须导出 item 对象`);
   }
-  for (const key of ["category", "name", "kind", "target"]) {
+  for (const key of ["category", "tier", "name", "kind", "target"]) {
     if (key in definition) throw new Error(`${kind}/${name}.ts 不接受字段 ${key}`);
   }
   const status = statusOf(definition);

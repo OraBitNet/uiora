@@ -48,6 +48,8 @@ export const RESERVED_NAMES = new Set([
   "signatures",
   "changelog",
   "catalog",
+  "uiora-skill",
+  "migrate-from-shadcn-skill",
   "screen",
   "lib",
   "ai",

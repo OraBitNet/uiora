@@ -270,7 +270,7 @@ Pushing to `main` builds and publishes to Cloudflare Pages through GitHub Action
 | Repository | Responsibility |
 | --- | --- |
 | uiora (this one) | Component source, tokens, registry declarations and distribution checks |
-| [uiora-web](https://github.com/OraBitNet/uiora-web) | Docs site, examples, props tables and the `/r` distribution entry |
+| [uiora-web](https://github.com/OraBitNet/uiora-web) | Docs, examples, props tables, MCP 2026-07-28, Skills over MCP and two static Skill packages |
 
 ## Contributing
 
