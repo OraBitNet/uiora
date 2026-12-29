@@ -1,0 +1,322 @@
+.card {
+  container-type: inline-size;
+  width: min(100%, 560px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  padding: var(--space-6);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.card h3,
+.card p,
+.card dl,
+.card dd,
+.card ul {
+  padding: 0;
+  margin: 0;
+}
+.card h3,
+.card dd {
+  font: 500 var(--text-lg) / 1.35 var(--font-display);
+  color: var(--foreground);
+}
+.card p {
+  margin: var(--space-1) 0 var(--space-4);
+}
+.card b {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.card svg {
+  width: 15px;
+  height: 15px;
+  stroke-width: 1.65;
+  flex: none;
+}
+.card button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  background: var(--surface);
+  color: var(--foreground);
+  font: inherit;
+  font-weight: 500;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  padding: 0;
+  cursor: pointer;
+  height: var(--control-height-md);
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+.card button:not([aria-disabled="true"]):hover {
+  background: var(--surface-muted);
+}
+.card button[aria-disabled="true"] {
+  cursor: default;
+}
+.links,
+.link,
+.invite,
+.field,
+.hint,
+.milestone > div,
+.card li,
+.stage,
+.card small {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.links > button {
+  width: var(--control-height-md);
+  flex: none;
+  font-size: var(--text-lg);
+}
+.brand {
+  background: var(--link-accent);
+  color: var(--control-glyph);
+  font-size: var(--text-xs);
+  width: 14px;
+  line-height: 14px;
+}
+.link,
+.field {
+  flex: 1;
+  min-width: 0;
+  height: var(--control-height-md);
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  padding-inline: var(--space-4) 0;
+  background: var(--surface-muted);
+}
+.link > span,
+.card li b,
+.card small span,
+.field button span,
+.hint {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.link button {
+  min-width: 94px;
+  margin-left: auto;
+  border: 0;
+  background: transparent;
+}
+.link button:hover {
+  color: var(--accent);
+}
+.invite {
+  margin-top: var(--space-3);
+}
+.field {
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 0 var(--space-1);
+  background: var(--surface);
+}
+.field:focus-within {
+  border-color: var(--foreground);
+}
+.field:has([aria-invalid="true"]) {
+  border-color: var(--danger);
+}
+.field input {
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-field);
+  color: var(--foreground);
+  flex: 1;
+  min-width: 80px;
+  padding: 0 var(--space-2);
+  height: 100%;
+}
+.field button {
+  flex: none;
+  max-width: 86%;
+  font-weight: 400;
+  padding: 0 var(--space-2);
+  font-size: var(--text-xs);
+  height: var(--control-height-xs);
+  background: var(--surface-muted);
+}
+.invite > button {
+  min-width: 84px;
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border: none;
+}
+.invite > button:not([aria-disabled="true"]):hover {
+  background: var(--accent-strong);
+}
+.hint {
+  margin: var(--space-2) var(--space-1) 0;
+  min-height: 20px;
+  font-size: var(--text-xs);
+  white-space: normal;
+}
+.hint[data-error="true"] {
+  color: var(--danger);
+}
+.card dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+  margin-block: var(--space-4) var(--space-6);
+  border-top: 1px solid var(--border);
+  padding-top: var(--space-5);
+}
+.card dd > span {
+  font: inherit;
+  color: inherit;
+}
+.card dt {
+  font-size: var(--text-xs);
+  margin-bottom: var(--space-1);
+}
+.milestone {
+  --fill: var(--accent);
+}
+.milestone[data-unlocked="true"] {
+  color: var(--success);
+  --fill: var(--success);
+}
+.milestone > div > span:last-child {
+  margin-left: auto;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+.milestone [role="progressbar"] {
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+}
+.milestone i {
+  flex: 1;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  height: 6px;
+  background: var(--surface-muted);
+}
+.milestone i span {
+  display: block;
+  height: 100%;
+  background: var(--fill);
+  transform-origin: left;
+  transition:
+    transform var(--duration-spring) var(--ease-standard),
+    background var(--duration-standard) var(--ease-standard);
+}
+.card ul {
+  height: 153px;
+  overflow: auto;
+  scrollbar-width: none;
+  list-style: none;
+  margin-top: var(--space-4);
+}
+.card li {
+  border-top: 1px solid var(--border-subtle);
+  gap: var(--space-3);
+  overflow: hidden;
+}
+.card li > div {
+  min-width: 0;
+  flex: 1;
+  padding-block: var(--space-2);
+}
+.card li b {
+  display: block;
+}
+.card small {
+  gap: var(--space-1);
+  white-space: nowrap;
+  font-size: var(--text-xs);
+}
+.card img,
+.avatar {
+  width: var(--space-8);
+  height: var(--space-8);
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--accent-subtle);
+}
+.stage {
+  font-size: var(--text-xs);
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-pill);
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+.stage svg {
+  width: 12px;
+}
+.stage[data-paid="true"] {
+  color: var(--success);
+  background: var(--success-subtle);
+}
+.stage,
+.milestone > div > span:first-of-type {
+  animation: appear var(--duration-standard) var(--ease-enter);
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+}
+@container (width < 430px) {
+  .links {
+    flex-wrap: wrap;
+  }
+  .link {
+    flex-basis: 100%;
+  }
+  .links > button {
+    flex: 1;
+  }
+  .milestone > div:first-child {
+    min-height: var(--space-12);
+  }
+  .invite > button {
+    min-width: 64px;
+  }
+  .card li {
+    gap: var(--space-1);
+  }
+  .card dl {
+    gap: var(--space-1);
+    grid-template-columns: 1fr 1.2fr 1fr;
+  }
+  .card dt {
+    white-space: nowrap;
+  }
+  .link button {
+    min-width: 64px;
+  }
+  .link {
+    padding-left: var(--space-2);
+  }
+  .stage {
+    padding-inline: var(--space-1);
+  }
+}
+@container (width < 280px) {
+  .card li :is(img, .avatar) {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stage,
+  .milestone > div > span:first-of-type {
+    animation: none;
+  }
+}

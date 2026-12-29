@@ -1,0 +1,128 @@
+{
+  "id": "2026-12-29",
+  "date": "2026-12-29",
+  "summary": "新增 10 个交互组件，涵盖照片网格、抽奖转盘、商品图库、邀请奖励卡、沙粒文字、分享面板、堆叠面板、骨架变形、滑动确认与用户动态通知。",
+  "contentHash": null,
+  "changes": [
+    {
+      "item": "photo-grid",
+      "kind": "component",
+      "type": "added",
+      "title": "照片网格",
+      "body": "支持捏合切换列数的相册，带收藏计数、原位展开的查看器和可拖动胶片条。",
+      "action": "none",
+      "files": [
+        "registry/uiora/photo-grid/photo-grid.module.css",
+        "registry/uiora/photo-grid/photo-grid.tsx"
+      ]
+    },
+    {
+      "item": "prize-wheel",
+      "kind": "component",
+      "type": "added",
+      "title": "抽奖转盘",
+      "body": "支持甩动和长按蓄力的加权抽奖转盘，带弹性指针和可复制的奖励码。",
+      "action": "none",
+      "files": [
+        "registry/uiora/prize-wheel/prize-wheel.module.css",
+        "registry/uiora/prize-wheel/prize-wheel.tsx"
+      ]
+    },
+    {
+      "item": "product-gallery",
+      "kind": "component",
+      "type": "added",
+      "title": "商品图库",
+      "body": "商品图库，提供局部放大镜、全屏查看、缩略图轨道及颜色与尺码的库存联动。",
+      "action": "none",
+      "files": [
+        "registry/uiora/product-gallery/product-gallery.module.css",
+        "registry/uiora/product-gallery/product-gallery.tsx"
+      ]
+    },
+    {
+      "item": "referral-card",
+      "kind": "component",
+      "type": "added",
+      "title": "邀请奖励卡",
+      "body": "邀请奖励卡，支持分享链接、批量邮件邀请、转化跟踪和里程碑奖励。",
+      "action": "none",
+      "files": [
+        "registry/uiora/referral-card/referral-card.module.css",
+        "registry/uiora/referral-card/referral-card.tsx"
+      ]
+    },
+    {
+      "item": "sand-text",
+      "kind": "component",
+      "type": "added",
+      "title": "沙粒文字",
+      "body": "沙粒汇聚成文字，指针可拨散颗粒，静置后字形自动修复。",
+      "action": "none",
+      "files": [
+        "registry/uiora/sand-text/sand-text.module.css",
+        "registry/uiora/sand-text/sand-text.tsx"
+      ]
+    },
+    {
+      "item": "share-sheet",
+      "kind": "component",
+      "type": "added",
+      "title": "分享面板",
+      "body": "从按钮展开的分享面板，含链接权限、分享渠道、最近联系人和发送确认。",
+      "action": "none",
+      "files": [
+        "registry/uiora/share-sheet/share-sheet.module.css",
+        "registry/uiora/share-sheet/share-sheet.tsx"
+      ]
+    },
+    {
+      "item": "sheet-stack",
+      "kind": "component",
+      "type": "added",
+      "title": "堆叠面板",
+      "body": "可逐层下钻和拖动返回的面板栈，自动适配底部面板和居中对话框。",
+      "action": "none",
+      "files": [
+        "registry/uiora/sheet-stack/sheet-stack.module.css",
+        "registry/uiora/sheet-stack/sheet-stack.tsx"
+      ]
+    },
+    {
+      "item": "skeleton-morph",
+      "kind": "component",
+      "type": "added",
+      "title": "骨架变形",
+      "body": "骨架按阅读顺序伸展至内容实测尺寸并淡出，外框高度随之过渡。",
+      "action": "none",
+      "files": [
+        "registry/uiora/skeleton-morph/skeleton-morph.module.css",
+        "registry/uiora/skeleton-morph/skeleton-morph.tsx"
+      ]
+    },
+    {
+      "item": "slide-to-confirm",
+      "kind": "component",
+      "type": "added",
+      "title": "滑动确认",
+      "body": "带液体拖尾的滑动确认控件，支持弹性复位、异步等待、成功和失败重试。",
+      "action": "none",
+      "files": [
+        "registry/uiora/slide-to-confirm/slide-to-confirm.module.css",
+        "registry/uiora/slide-to-confirm/slide-to-confirm.tsx"
+      ]
+    },
+    {
+      "item": "social-proof-toast",
+      "kind": "component",
+      "type": "added",
+      "title": "用户动态通知",
+      "body": "定时轮播近期活动的通知堆栈，支持认证标记、悬停展开和逐条关闭。",
+      "action": "none",
+      "files": [
+        "registry/uiora/social-proof-toast/social-proof-toast.module.css",
+        "registry/uiora/social-proof-toast/social-proof-toast.tsx"
+      ]
+    }
+  ]
+}

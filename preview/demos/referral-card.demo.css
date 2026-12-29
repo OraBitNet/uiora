@@ -1,0 +1,7 @@
+.friends-demo {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  grid-template-columns: minmax(0, 1fr);
+}

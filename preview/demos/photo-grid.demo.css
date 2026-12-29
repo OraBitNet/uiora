@@ -1,0 +1,10 @@
+.desert-album {
+  width: min(100%, 696px);
+  height: 396px;
+  padding: var(--space-2);
+}
+@media (max-width: 480px) {
+  .desert-album {
+    height: 420px;
+  }
+}

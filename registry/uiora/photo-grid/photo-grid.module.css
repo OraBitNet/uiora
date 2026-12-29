@@ -1,0 +1,322 @@
+.root {
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  width: 100%;
+  height: 100%;
+  min-height: 320px;
+  overflow: hidden;
+  border-radius: var(--radius-panel);
+  background: var(--surface);
+  color: var(--foreground);
+  --bar: 60px;
+}
+.root button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  cursor: pointer;
+}
+.root img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+.header,
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  height: var(--bar);
+  padding: 0 var(--space-2);
+}
+.header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 1;
+  padding-left: var(--space-5);
+  background: color-mix(in oklab, var(--surface) 86%, transparent);
+  backdrop-filter: blur(20px);
+}
+.title {
+  min-width: 0;
+  font-size: var(--text-xs);
+}
+.title strong {
+  display: block;
+  font-size: var(--text-lg);
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.title > span {
+  display: flex;
+  white-space: nowrap;
+  align-items: center;
+  gap: var(--space-1);
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+.title > span > span {
+  font: inherit;
+  color: inherit;
+}
+.title svg {
+  margin-left: var(--space-1);
+}
+.levels {
+  display: flex;
+  gap: 2px;
+  border-radius: var(--radius-control);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  padding: 3px;
+  overflow: auto;
+  max-width: 60%;
+  scrollbar-width: none;
+}
+.levels button {
+  --focus-outline-offset: -2px;
+  min-width: var(--control-height-md);
+  height: 30px;
+  border-radius: calc(var(--radius-control) - 3px);
+  color: var(--text-muted);
+}
+.levels button:is(:hover, [aria-pressed="true"]) {
+  color: var(--foreground);
+}
+.active {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+}
+.icon {
+  position: relative;
+  width: 14px;
+  height: 14px;
+  display: grid;
+  gap: 1px;
+}
+.icon i {
+  background: currentColor;
+  border-radius: 27%;
+}
+.scroller {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  scrollbar-width: none;
+  scroll-padding-top: var(--bar);
+  touch-action: pan-y;
+  text-align: center;
+}
+.list {
+  display: grid;
+  gap: 3px;
+  list-style: none;
+  padding: var(--bar) 3px 3px;
+  margin: 0;
+}
+.list li {
+  min-width: 0;
+}
+.list button {
+  width: 100%;
+  aspect-ratio: 1;
+  border-radius: calc(var(--radius-sm) - 3px);
+  --focus-outline-offset: -3px;
+}
+.picture,
+.full,
+.strip span {
+  display: grid;
+  place-items: center;
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+.picture {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.list button:is(:hover, :focus-visible) .picture {
+  opacity: 0.86;
+}
+.heart {
+  position: absolute;
+  left: var(--space-1);
+  bottom: var(--space-1);
+  color: var(--control-thumb);
+  filter: drop-shadow(0 1px 2px var(--scrim));
+}
+.viewer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  grid-template-rows: var(--bar) minmax(0, 1fr) 64px;
+  background: var(--surface);
+}
+.viewer button {
+  width: var(--space-12);
+  height: var(--space-12);
+  background: var(--surface);
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-resting);
+}
+.viewer button:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.viewer button:not(:disabled):hover {
+  background: var(--surface-muted);
+}
+.viewer button[aria-pressed="true"] {
+  color: var(--danger);
+}
+.viewer button svg {
+  display: block;
+  width: var(--space-4);
+  height: var(--space-4);
+}
+.bar .title {
+  text-align: center;
+}
+.bar strong {
+  font-size: var(--text-sm);
+}
+.stage {
+  container-type: size;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  place-items: center;
+  margin: var(--space-3) var(--space-2);
+}
+.stage button {
+  position: absolute;
+  z-index: 1;
+  left: 0;
+}
+.stage button:last-child {
+  left: auto;
+  right: 0;
+}
+.full {
+  border-radius: var(--radius-control);
+  touch-action: none;
+  cursor: grab;
+}
+.strip {
+  overflow: hidden;
+  position: relative;
+  touch-action: none;
+  cursor: ew-resize;
+  --focus-outline-offset: -3px;
+}
+.strip::before,
+.strip::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  pointer-events: none;
+  top: 0;
+  bottom: 0;
+  width: 0;
+  box-shadow: 0 0 22px 12px var(--surface);
+}
+.strip::before {
+  left: 0;
+}
+.strip::after {
+  right: 0;
+}
+.strip > div {
+  display: flex;
+  position: absolute;
+  top: var(--space-2);
+  left: calc(50% - 20px);
+  gap: 2px;
+}
+.strip span {
+  width: 22px;
+  height: var(--space-12);
+  opacity: 0.48;
+  border-radius: var(--space-1);
+  transition:
+    width var(--duration-standard) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+.strip [data-current] {
+  width: 40px;
+  opacity: 1;
+}
+@container (width < 480px) {
+  .header,
+  .viewer,
+  .scroller {
+    --bar: 56px;
+  }
+  .header {
+    padding-left: var(--radius-control);
+  }
+  .levels button {
+    min-width: 30px;
+  }
+  .title strong {
+    font-size: var(--text-sm);
+  }
+  .stage button {
+    display: none;
+  }
+  .strip span {
+    height: var(--space-10);
+  }
+}
+@container (width < 310px) {
+  .header {
+    padding-inline: var(--space-2);
+    gap: var(--space-1);
+  }
+  .levels button {
+    min-width: 26px;
+  }
+  .title strong {
+    font-size: var(--text-xs);
+  }
+  .bar .title > span {
+    display: block;
+    text-overflow: ellipsis;
+    overflow: hidden;
+  }
+}
+@media (hover: none) {
+  .stage button {
+    display: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .header {
+    background: var(--surface);
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .strip span,
+  .picture {
+    transition: none;
+  }
+}

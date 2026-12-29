@@ -11,6 +11,13 @@
 - `check:registry` 不再校验站点的 Props、可访问性与示例条目，改由 `uiora-web` 的 `check:content` 负责
 - 新增 `types/css.d.ts`，让 registry 源码在没有 Next.js 类型注入时可独立 typecheck
 
+## 2026-12-29
+
+### Added
+
+- 新增 10 个交互组件，包括 Photo Grid、Prize Wheel、Product Gallery、Referral Card、Sand Text、Share Sheet、Sheet Stack、Skeleton Morph、Slide to Confirm 和 Social Proof Toast。
+- 每个组件均提供独立安装入口、交互演示、键盘操作与可访问性测试。
+
 ## 2026-12-24
 
 ### Added

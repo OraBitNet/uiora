@@ -4324,6 +4324,196 @@ export const registry: RegistryItem[] = [
     whenToUseZh:
       "画布、照片或触控界面上的三到六个空间化操作，按住拖选比列表更快时使用。文字较多的命令用 dropdown-menu；线性快捷操作用 gooey-menu。",
   },
+  {
+    name: "photo-grid",
+    preview: { strategy: "isolated" },
+    title: "Photo Grid",
+    description:
+      "A zoomable photo library with favorite counts, an in-place viewer and a scrubbable filmstrip.",
+    descriptionZh:
+      "支持捏合切换列数的相册，带收藏计数、原位展开的查看器和可拖动胶片条。",
+    type: "registry:ui",
+    status: "stable",
+    category: "媒体",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens", "@uiora/animated-counter"],
+    files: ui("photo-grid"),
+    whenToUse:
+      "Browse a dense collection at several scales. Use lightbox-gallery for masonry or carousel for a single row.",
+    whenToUseZh:
+      "适合按不同密度浏览旅行或作品相册。瀑布流用 lightbox-gallery，单行轮播用 carousel。",
+  },
+  {
+    name: "prize-wheel",
+    preview: { strategy: "inline" },
+    title: "Prize Wheel",
+    description:
+      "A weighted prize wheel with flick and hold gestures, a ticking pointer and a copyable reward.",
+    descriptionZh:
+      "支持甩动和长按蓄力的加权抽奖转盘，带弹性指针和可复制的奖励码。",
+    type: "registry:ui",
+    status: "stable",
+    category: "活动",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens", "@uiora/copy-button"],
+    files: ui("prize-wheel"),
+    whenToUse:
+      "Reveal a promotional reward with a deliberate spin. Use a static card for an already known benefit.",
+    whenToUseZh:
+      "适合活动抽奖、邀请奖励揭晓。直接展示已有权益时用 card。",
+  },
+  {
+    name: "product-gallery",
+    preview: { strategy: "inline" },
+    title: "Product Gallery",
+    description:
+      "Product photos with a magnifying lens, fullscreen viewer, thumbnail rail and color-dependent sizes.",
+    descriptionZh:
+      "商品图库，提供局部放大镜、全屏查看、缩略图轨道及颜色与尺码的库存联动。",
+    type: "registry:ui",
+    status: "stable",
+    category: "媒体",
+    dependencies: ["@radix-ui/react-dialog", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("product-gallery"),
+    whenToUse:
+      "Inspect a product and choose an available variant. Use carousel for a sequence of independent slides.",
+    whenToUseZh:
+      "适合需要查看材质细节、选择颜色和尺码的商品详情。独立的幻灯片用 carousel。",
+  },
+  {
+    name: "referral-card",
+    preview: { strategy: "inline" },
+    title: "Referral Card",
+    description:
+      "A referral program with link sharing, email invitations, conversion stages and milestone rewards.",
+    descriptionZh:
+      "邀请奖励卡，支持分享链接、批量邮件邀请、转化跟踪和里程碑奖励。",
+    type: "registry:ui",
+    status: "stable",
+    category: "卡片",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens", "@uiora/copy-button", "@uiora/animated-counter"],
+    files: ui("referral-card"),
+    whenToUse:
+      "Help members invite friends and track their credit. Use share-sheet for sharing a single document.",
+    whenToUseZh:
+      "适合用户邀请好友并跟踪转化和奖励。单个文件分享用 share-sheet。",
+  },
+  {
+    name: "sand-text",
+    preview: { strategy: "isolated" },
+    title: "Sand Text",
+    description:
+      "A granular headline that pours into place, scatters under a pointer and settles back into the letters.",
+    descriptionZh:
+      "沙粒汇聚成文字，指针可拨散颗粒，静置后字形自动修复。",
+    type: "registry:ui",
+    status: "stable",
+    category: "文本效果",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx"],
+    files: ui("sand-text"),
+    whenToUse:
+      "Give one short title a tactile entrance. Use text-reveal for paragraphs or a plain heading for long copy.",
+    whenToUseZh:
+      "适合单行短标题的粒子动效。段落入场用 text-reveal，长文用普通标题。",
+  },
+  {
+    name: "share-sheet",
+    preview: { strategy: "inline" },
+    title: "Share Sheet",
+    description:
+      "A compact share action with link access, channels, recent recipients and inline confirmation.",
+    descriptionZh:
+      "从按钮展开的分享面板，含链接权限、分享渠道、最近联系人和发送确认。",
+    type: "registry:ui",
+    status: "stable",
+    category: "浮层",
+    dependencies: ["@radix-ui/react-dialog", "lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens", "@uiora/copy-button", "@uiora/animated-counter"],
+    files: ui("share-sheet"),
+    whenToUse:
+      "Share a file with recent collaborators. Use share-access for ongoing permission management.",
+    whenToUseZh:
+      "适合向最近协作者分享文件或链接。长期成员权限管理用 share-access。",
+  },
+  {
+    name: "sheet-stack",
+    preview: { strategy: "inline" },
+    title: "Sheet Stack",
+    description:
+      "Nested draggable sheets with depth, focus restoration and responsive dialog presentation.",
+    descriptionZh:
+      "可逐层下钻和拖动返回的面板栈，自动适配底部面板和居中对话框。",
+    type: "registry:ui",
+    status: "stable",
+    category: "浮层",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("sheet-stack"),
+    whenToUse:
+      "Drill into a short sequence of related settings while retaining context. Use bottom-sheet for a single level.",
+    whenToUseZh:
+      "适合在一组相关设置中逐层深入并保留上层状态。单层移动面板用 bottom-sheet。",
+  },
+  {
+    name: "skeleton-morph",
+    preview: { strategy: "inline" },
+    title: "Skeleton Morph",
+    description:
+      "Measured placeholders resolve into their content in reading order while the surrounding layout resizes.",
+    descriptionZh:
+      "骨架按阅读顺序伸展至内容实测尺寸并淡出，外框高度随之过渡。",
+    type: "registry:ui",
+    status: "stable",
+    category: "进度",
+    dependencies: ["motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("skeleton-morph"),
+    whenToUse:
+      "Load a multi-part card with a known layout. Use skeleton for a simple placeholder and progress for a measured task.",
+    whenToUseZh:
+      "适合布局已知、内容分块加载的卡片。简单占位用 skeleton，确定进度用 progress。",
+  },
+  {
+    name: "slide-to-confirm",
+    preview: { strategy: "inline" },
+    title: "Slide to Confirm",
+    description:
+      "A deliberate slide gesture with a liquid trail, spring return and asynchronous confirmation states.",
+    descriptionZh:
+      "带液体拖尾的滑动确认控件，支持弹性复位、异步等待、成功和失败重试。",
+    type: "registry:ui",
+    status: "stable",
+    category: "手势",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("slide-to-confirm"),
+    whenToUse:
+      "Prevent accidental taps on a routine action. Use hold-to-confirm when remaining still is preferable.",
+    whenToUseZh:
+      "适合需要避免误触的日常确认操作。更适合在原位长按时用 hold-to-confirm。",
+  },
+  {
+    name: "social-proof-toast",
+    preview: { strategy: "inline" },
+    title: "Social Proof Toast",
+    description:
+      "A timed stack of recent activity with verification labels, hover expansion and individual dismissal.",
+    descriptionZh:
+      "定时轮播近期活动的通知堆栈，支持认证标记、悬停展开和逐条关闭。",
+    type: "registry:ui",
+    status: "stable",
+    category: "消息",
+    dependencies: ["lucide-react", "motion"],
+    registryDependencies: ["@uiora/cx", "@uiora/motion-tokens"],
+    files: ui("social-proof-toast"),
+    whenToUse:
+      "Show recent customer activity on a landing page. Use toast-stack for application feedback.",
+    whenToUseZh:
+      "适合在落地页展示客户近期动态。应用操作反馈用 toast-stack。",
+  },
 ];
 
 export function getRegistryItem(name: string): RegistryItem | undefined {
