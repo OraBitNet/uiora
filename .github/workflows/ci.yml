@@ -34,19 +34,9 @@ jobs:
       - name: Install
         run: npm ci
 
-      - name: Check
+      # check 依次构建分发 JSON、预览包，并验证两者对应。
+      - name: Check and build artifacts
         run: npm run check
-
-      - name: Build registry
-        run: npm run registry:build
-
-      # 站点通过 registry.orabit.net/preview 加载演示，预览包必须随 public 一起发布。
-      - name: Build preview bundles
-        run: npm run preview:build
-
-      # 公开分发的最后一道闸门：产物不含 tier，且 catalog 不含源码。
-      - name: Verify public artifacts
-        run: npm run check:artifacts
 
       # registry.orabit.net 是 Cloudflare Pages（Direct Upload）项目 uiora-registry。
       # 只有 main 的推送部署；PR 只跑校验，避免用别人的提交覆盖产物。

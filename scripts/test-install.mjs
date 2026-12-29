@@ -9,21 +9,17 @@
 import { cp, mkdir, mkdtemp, readFile, rm, stat } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { registry } from "../registry/registry.ts";
+import { getRegistryItem, registry } from "../registry/registry.ts";
+import {
+  PEER_PACKAGES,
+  packageNameOf,
+  resolveRelative,
+  specifiersOf,
+} from "./lib/registry-imports.mjs";
 
 const ROOT = process.cwd();
 const problems = [];
 const fail = (message) => problems.push(message);
-const PEER_PACKAGES = new Set(["react", "react-dom", "next"]);
-const RESOLVE_SUFFIXES = [
-  "",
-  ".ts",
-  ".tsx",
-  ".css",
-  ".module.css",
-  "/index.ts",
-  "/index.tsx",
-];
 
 const tmp = await mkdtemp(path.join(os.tmpdir(), "uiora-install-"));
 
@@ -35,28 +31,22 @@ const isFile = async (file) => {
   }
 };
 
-function specifiersOf(source) {
-  const found = new Set();
-  for (const pattern of [
-    /\bfrom\s+["']([^"']+)["']/g,
-    /\bimport\s+["']([^"']+)["']/g,
-  ]) {
-    for (const match of source.matchAll(pattern)) found.add(match[1]);
+// 共享物理副本，但每个条目只能在自己及递归依赖的安装文件中解析导入。
+function installTargets(root) {
+  const visited = new Set();
+  const targets = new Set();
+  function visit(item) {
+    if (visited.has(item.name)) return;
+    visited.add(item.name);
+    for (const file of item.files) targets.add(file.target);
+    for (const dependency of item.registryDependencies ?? []) {
+      const child = getRegistryItem(dependency.replace(/^@uiora\//, ""));
+      if (child) visit(child);
+      else fail(`${item.name}: 缺少依赖 ${dependency}`);
+    }
   }
-  return [...found];
-}
-
-function packageNameOf(specifier) {
-  const parts = specifier.split("/");
-  return specifier.startsWith("@") ? parts.slice(0, 2).join("/") : parts[0];
-}
-
-async function resolveRelative(fromFile, specifier) {
-  const base = path.resolve(path.dirname(fromFile), specifier);
-  for (const suffix of RESOLVE_SUFFIXES) {
-    if (await isFile(base + suffix)) return base + suffix;
-  }
-  return null;
+  visit(root);
+  return targets;
 }
 
 try {
@@ -73,6 +63,8 @@ try {
   }
 
   for (const item of registry) {
+    const allowed = installTargets(item);
+    const installedFile = (file) => allowed.has(file) && isFile(path.join(tmp, file));
     for (const file of item.files) {
       if (!/\.(?:ts|tsx)$/.test(file.path)) continue;
 
@@ -85,8 +77,8 @@ try {
           continue;
         }
         if (specifier.startsWith(".")) {
-          if (!(await resolveRelative(installed, specifier))) {
-            fail(`${file.target}: 安装后无法解析 ${specifier}`);
+          if (!(await resolveRelative(file.target, specifier, installedFile))) {
+            fail(`${item.name}: 独立安装后 ${file.target} 无法解析 ${specifier}，请核对文件和 registryDependencies`);
           }
           continue;
         }
@@ -107,12 +99,10 @@ try {
     console.error(
       `安装冒烟失败：\n${problems.map((problem) => `  - ${problem}`).join("\n")}`,
     );
-    process.exit(1);
+    process.exitCode = 1;
+  } else {
+    console.log(`Install OK: ${registry.length} 个条目独立安装，${copied} 条文件声明，import 全部可解析。`);
   }
-
-  console.log(
-    `Install OK: ${registry.length} 个 item，${copied} 个文件，import 全部可解析。`,
-  );
 } finally {
   await rm(tmp, { recursive: true, force: true });
 }

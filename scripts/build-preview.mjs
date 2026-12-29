@@ -13,7 +13,7 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { build } from "esbuild";
-import { registry, kindOf } from "../registry/registry.ts";
+import { libraryItems } from "../registry/registry.ts";
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "public", "preview");
@@ -35,14 +35,13 @@ function pascalCase(name) {
 }
 
 const items = [];
-for (const item of registry) {
-  if (item.type !== "registry:ui" && item.type !== "registry:block") continue;
-  const tsx = item.files.find((file) => file.path.endsWith(".tsx"));
-  if (!tsx) continue;
+for (const item of libraryItems) {
+  const tsx = item.files.find((file) => file.type === "registry:ui");
+  if (!tsx) throw new Error(`${item.name} 缺少预览入口`);
   items.push({
     name: item.name,
-    kind: kindOf(item),
-    strategy: item.preview?.strategy ?? (kindOf(item) === "screen" ? "screen" : "inline"),
+    kind: item.kind,
+    strategy: item.preview?.strategy ?? (item.kind === "screen" ? "screen" : "inline"),
     entry: tsx.path,
     exportName: pascalCase(item.name),
     demo: await exists(path.join(ROOT, "preview", "demos", `${item.name}.tsx`))

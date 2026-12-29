@@ -15,10 +15,10 @@
 
 | 仓库 | 负责 |
 | --- | --- |
-| uiora（本仓库） | 组件源码、CSS Modules、设计 token、`registry.ts` 声明与分发校验 |
+| uiora（本仓库） | 组件源码、CSS Modules、设计 token、`registry/items/` 声明与分发校验 |
 | [uiora-web](https://github.com/OraBitNet/uiora-web) | 文档站、示例、Props 表、可访问性说明与 `/r` 分发入口 |
 
-本仓库没有开发服务器。要预览组件，需要同时检出两个仓库，并在 uiora-web 中执行 `npm run sync:registry` 后再 `npm run dev`。
+预览时并排检出两个仓库。先在 uiora 运行 `npm run check`，再在 uiora-web 运行 `npm run generate:registry`、`npm run generate:docs` 和 `npm run dev`。
 
 ## 开发环境
 
@@ -53,9 +53,9 @@ chore(ci): run registry build on pull requests
 ## 新增或修改组件
 
 1. 在 `registry/uiora/<name>/` 下创建或修改 `<name>.tsx` 与 `<name>.module.css`
-2. 在 `registry/registry.ts` 注册：分类、依赖、文件、`whenToUse`
-3. 运行 `npm run check`
-4. 切换到 uiora-web：`npm run sync:registry`，补 `content/props.ts`、`content/a11y.ts`、`components/site/examples.tsx`，再运行 `npm run check` 与 `npm run dev`
+2. 在 `registry/items/<kind>/<name>.ts` 具名导出 `item`，参考 [button.ts](registry/items/component/button.ts)。目录从 `component`、`block`、`screen`、`ai` 中选择，文件名决定安装名。填写标题、双语描述、依赖和双语使用建议。附加源码用 `extraFiles`，共享 Hook 用 `sharedFiles`。
+3. 运行 `npm run check`，确认每个条目都能依靠自己声明的依赖安装，预览和公开产物校验通过。
+4. 在 uiora-web 运行 `npm run generate:registry`、`npm run generate:docs`，更新 `content/props.data.ts`、`content/a11y.ts` 和示例，再运行 `npm run check` 与 `npm run dev`。
 5. 在两个仓库分别开 PR，并在描述里互相引用
 
 详细清单见 [CLAUDE.md](./CLAUDE.md) 的“新增组件检查清单”。
@@ -78,7 +78,7 @@ npm run registry:build   # 涉及分发产物时
 ```
 
 - [ ] `npm run check` 全部通过
-- [ ] `registry:build` 后 `public/r` 条目数与组件数一致（涉及分发时）
+- [ ] 完整分发清单与 `registry` 对应，预览索引与 `libraryItems` 对应
 - [ ] uiora-web 已同步，浅色与深色模式都检查过
 - [ ] 390px 宽度下没有横向滚动
 - [ ] 只用键盘可以完成主要操作

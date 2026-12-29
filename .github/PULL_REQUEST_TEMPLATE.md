@@ -18,7 +18,7 @@
 
 - [ ] `npm run check` 通过
 - [ ] 涉及分发产物时 `npm run registry:build` 通过，并抽查 `public/r`
-- [ ] 新增或修改组件时，`registry.ts` 的文件清单、依赖与建议说明已同步
+- [ ] 新增或修改组件时，`registry/items/<kind>/<name>.ts` 的附加文件、依赖与使用建议已同步
 - [ ] 需要文档时，uiora-web 的 Props、可访问性与示例已同步，并已开对应 PR（附链接）
 - [ ] 浅色与深色模式都检查过（在 uiora-web 预览）
 - [ ] 390px 宽度下没有横向滚动
