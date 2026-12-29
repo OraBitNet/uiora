@@ -1,0 +1,58 @@
+.loading-profile {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: var(--space-6);
+  padding: var(--space-10) var(--space-4);
+}
+.loading-card {
+  width: min(100%, 360px);
+  padding: var(--space-6);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  line-height: 20px;
+}
+.loading-card strong {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.loading-bio {
+  display: grid;
+  grid-template-columns: 52px minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-3);
+}
+.loading-bio img {
+  display: block;
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+}
+.loading-bio strong {
+  font-size: var(--text-base);
+}
+.loading-follow {
+  margin-top: var(--space-4);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.loading-follow button {
+  width: 96px;
+}
+.loading-follow button[aria-pressed="false"] {
+  background: var(--accent);
+  color: var(--accent-foreground);
+  border-color: var(--accent);
+}
+.loading-profile > button:not([aria-disabled="true"]) {
+  background: var(--surface);
+  color: var(--foreground);
+  border-color: var(--border);
+}

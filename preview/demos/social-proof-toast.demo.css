@@ -1,0 +1,14 @@
+.recent-activity-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  align-items: end;
+  height: 300px;
+  padding: 140px var(--space-4) var(--space-8);
+  width: 100%;
+}
+@media (max-width: 480px) {
+  .recent-activity-demo {
+    padding-inline: 0;
+  }
+}

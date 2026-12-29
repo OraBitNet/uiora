@@ -1,0 +1,56 @@
+.region {
+  position: relative;
+  min-width: 0;
+}
+.region[data-resizing] {
+  height: var(--morph-height);
+  overflow: clip;
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.block {
+  display: block;
+  position: relative;
+  margin: 0;
+  min-width: 0;
+}
+.content {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+}
+.placeholder {
+  top: 0;
+  left: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  max-width: 100%;
+  transform-origin: top left;
+  pointer-events: none;
+}
+.placeholder span {
+  display: block;
+  background: var(--surface-muted);
+}
+.region[aria-busy="true"] .placeholder {
+  animation: pulse calc(var(--duration-slow) * 5) var(--ease-in-out) infinite alternate;
+}
+@keyframes pulse {
+  from {
+    opacity: 0.62;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .region[aria-busy="true"] .placeholder {
+    animation: none;
+  }
+}

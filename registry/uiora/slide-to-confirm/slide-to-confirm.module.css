@@ -1,0 +1,121 @@
+.root {
+  width: 100%;
+  container-type: inline-size;
+  --ink: var(--fill, var(--control-fill));
+}
+.slider {
+  --height: 64px;
+  position: relative;
+  height: var(--height);
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  border-radius: var(--radius-pill);
+  font-size: var(--text-base);
+  color: var(--foreground);
+}
+.slider[data-phase="pressed"] {
+  cursor: grabbing;
+}
+.slider[aria-disabled="true"] {
+  cursor: default;
+}
+.slider[data-disabled] {
+  opacity: 0.45;
+}
+.surface {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.track {
+  fill: var(--surface-muted);
+  stroke: var(--border-strong);
+  stroke-width: 1px;
+  transition: fill var(--duration-fast) var(--ease-standard);
+}
+.slider[data-phase="pressed"] .track {
+  fill: var(--border);
+}
+.liquid {
+  fill: var(--ink);
+}
+.label,
+.result {
+  position: absolute;
+  inset: 0 var(--space-2) 0 var(--height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+}
+.slider[data-phase="error"] .label {
+  color: var(--danger);
+}
+.result {
+  inset-inline: 0 calc(var(--height) + var(--space-3));
+  justify-content: end;
+}
+.thumb {
+  position: absolute;
+  top: 5px;
+  left: 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: calc(var(--height) - 10px);
+  height: calc(var(--height) - 10px);
+  background: var(--surface-raised);
+  color: var(--ink);
+  box-shadow: var(--control-thumb-shadow);
+  transition:
+    background var(--duration-standard) var(--ease-standard),
+    color var(--duration-standard) var(--ease-standard);
+}
+.thumb svg {
+  width: 22px;
+  height: 22px;
+}
+.slider:is([data-phase="pending"], [data-phase="confirmed"]) .thumb {
+  top: 0;
+  left: 0;
+  width: var(--height);
+  height: var(--height);
+  background: var(--ink);
+  color: var(--control-glyph);
+  box-shadow: none;
+}
+.slider:is([data-phase="pending"], [data-phase="confirmed"]) .surface {
+  opacity: 0;
+  transition: opacity var(--duration-fast) var(--ease-standard) var(--duration-standard);
+}
+.spinner {
+  animation: spin calc(var(--duration-standard) * 4) linear infinite;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+@container (width < 360px) {
+  .slider {
+    --height: 56px;
+    font-size: var(--text-sm);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner {
+    animation: none;
+  }
+}

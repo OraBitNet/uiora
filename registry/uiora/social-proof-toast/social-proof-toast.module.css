@@ -1,0 +1,164 @@
+.root {
+  position: relative;
+  width: min(100%, 360px);
+  isolation: isolate;
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+}
+.root:not([data-position="inline"]) {
+  position: fixed;
+  z-index: 80;
+  width: min(360px, calc(100% - 48px));
+}
+.root[data-empty] {
+  pointer-events: none;
+}
+.root[data-position$="left"] {
+  left: var(--space-8);
+}
+.root[data-position$="right"] {
+  right: var(--space-8);
+}
+.root[data-position^="top"] {
+  top: var(--space-8);
+}
+.root[data-position^="bottom"] {
+  bottom: var(--space-8);
+}
+.toast,
+.hit {
+  position: absolute;
+  width: 100%;
+  bottom: 0;
+}
+.root[data-top="true"] :is(.toast, .hit) {
+  top: 0;
+  bottom: auto;
+}
+.toast {
+  height: 64px;
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  background: var(--surface-raised);
+  box-shadow: var(--shadow-floating);
+  padding: 0 var(--space-1) 0 var(--space-3);
+  gap: var(--space-1);
+}
+.root button {
+  background: transparent;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.main,
+.dismiss {
+  transition: opacity var(--duration-fast) var(--ease-standard);
+}
+.main {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: var(--space-3);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  overflow: hidden;
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+.icon img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.icon > :not(img) {
+  width: 18px;
+  height: 18px;
+}
+.copy {
+  min-width: 0;
+}
+.copy > * {
+  display: block;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.copy strong {
+  color: var(--foreground);
+  font-weight: 500;
+}
+.copy small {
+  font-size: var(--text-xs);
+  margin-top: 1px;
+}
+.copy small svg {
+  color: var(--accent);
+  vertical-align: -2px;
+}
+.dismiss {
+  display: grid;
+  place-items: center;
+  width: var(--space-10);
+  height: var(--space-10);
+  flex: none;
+}
+.root .dismiss:hover {
+  background: var(--surface-muted);
+}
+.toast[data-covered="true"]:not(:focus-within) > * {
+  opacity: 0;
+  pointer-events: none;
+}
+.toast:focus-within {
+  box-shadow: var(--shadow-raised);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+@media (hover: hover) {
+  .toast:not(:hover, :focus-within) .dismiss {
+    opacity: 0;
+  }
+}
+@media (max-width: 480px) {
+  .root:not([data-position="inline"]) {
+    inset-inline: var(--space-4);
+    width: auto;
+  }
+  .root[data-position^="top"] {
+    top: var(--space-4);
+  }
+  .root[data-position^="bottom"] {
+    bottom: var(--space-4);
+  }
+}
+@media (pointer: coarse) {
+  .dismiss {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .main,
+  .dismiss {
+    transition: none;
+  }
+}

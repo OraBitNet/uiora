@@ -1,0 +1,147 @@
+.profile-demo {
+  width: min(760px, 100%);
+  container-type: inline-size;
+}
+.profile-stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 480px;
+  border-radius: var(--radius-surface);
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  overflow: hidden;
+}
+.profile-cover,
+.profile-fields > button {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-3);
+  text-align: center;
+  font-weight: 500;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+.profile-stage img,
+.profile-initials {
+  display: grid;
+  place-items: center;
+  height: 72px;
+  width: 72px;
+  border-radius: 50%;
+  background: var(--accent-subtle);
+}
+.profile-stage small {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--text-secondary);
+}
+.profile-stage .profile-primary,
+.profile-cover > button {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-foreground);
+}
+.profile-demo footer {
+  margin-top: var(--space-3);
+  display: flex;
+  gap: var(--space-2);
+  justify-content: center;
+  align-items: center;
+}
+.profile-demo footer [aria-pressed="true"] {
+  color: var(--accent);
+}
+.profile-row,
+.profile-preferences {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  padding: 0 var(--space-3);
+  width: 100%;
+}
+.profile-row,
+.profile-preferences > div {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 64px;
+  text-align: left;
+  font: inherit;
+  color: inherit;
+}
+.profile-row {
+  cursor: pointer;
+  margin-bottom: var(--space-4);
+}
+.profile-row > span,
+.profile-preferences > div > span {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.profile-row img,
+.profile-row .profile-initials {
+  width: 44px;
+  height: 44px;
+}
+.profile-row small {
+  font-size: var(--text-xs);
+}
+.profile-preferences > div + div {
+  border-top: 1px solid var(--border-subtle);
+}
+.profile-fields {
+  display: grid;
+  gap: var(--space-5);
+}
+.profile-fields > button {
+  justify-self: center;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+}
+.profile-fields label {
+  display: grid;
+  gap: var(--space-1);
+}
+.profile-fields input {
+  border-radius: var(--radius-control);
+  background: var(--surface);
+  color: inherit;
+  border: 1px solid var(--border);
+  font-size: var(--text-field);
+  min-width: 0;
+  height: var(--control-height-md);
+  padding-inline: var(--space-3);
+}
+.profile-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+.profile-photos button {
+  cursor: pointer;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  padding: var(--space-2);
+  background: none;
+}
+.profile-photos [aria-pressed="true"] {
+  border-color: var(--accent);
+}
+.profile-photos img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+}
+@container (width < 520px) {
+  .profile-stage {
+    height: 500px;
+  }
+  .profile-demo footer {
+    flex-wrap: wrap;
+  }
+}
