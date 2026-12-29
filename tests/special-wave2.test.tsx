@@ -201,6 +201,20 @@ describe("control center", () => {
     await user.click(toggle);
     expect(toggle).toHaveAttribute("aria-checked", "false");
   });
+
+  it("returns focus to the tile control after its detail closes", async () => {
+    setReducedMotion(true);
+    const user = userEvent.setup();
+    render(<ControlCenter focusModes={modes} channels={channels} people={people} />);
+
+    await user.click(screen.getByRole("button", { name: "Focus session settings" }));
+    await user.click(screen.getByRole("button", { name: "Close" }));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Focus session settings" })).toHaveFocus();
+    });
+    expect(screen.queryByRole("dialog", { name: "Focus" })).not.toBeInTheDocument();
+  });
 });
 
 describe("special wave two accessibility", () => {
