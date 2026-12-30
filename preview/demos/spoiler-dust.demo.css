@@ -1,0 +1,188 @@
+.sdemo-root {
+  display: grid;
+  width: 100%;
+  min-height: 100%;
+  place-items: center;
+  padding-block: var(--space-4) var(--space-6);
+}
+
+.sdemo-chat {
+  width: min(100%, 32.5rem);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.sdemo-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.sdemo-avatar {
+  width: var(--space-10);
+  height: var(--space-10);
+  flex: none;
+  border-radius: 50%;
+}
+
+.sdemo-who {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.sdemo-who strong {
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.sdemo-who small {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 1.45;
+}
+
+.sdemo-thread {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-6) var(--space-4);
+}
+
+.sdemo-group {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.sdemo-group:has(.sdemo-outgoing) {
+  align-items: flex-end;
+}
+
+.sdemo-group + .sdemo-group {
+  margin-top: calc(var(--space-2) + 2px);
+}
+
+.sdemo-message {
+  width: fit-content;
+  max-width: 86%;
+  padding: var(--space-2) var(--space-3);
+  margin: 0;
+  border-radius: calc(var(--radius-panel) - 2px);
+  background: var(--surface-muted);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+
+.sdemo-outgoing {
+  background: var(--accent);
+  color: var(--accent-foreground);
+}
+
+.sdemo-photo {
+  width: min(100%, 18.75rem);
+  padding: var(--space-1);
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.sdemo-media {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  background: var(--surface-muted);
+}
+
+.sdemo-media img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sdemo-photo figcaption {
+  padding: 7px var(--space-2) var(--space-1);
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: 1.45;
+}
+
+.sdemo-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: var(--space-16);
+  padding: var(--space-3) var(--space-3) var(--space-3) var(--space-6);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sdemo-foot p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.sdemo-foot button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-control) - 1px);
+  background: var(--surface-muted);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard);
+}
+
+.sdemo-foot button:not(:disabled):hover {
+  background: color-mix(in oklab, var(--foreground) 6%, var(--surface-muted));
+  color: var(--foreground);
+}
+
+.sdemo-foot button:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+@media (max-width: 520px) {
+  .sdemo-head {
+    padding-inline: var(--space-5);
+  }
+
+  .sdemo-thread {
+    padding-inline: var(--space-4);
+  }
+
+  .sdemo-foot {
+    padding-inline-start: var(--space-5);
+  }
+}
+
+@media (pointer: coarse) {
+  .sdemo-foot button {
+    min-height: var(--control-height-md);
+  }
+}

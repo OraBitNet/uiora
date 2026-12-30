@@ -1,0 +1,14 @@
+.tone-tuner-demo {
+  display: grid;
+  width: 100%;
+  min-height: 36rem;
+  place-items: center;
+  color: var(--foreground);
+  font-family: var(--font-body);
+}
+
+@media (max-width: 760px) {
+  .tone-tuner-demo {
+    min-height: 34rem;
+  }
+}
