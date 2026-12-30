@@ -1,0 +1,666 @@
+.root {
+  --wallet-ambient: oklch(22% 0.02 260 / 0.28);
+  --wallet-contact: oklch(0% 0 0 / 0.16);
+  --wallet-glass-ink: var(--foreground);
+  --wallet-glass-edge: oklch(100% 0 0 / 0.8);
+  display: grid;
+  width: min(100%, 18.5rem);
+  gap: 10px;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  container-type: inline-size;
+  -webkit-tap-highlight-color: transparent;
+}
+
+:global(:root[data-theme="dark"]) .root {
+  --wallet-ambient: oklch(0% 0 0 / 0.7);
+  --wallet-contact: oklch(0% 0 0 / 0.45);
+  --wallet-glass-edge: oklch(100% 0 0 / 0.32);
+}
+
+.header {
+  display: flex;
+  min-height: var(--space-8);
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.title {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: var(--leading-body);
+}
+
+.count {
+  display: inline-flex;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: pre;
+}
+
+.countValue {
+  display: inline-block;
+  min-width: 1ch;
+  text-align: right;
+}
+
+.headerButton {
+  display: inline-flex;
+  flex: none;
+  min-height: var(--control-height-xs);
+  align-items: center;
+  gap: var(--space-1);
+  padding: 0 var(--space-2);
+  color: var(--text-secondary);
+  font: inherit;
+  font-size: var(--text-sm);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.headerButton:hover {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+
+.stage {
+  position: relative;
+  height: calc(100cqi * 53.98 / 85.6 + 13rem);
+  margin: -12px -12px 0;
+  padding: 12px 12px 0;
+  box-sizing: content-box;
+  overflow-x: visible;
+  overflow-y: clip;
+  touch-action: pan-x;
+  user-select: none;
+}
+
+.stage[data-open] .cardSlot {
+  touch-action: none;
+}
+
+.cardSlot {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  left: 12px;
+  transform-origin: 50% 0;
+  will-change: transform;
+}
+
+.shadow {
+  position: absolute;
+  inset: 8% 5% 0;
+  border-radius: 12%;
+  box-shadow:
+    0 18px 34px -8px var(--wallet-ambient),
+    0 30px 60px -20px var(--wallet-ambient);
+  pointer-events: none;
+  will-change: opacity;
+}
+
+.card {
+  --ink: oklch(30% 0.01 260);
+  --ink-soft: oklch(30% 0.01 260 / 0.72);
+  --emboss-hi: oklch(100% 0 0 / 0.75);
+  --emboss-lo: oklch(0% 0 0 / 0.22);
+  --bevel-hi: oklch(100% 0 0 / 0.85);
+  --bevel-lo: oklch(0% 0 0 / 0.18);
+  --edge: oklch(0% 0 0 / 0.1);
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 85.6 / 53.98;
+  padding: 0;
+  overflow: hidden;
+  box-sizing: border-box;
+  color: var(--ink);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 3.715cqi;
+  box-shadow:
+    0 1px 1px var(--wallet-contact),
+    0 3px 8px -3px var(--wallet-contact);
+  isolation: isolate;
+  transition: scale var(--duration-fast) var(--ease-standard);
+  will-change: transform;
+}
+
+.card > * {
+  position: absolute;
+}
+
+.card:active {
+  scale: var(--press-scale, 0.985);
+}
+
+.art,
+.edge,
+.material,
+.sweep,
+.texture {
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.texture svg {
+  width: 100%;
+  height: 100%;
+}
+
+.edge {
+  z-index: 3;
+  box-shadow:
+    inset 0 0 0 0.5px var(--edge),
+    inset 0 1px 0 var(--bevel-hi),
+    inset 0 -1px 1px var(--bevel-lo),
+    inset 1px 0 0 oklch(100% 0 0 / 0.12),
+    inset -1px 0 0 oklch(0% 0 0 / 0.06);
+}
+
+.sheen {
+  z-index: 2;
+  top: -50%;
+  left: -50%;
+  width: 200%;
+  height: 200%;
+  background: radial-gradient(
+    circle at 50% 50%,
+    oklch(100% 0 0 / 0.42),
+    oklch(100% 0 0 / 0.12) 18%,
+    transparent 36%
+  );
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.issuer {
+  top: 6.8cqi;
+  left: 7cqi;
+  max-width: 58cqi;
+  font-family: var(--font-display);
+  font-size: 5.4cqi;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.issuer,
+.product {
+  z-index: 1;
+  overflow: hidden;
+  line-height: 1;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.product {
+  top: 7.6cqi;
+  right: 7cqi;
+  max-width: 34cqi;
+  color: var(--ink-soft);
+  font-size: 3.3cqi;
+}
+
+.chip {
+  z-index: 1;
+  top: 21.5cqi;
+  left: 8.5cqi;
+  width: 13.6cqi;
+  height: auto;
+  filter: drop-shadow(0 0.25cqi 0.3cqi oklch(0% 0 0 / 0.28));
+}
+
+.chipGold {
+  --chip-1: oklch(90% 0.08 90);
+  --chip-2: oklch(76% 0.11 78);
+  --chip-3: oklch(93% 0.06 95);
+  --chip-4: oklch(70% 0.1 70);
+  --chip-5: oklch(84% 0.09 85);
+}
+
+.chipSilver {
+  --chip-1: oklch(95% 0.004 260);
+  --chip-2: oklch(74% 0.006 260);
+  --chip-3: oklch(97% 0.003 260);
+  --chip-4: oklch(68% 0.006 260);
+  --chip-5: oklch(86% 0.005 260);
+}
+
+.contactless {
+  z-index: 1;
+  top: 23.4cqi;
+  left: 25.5cqi;
+  width: 6.6cqi;
+  height: 6.6cqi;
+  color: var(--ink-soft);
+}
+
+.number {
+  z-index: 1;
+  top: 37.6cqi;
+  left: 7cqi;
+  display: flex;
+  align-items: center;
+  gap: 2.2cqi;
+  font-family: var(--font-display);
+  font-size: 5.6cqi;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.09em;
+  line-height: 1;
+  text-shadow:
+    0 0.18cqi 0 var(--emboss-hi),
+    0 -0.18cqi 0 var(--emboss-lo);
+  white-space: nowrap;
+}
+
+.mask {
+  font-size: 4.4cqi;
+  letter-spacing: 0.02em;
+  opacity: 0.82;
+  word-spacing: 1.2cqi;
+}
+
+.holder,
+.expiry {
+  z-index: 1;
+  bottom: 6.6cqi;
+  font-size: 3.5cqi;
+  line-height: 1;
+  text-shadow:
+    0 0.14cqi 0 var(--emboss-hi),
+    0 -0.14cqi 0 var(--emboss-lo);
+}
+
+.holder {
+  left: 7cqi;
+  max-width: 42cqi;
+  overflow: hidden;
+  letter-spacing: 0.02em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.expiry {
+  left: 52cqi;
+  display: grid;
+  gap: 0.8cqi;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+}
+
+.expiryLabel {
+  color: var(--ink-soft);
+  font-size: 2.2cqi;
+  letter-spacing: 0;
+  text-shadow: none;
+}
+
+.network {
+  z-index: 1;
+  right: 6.4cqi;
+  bottom: 5.6cqi;
+  display: flex;
+  align-items: center;
+  gap: 1cqi;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 4.2cqi;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.network svg {
+  width: 6.2cqi;
+  height: 6.2cqi;
+}
+
+.card[data-variant="metal"] .material {
+  background:
+    radial-gradient(
+      120% 90% at 22% 12%,
+      oklch(100% 0 0 / 0.8) 0,
+      oklch(100% 0 0 / 0) 50%
+    ),
+    conic-gradient(
+      from 215deg at 58% 46%,
+      oklch(86% 0.004 260),
+      oklch(96% 0.002 260),
+      oklch(79% 0.006 260),
+      oklch(93% 0.003 260),
+      oklch(83% 0.005 260),
+      oklch(97% 0.002 260),
+      oklch(86% 0.004 260)
+    );
+}
+
+.card[data-variant="metal"] .texture {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='b'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.0025 .95' numOctaves='2' seed='4' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23b)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.5;
+}
+
+.card[data-variant="metal"] .sweep {
+  background: linear-gradient(
+    104deg,
+    transparent 38%,
+    oklch(100% 0 0 / 0.34) 47%,
+    oklch(100% 0 0 / 0) 58%
+  );
+}
+
+.card[data-variant="metal"] .sheen {
+  mix-blend-mode: overlay;
+}
+
+.card[data-variant="black"] {
+  --ink: oklch(90% 0.006 260);
+  --ink-soft: oklch(90% 0.006 260 / 0.62);
+  --emboss-hi: oklch(100% 0 0 / 0.14);
+  --emboss-lo: oklch(0% 0 0 / 0.7);
+  --bevel-hi: oklch(100% 0 0 / 0.2);
+  --bevel-lo: oklch(0% 0 0 / 0.5);
+  --edge: oklch(100% 0 0 / 0.08);
+}
+
+.card[data-variant="black"] .material {
+  background: radial-gradient(
+    110% 130% at 8% 0,
+    oklch(29% 0.03 265),
+    oklch(17% 0.022 265) 55%,
+    oklch(12% 0.016 265)
+  );
+}
+
+.card[data-variant="black"] .art {
+  opacity: 0.35;
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: luminosity;
+}
+
+.card[data-variant="black"] .texture {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.22'/%3E%3C/svg%3E");
+}
+
+.card[data-variant="black"] .texture path {
+  fill: none;
+  stroke: oklch(80% 0.03 250 / 0.13);
+  stroke-width: 0.7;
+  vector-effect: non-scaling-stroke;
+}
+
+.card[data-variant="black"] .sweep {
+  background: linear-gradient(
+    118deg,
+    transparent 30%,
+    oklch(100% 0 0 / 0.07) 44%,
+    transparent 58%
+  );
+}
+
+.card[data-variant="black"] .sheen {
+  background: radial-gradient(
+    circle at 50% 50%,
+    oklch(100% 0 0 / 0.16),
+    oklch(100% 0 0 / 0.04) 20%,
+    transparent 36%
+  );
+  mix-blend-mode: screen;
+}
+
+.card[data-variant="black"] .number {
+  color: oklch(86% 0.008 260);
+}
+
+.card[data-variant="glass"] {
+  --ink: var(--wallet-glass-ink);
+  --ink-soft: color-mix(in oklab, var(--wallet-glass-ink) 70%, transparent);
+  --emboss-hi: oklch(100% 0 0 / 0.45);
+  --emboss-lo: oklch(0% 0 0 / 0.12);
+  --bevel-hi: var(--wallet-glass-edge);
+  --bevel-lo: oklch(0% 0 0 / 0.08);
+  --edge: var(--wallet-glass-edge);
+  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(24px) saturate(1.4);
+}
+
+.card[data-variant="glass"] .material {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--surface) 80%, transparent),
+    color-mix(in oklab, var(--tone-sky) 18%, transparent) 55%,
+    color-mix(in oklab, var(--surface-raised) 76%, transparent)
+  );
+}
+
+.card[data-variant="glass"] .texture {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.14;
+}
+
+.card[data-variant="glass"] .sweep {
+  background:
+    radial-gradient(
+      90% 70% at 100% 100%,
+      oklch(80% 0.08 200 / 0.28),
+      transparent 70%
+    ),
+    linear-gradient(160deg, oklch(100% 0 0 / 0.35), transparent 38%);
+}
+
+.card[data-variant="color"] {
+  --card-tint: var(--accent);
+  --ink: oklch(98% 0.01 260);
+  --ink-soft: oklch(98% 0.01 260 / 0.72);
+  --emboss-hi: oklch(100% 0 0 / 0.2);
+  --emboss-lo: oklch(0% 0 0 / 0.4);
+  --bevel-hi: oklch(100% 0 0 / 0.35);
+  --bevel-lo: oklch(0% 0 0 / 0.35);
+  --edge: oklch(100% 0 0 / 0.12);
+}
+
+.card[data-variant="color"] .material {
+  background: radial-gradient(
+    130% 120% at 12% 0,
+    color-mix(in oklab, var(--card-tint) 76%, white),
+    var(--card-tint) 48%,
+    color-mix(in oklab, var(--card-tint) 82%, black)
+  );
+}
+
+.card[data-variant="color"] .art {
+  opacity: 0.55;
+  mix-blend-mode: soft-light;
+}
+
+.card[data-variant="color"] .texture {
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.16;
+}
+
+.card[data-variant="color"] .sweep {
+  background:
+    linear-gradient(
+      112deg,
+      transparent 22%,
+      oklch(100% 0 0 / 0.16) 38%,
+      oklch(100% 0 0 / 0.03) 52%,
+      transparent 64%
+    ),
+    radial-gradient(
+      70% 60% at 100% 110%,
+      color-mix(in oklab, var(--card-tint) 30%, white),
+      transparent 70%
+    );
+}
+
+.detail {
+  position: absolute;
+  z-index: 0;
+  top: calc(12px + 100cqi * 53.98 / 85.6 * 0.88 + 14px);
+  right: 12px;
+  bottom: 36px;
+  left: 12px;
+  overflow-y: auto;
+  scrollbar-width: none;
+  will-change: opacity, transform;
+}
+
+.detail[inert] {
+  pointer-events: none;
+}
+
+.detailBody {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.balance {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 0 2px var(--space-2);
+  border-bottom: 1px solid var(--border);
+}
+
+.balanceLabel {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.money {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+}
+
+.activity {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.transaction {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 2px;
+}
+
+.txIcon {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  overflow: hidden;
+  color: var(--text-secondary);
+  background: var(--surface-muted);
+  border-radius: 50%;
+}
+
+.txIcon img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.txText {
+  display: grid;
+  min-width: 0;
+}
+
+.txMerchant,
+.txDetail {
+  overflow: hidden;
+  line-height: 1.3;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.txMerchant {
+  font-size: var(--text-sm);
+}
+
+.txDetail {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.txAmount {
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.txAmount[data-positive] {
+  color: var(--success);
+}
+
+.noActivity,
+.emptyWallet {
+  padding: var(--space-5);
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+  background: var(--surface-muted);
+  border-radius: var(--radius-control);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (pointer: coarse) {
+  .header {
+    min-height: 44px;
+  }
+
+  .headerButton {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .headerButton {
+    transition: none;
+  }
+
+  .card:active {
+    scale: none;
+  }
+}

@@ -1,0 +1,87 @@
+.demoFrame {
+  display: flex;
+  width: min(100%, 26rem);
+  height: 25.5rem;
+  box-sizing: border-box;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-inline: auto;
+  padding:
+    calc(var(--space-4) - 2px) calc(var(--space-4) - 2px)
+    var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+}
+
+.demoHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+
+.demoHeader img {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.demoHeaderCopy {
+  min-width: 0;
+  flex: 1;
+}
+
+.demoHeaderCopy strong,
+.demoHeaderCopy span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.demoHeaderCopy strong {
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.demoHeaderCopy span {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+}
+
+.demoReset {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  color: var(--text-secondary);
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.demoReset:hover {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+
+.demoRecorder {
+  min-height: 0;
+  flex: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demoReset {
+    transition: none;
+  }
+}

@@ -1,0 +1,249 @@
+.root {
+  --ticket-paper: var(--surface-raised);
+  --ticket-fiber: color-mix(in oklab, var(--ticket-paper) 84%, var(--foreground));
+  --ticket-stub-width: 104px;
+  --ticket-stub-pad: 5px;
+  --ticket-stub-guide: 109px;
+  --ticket-notch: 9px;
+  --ticket-hole: 10px;
+  position: relative;
+  display: flex;
+  width: 100%;
+  color: var(--foreground);
+  container-type: inline-size;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.bodyWrap {
+  position: relative;
+  display: grid;
+  flex: 1 1 0;
+  min-width: 0;
+  margin-right: calc(var(--ticket-stub-width) - var(--ticket-stub-pad));
+  filter: drop-shadow(0 1px 2px color-mix(in oklab, var(--scrim) 60%, transparent));
+}
+
+.bodyLayer,
+.stubLayer {
+  background: var(--ticket-paper);
+  -webkit-mask:
+    radial-gradient(
+      circle var(--ticket-notch) at var(--ticket-mask-x) 0,
+      transparent calc(100% - 0.5px),
+      var(--foreground) 100%
+    ),
+    radial-gradient(
+      circle var(--ticket-notch) at var(--ticket-mask-x) 100%,
+      transparent calc(100% - 0.5px),
+      var(--foreground) 100%
+    ),
+    radial-gradient(
+        circle 1.9px at var(--ticket-mask-x) 50%,
+        transparent calc(100% - 0.5px),
+        var(--foreground) 100%
+      )
+      0 0 / 100% var(--ticket-hole) repeat-y;
+  mask:
+    radial-gradient(
+      circle var(--ticket-notch) at var(--ticket-mask-x) 0,
+      transparent calc(100% - 0.5px),
+      var(--foreground) 100%
+    ),
+    radial-gradient(
+      circle var(--ticket-notch) at var(--ticket-mask-x) 100%,
+      transparent calc(100% - 0.5px),
+      var(--foreground) 100%
+    ),
+    radial-gradient(
+        circle 1.9px at var(--ticket-mask-x) 50%,
+        transparent calc(100% - 0.5px),
+        var(--foreground) 100%
+      )
+      0 0 / 100% var(--ticket-hole) repeat-y;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+
+.bodyLayer {
+  --ticket-mask-x: calc(100% - var(--ticket-stub-pad));
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  min-height: 100%;
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+  background: var(--ticket-paper);
+}
+
+.bodyContent {
+  min-width: 0;
+  padding: var(--space-6) var(--space-8);
+  overflow-wrap: anywhere;
+  color: var(--foreground);
+}
+
+.stubWrap {
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--ticket-stub-guide);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: grab;
+  touch-action: none;
+  filter: drop-shadow(0 1px 2px color-mix(in oklab, var(--scrim) 60%, transparent));
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform;
+}
+
+.stubWrap:active,
+.root[data-dragging] .stubWrap {
+  cursor: grabbing;
+}
+
+.stubLayer {
+  --ticket-mask-x: var(--ticket-stub-pad);
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+}
+
+.stubWrap > .stubLayer:not(.flap),
+.fallingStub > .stubLayer:not(.flap) {
+  z-index: 1;
+}
+
+.stubContent {
+  display: grid;
+  height: 100%;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  margin-left: calc(var(--ticket-stub-pad) * -1);
+  padding: var(--space-4) var(--space-2) var(--space-4)
+    calc(var(--space-3) + var(--ticket-stub-pad));
+  background: var(--accent);
+  color: var(--accent-foreground);
+  text-align: center;
+}
+
+.rim {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  min-height: 0;
+  background: var(--ticket-fiber);
+  pointer-events: none;
+}
+
+.flap {
+  z-index: 2;
+  pointer-events: none;
+  will-change: transform, clip-path;
+  transition: transform var(--duration-fast) var(--ease-spring);
+}
+
+.root[data-dragging] .flap {
+  transition: none;
+}
+
+.root[data-entering] .stubWrap {
+  animation: ticket-stub-enter var(--duration-slow) var(--ease-standard);
+}
+
+.fallingStub {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--ticket-stub-guide);
+  filter: drop-shadow(0 1px 2px color-mix(in oklab, var(--scrim) 60%, transparent));
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: ticket-stub-fall var(--duration-slow) var(--ease-standard) forwards;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@container (max-width: 336px) {
+  .bodyContent {
+    padding: var(--space-4) calc(var(--space-3) + 2px);
+  }
+}
+
+@keyframes ticket-stub-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes ticket-stub-fall {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(var(--fall-start-rotation));
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(var(--fall-x), var(--fall-y), 0)
+      rotate(var(--fall-end-rotation));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .flap {
+    transition: none;
+  }
+
+  .root[data-entering] .stubWrap {
+    animation: ticket-stub-enter-reduced var(--duration-fast) linear;
+  }
+
+  .fallingStub {
+    animation: ticket-stub-fall-reduced var(--duration-fast) linear forwards;
+  }
+}
+
+@keyframes ticket-stub-enter-reduced {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes ticket-stub-fall-reduced {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(var(--fall-start-rotation));
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(var(--fall-start-rotation));
+  }
+}

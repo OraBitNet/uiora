@@ -1,0 +1,438 @@
+.root {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  gap: var(--space-3);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.thread {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-1) 2px;
+  margin: 0;
+  overflow-y: auto;
+  list-style: none;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.thread > :first-child {
+  margin-top: auto;
+}
+
+.empty {
+  padding: var(--space-5);
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-align: center;
+}
+
+.message {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.message[data-mine] {
+  justify-content: flex-end;
+}
+
+.avatar {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  margin-bottom: 20px;
+  object-fit: cover;
+  background: var(--surface-muted);
+  border-radius: 50%;
+}
+
+.messageBody {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 4px;
+}
+
+.message[data-mine] .messageBody {
+  justify-items: end;
+}
+
+.bubble {
+  display: flex;
+  max-width: 100%;
+  height: 44px;
+  box-sizing: border-box;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 14px 6px 6px;
+  color: var(--foreground);
+  background: var(--surface-muted);
+  border-radius: var(--radius-pill);
+  transition:
+    color var(--duration-standard) var(--ease-standard),
+    background-color var(--duration-standard) var(--ease-standard);
+}
+
+.message[data-mine] .bubble {
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+
+.messageMeta {
+  padding: 0 6px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.playMessage {
+  display: grid;
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  flex: none;
+  place-items: center;
+  padding: 0;
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.message[data-mine] .playMessage {
+  color: var(--accent);
+  background: var(--surface);
+}
+
+.playMessage:hover {
+  background: var(--accent-strong);
+}
+
+.message[data-mine] .playMessage:hover {
+  background: color-mix(in oklab, var(--background) 86%, var(--accent));
+}
+
+.playMessage:active {
+  transform: scale(var(--press-scale-icon));
+}
+
+.messageWave {
+  position: relative;
+  display: block;
+  height: 22px;
+  min-width: 0;
+  flex: 0 1 auto;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.waveform {
+  position: relative;
+  display: block;
+  height: 100%;
+}
+
+.waveLayer {
+  display: flex;
+  height: 100%;
+  align-items: center;
+  gap: 2px;
+}
+
+.wavePlayed {
+  position: absolute;
+  inset: 0;
+}
+
+.waveBar {
+  width: 3px;
+  max-width: 3px;
+  height: calc(var(--peak) * 100%);
+  min-height: 3px;
+  flex: 0 0 auto;
+  background: color-mix(in oklab, currentColor 28%, transparent);
+  border-radius: 2px;
+}
+
+.wavePlayed .waveBar {
+  background: currentColor;
+}
+
+.messageScrubber,
+.reviewWave input {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  opacity: 0;
+  touch-action: pan-y;
+}
+
+.messageWave:has(.messageScrubber:focus-visible),
+.reviewWave:has(input:focus-visible) {
+  outline: var(--focus-outline-width) solid var(--focus-outline);
+  outline-offset: var(--focus-outline-offset);
+  border-radius: var(--radius-sm);
+}
+
+.bubbleTime,
+.timer {
+  min-width: 3.4ch;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.bubbleTime {
+  font-size: var(--text-xs);
+  opacity: 0.8;
+}
+
+.timer {
+  font-size: var(--text-sm);
+}
+
+.composer {
+  position: relative;
+  height: 48px;
+  box-sizing: content-box;
+  flex: none;
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border);
+}
+
+.face {
+  position: absolute;
+  top: var(--space-3);
+  right: 0;
+  left: 0;
+  display: flex;
+  height: 48px;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.hint {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.micButton,
+.discardButton,
+.actionButton,
+.previewButton {
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-fast) var(--ease-standard);
+}
+
+.micButton,
+.actionButton {
+  width: 48px;
+  height: 48px;
+  color: var(--accent-foreground);
+  background: var(--accent);
+}
+
+.micButton:hover,
+.actionButton:hover {
+  background: var(--accent-strong);
+}
+
+.discardButton {
+  width: 48px;
+  height: 48px;
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.discardButton:hover,
+.previewButton:hover {
+  color: var(--foreground);
+  background: color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+.micButton:active,
+.discardButton:active,
+.actionButton:active,
+.previewButton:active {
+  transform: scale(var(--press-scale));
+}
+
+.capsule {
+  display: flex;
+  height: 48px;
+  min-width: 0;
+  flex: 1;
+  box-sizing: border-box;
+  align-items: center;
+  overflow: hidden;
+  padding: 0 14px 0 8px;
+  background: var(--surface-muted);
+  border-radius: var(--radius-pill);
+}
+
+.capsule[data-phase="recording"] {
+  padding-left: var(--space-4);
+  background: color-mix(in oklab, var(--accent) 7%, var(--surface-muted));
+}
+
+.capsuleRow {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+  align-items: center;
+  gap: 10px;
+}
+
+.recordDot {
+  width: 8px;
+  height: 8px;
+  flex: none;
+  background: var(--danger);
+  border-radius: 50%;
+  animation: recordPulse 1.2s ease-in-out infinite;
+}
+
+.liveWaveform {
+  height: 28px;
+  min-width: 0;
+  flex: 1;
+  color: var(--foreground);
+}
+
+.liveWaveform .waveLayer {
+  justify-content: space-between;
+}
+
+.liveWaveform .waveBar {
+  width: auto;
+  max-width: 3px;
+  min-width: 1.5px;
+  flex: 1 1 0;
+}
+
+.previewButton {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  color: var(--text-secondary);
+  background: transparent;
+}
+
+.reviewWave {
+  position: relative;
+  display: block;
+  height: 24px;
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  cursor: pointer;
+  touch-action: pan-y;
+}
+
+.reviewWave .waveLayer {
+  justify-content: space-between;
+}
+
+.reviewWave .waveBar {
+  width: auto;
+  max-width: 3px;
+  min-width: 1.5px;
+  flex: 1 1 0;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes recordPulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+@media (pointer: coarse) {
+  .bubble {
+    height: 52px;
+    padding-left: var(--space-1);
+  }
+
+  .playMessage {
+    width: 44px;
+    height: 44px;
+  }
+
+  .capsule {
+    padding-inline: 2px 12px;
+  }
+
+  .capsuleRow {
+    gap: 6px;
+  }
+
+  .thread {
+    gap: var(--space-2);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .recordDot {
+    animation: none;
+  }
+
+  .bubble,
+  .playMessage,
+  .micButton,
+  .discardButton,
+  .actionButton,
+  .previewButton,
+  .waveBar {
+    transition: none;
+  }
+
+  .playMessage:active,
+  .micButton:active,
+  .discardButton:active,
+  .actionButton:active,
+  .previewButton:active {
+    transform: none;
+  }
+}

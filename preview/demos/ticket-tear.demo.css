@@ -1,0 +1,185 @@
+.tt-demo {
+  display: grid;
+  grid-template-columns: minmax(0, 400px);
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-8);
+  width: 100%;
+  min-height: 460px;
+  padding: var(--space-4);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  letter-spacing: var(--tracking-body);
+}
+
+.tt-ticket {
+  width: 100%;
+}
+
+.tt-body {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tt-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-4);
+}
+
+.tt-mark {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  color: var(--accent);
+}
+
+.tt-date {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-display);
+  overflow-wrap: anywhere;
+}
+
+.tt-venue {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+}
+
+.tt-meta {
+  display: flex;
+  gap: var(--space-8);
+  margin: var(--space-4) 0 0;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border-strong);
+}
+
+.tt-meta > div {
+  min-width: 0;
+}
+
+.tt-meta dt {
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.tt-meta dd {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+  font-weight: 500;
+}
+
+.tt-stub-label {
+  margin-bottom: 6px;
+  color: color-mix(in oklab, var(--accent-foreground) 78%, transparent);
+  font-size: var(--text-xs);
+}
+
+.tt-stub-value {
+  font-size: var(--text-base);
+  font-weight: 500;
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-display);
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.tt-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  width: 100%;
+  min-height: var(--control-height-sm);
+}
+
+.tt-done {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: calc(var(--control-height-sm) - var(--space-1));
+  margin-right: auto;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid color-mix(in oklab, var(--success) 18%, var(--border));
+  border-radius: var(--radius-pill);
+  background: var(--success-subtle);
+  color: var(--success);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  animation: ticket-done-in var(--duration-fast) var(--ease-standard);
+}
+
+.tt-reset {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--control-height-sm);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  background: var(--surface-raised);
+  color: var(--text-secondary);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.tt-reset:not(:disabled):hover {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+
+.tt-reset:disabled {
+  color: var(--text-muted);
+  cursor: not-allowed;
+}
+
+@container (max-width: 336px) {
+  .tt-head,
+  .tt-meta {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  .tt-head {
+    margin-bottom: var(--space-3);
+  }
+}
+
+@keyframes ticket-done-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tt-done {
+    animation: none;
+  }
+
+  .tt-reset {
+    transition: none;
+  }
+}

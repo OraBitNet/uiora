@@ -1,0 +1,309 @@
+.root {
+  position: relative;
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-surface);
+  background: var(--surface);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  letter-spacing: var(--tracking-body);
+  line-height: var(--leading-body);
+  isolation: isolate;
+}
+
+.header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-4) var(--space-3) var(--space-5);
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--surface);
+}
+
+.heading {
+  display: grid;
+  min-width: 0;
+  gap: 1px;
+}
+
+.title {
+  margin: 0;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 500;
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.subtitle {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--leading-body);
+}
+
+.rise {
+  position: relative;
+  display: inline-flex;
+  overflow: clip;
+  overflow-clip-margin: 3px;
+  vertical-align: top;
+}
+
+.riseItem {
+  display: block;
+  white-space: nowrap;
+}
+
+.refresh {
+  width: var(--control-height-sm);
+  height: var(--control-height-sm);
+  flex: none;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius-control) - 1px);
+  background: var(--surface);
+  color: var(--foreground);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.refresh[aria-disabled="true"] {
+  cursor: default;
+}
+
+.refreshGlyph,
+.refreshIcon {
+  display: grid;
+  place-items: center;
+}
+
+.refreshGlyph {
+  width: 16px;
+  height: 16px;
+}
+
+.refreshIcon {
+  grid-area: 1 / 1;
+}
+
+.refreshIcon[data-tone="done"] {
+  color: var(--success);
+}
+
+.refreshIcon[data-tone="error"] {
+  color: var(--warning);
+}
+
+.stage {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--surface-muted);
+}
+
+.tray {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.anchor,
+.indicator {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.indicator {
+  height: 34px;
+  flex-direction: column;
+  gap: 9px;
+  color: var(--text-muted);
+}
+
+.meter {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border);
+  transform-origin: center;
+}
+
+.meterFill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--text-muted);
+  transform-origin: left center;
+  transition: background-color var(--duration-fast) var(--ease-standard);
+}
+
+.root[data-state="armed"] .meterFill {
+  background: var(--foreground);
+}
+
+.meterRun {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  border-radius: inherit;
+  background: var(--foreground);
+}
+
+.root[data-state="refreshing"] .meterRun {
+  width: 100%;
+}
+
+.status {
+  display: inline-flex;
+  height: 16px;
+  align-items: center;
+  gap: 6px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.root[data-state="armed"] .status,
+.root[data-state="refreshing"] .status,
+.root[data-state="done"] .status {
+  color: var(--foreground);
+}
+
+.mark {
+  display: grid;
+  place-items: center;
+  color: var(--success);
+}
+
+.indicator[data-tone="warning"] .mark {
+  color: var(--warning);
+}
+
+.viewport {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  border-radius:
+    calc(var(--peel, 0) * var(--radius-panel))
+    calc(var(--peel, 0) * var(--radius-panel))
+    0
+    0;
+  background: var(--surface);
+  box-shadow:
+    0 -1px 0 var(--border-subtle),
+    0 -10px 24px -6px color-mix(in oklab, var(--foreground) 12%, transparent);
+  outline: none;
+  scrollbar-color: var(--border) transparent;
+  scrollbar-width: thin;
+  touch-action: pan-y;
+  will-change: transform;
+}
+
+.root[data-pulling] .viewport {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.viewport:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: -2px;
+}
+
+.list {
+  position: relative;
+  padding: var(--space-1) 0 var(--space-3);
+  margin: 0;
+  list-style: none;
+}
+
+.item {
+  position: relative;
+}
+
+.row {
+  position: relative;
+  padding: var(--space-3) var(--space-5);
+  translate: 0 calc(var(--tension, 0) * var(--i, 0) * 0.05px);
+}
+
+.item + .item .row::before {
+  position: absolute;
+  top: 0;
+  right: var(--space-5);
+  left: var(--space-5);
+  height: 1px;
+  background: var(--border-subtle);
+  content: "";
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .refresh:not([aria-disabled="true"]):hover {
+    border-color: var(--border-strong);
+    background: var(--surface-muted);
+  }
+}
+
+.refresh:not([aria-disabled="true"]):active {
+  transform: scale(0.96);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .refresh,
+  .meterFill,
+  .status {
+    transition: none;
+  }
+
+  .refresh:not([aria-disabled="true"]):active {
+    transform: none;
+  }
+}
