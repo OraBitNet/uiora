@@ -17,7 +17,6 @@
 
 .bodyWrap {
   position: relative;
-  display: grid;
   flex: 1 1 0;
   min-width: 0;
   margin-right: calc(var(--ticket-stub-width) - var(--ticket-stub-pad));
@@ -26,6 +25,7 @@
 
 .bodyLayer,
 .stubLayer {
+  height: 100%;
   background: var(--ticket-paper);
   -webkit-mask:
     radial-gradient(
@@ -68,11 +68,7 @@
 .bodyLayer {
   --ticket-mask-x: calc(100% - var(--ticket-stub-pad));
   position: relative;
-  z-index: 1;
-  width: 100%;
-  min-height: 100%;
   border-radius: var(--radius-panel) 0 0 var(--radius-panel);
-  background: var(--ticket-paper);
 }
 
 .bodyContent {
@@ -93,6 +89,7 @@
   padding: 0;
   border: 0;
   border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  appearance: none;
   background: transparent;
   color: inherit;
   font: inherit;
@@ -112,35 +109,55 @@
 .stubLayer {
   --ticket-mask-x: var(--ticket-stub-pad);
   position: absolute;
+  z-index: 1;
+  inset: 0;
+  padding-left: var(--ticket-stub-pad);
+  overflow: visible;
+}
+
+.stubFrame,
+.stubTextFrame {
+  position: absolute;
   inset: 0;
   overflow: hidden;
   border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
 }
 
-.stubWrap > .stubLayer:not(.flap),
-.fallingStub > .stubLayer:not(.flap) {
-  z-index: 1;
+.stubFill {
+  position: absolute;
+  z-index: 0;
+  inset: 0 0 0 var(--ticket-stub-pad);
+  background: var(--accent);
+  border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+  pointer-events: none;
 }
 
 .stubContent {
+  position: relative;
+  z-index: 1;
   display: grid;
+  width: 100%;
   height: 100%;
   align-content: center;
   justify-items: center;
-  gap: 6px;
-  margin-left: calc(var(--ticket-stub-pad) * -1);
-  padding: var(--space-4) var(--space-2) var(--space-4)
-    calc(var(--space-3) + var(--ticket-stub-pad));
-  background: var(--accent);
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-2) var(--space-4) var(--space-3);
   color: var(--accent-foreground);
   text-align: center;
+  will-change: transform;
+}
+
+.stubTextFrame {
+  z-index: 3;
+  padding-left: var(--ticket-stub-pad);
+  pointer-events: none;
+  will-change: transform;
 }
 
 .rim {
   position: absolute;
   z-index: 0;
   inset: 0;
-  min-height: 0;
   background: var(--ticket-fiber);
   pointer-events: none;
 }
@@ -149,15 +166,11 @@
   z-index: 2;
   pointer-events: none;
   will-change: transform, clip-path;
-  transition: transform var(--duration-fast) var(--ease-spring);
 }
 
-.root[data-dragging] .flap {
-  transition: none;
-}
-
-.root[data-entering] .stubWrap {
-  animation: ticket-stub-enter var(--duration-slow) var(--ease-standard);
+.rimFrame {
+  z-index: 1;
+  pointer-events: none;
 }
 
 .fallingStub {
@@ -170,7 +183,6 @@
   filter: drop-shadow(0 1px 2px color-mix(in oklab, var(--scrim) 60%, transparent));
   pointer-events: none;
   will-change: transform, opacity;
-  animation: ticket-stub-fall var(--duration-slow) var(--ease-standard) forwards;
 }
 
 .srOnly {
@@ -188,62 +200,5 @@
 @container (max-width: 336px) {
   .bodyContent {
     padding: var(--space-4) calc(var(--space-3) + 2px);
-  }
-}
-
-@keyframes ticket-stub-enter {
-  from {
-    opacity: 0;
-    transform: translate3d(18px, 0, 0);
-  }
-  to {
-    opacity: 1;
-    transform: translate3d(0, 0, 0);
-  }
-}
-
-@keyframes ticket-stub-fall {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(var(--fall-start-rotation));
-  }
-  to {
-    opacity: 0;
-    transform: translate3d(var(--fall-x), var(--fall-y), 0)
-      rotate(var(--fall-end-rotation));
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flap {
-    transition: none;
-  }
-
-  .root[data-entering] .stubWrap {
-    animation: ticket-stub-enter-reduced var(--duration-fast) linear;
-  }
-
-  .fallingStub {
-    animation: ticket-stub-fall-reduced var(--duration-fast) linear forwards;
-  }
-}
-
-@keyframes ticket-stub-enter-reduced {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes ticket-stub-fall-reduced {
-  from {
-    opacity: 1;
-    transform: translate3d(0, 0, 0) rotate(var(--fall-start-rotation));
-  }
-  to {
-    opacity: 0;
-    transform: translate3d(0, 0, 0) rotate(var(--fall-start-rotation));
   }
 }

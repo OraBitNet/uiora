@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
 import { expect, it, vi } from "vitest";
@@ -33,12 +33,20 @@ it("tears from the keyboard, announces completion, and restores the stub", async
   stub.focus();
   fireEvent.keyDown(stub, { key: "Enter" });
 
-  expect(change).toHaveBeenCalledWith(true);
-  expect(screen.getByRole("status")).toHaveTextContent("Stub torn off");
-  expect(screen.queryByRole("button", { name: "Tear off stub to check in" })).not.toBeInTheDocument();
+  await waitFor(() => expect(change).toHaveBeenCalledWith(true));
+  await waitFor(() =>
+    expect(screen.getByRole("status")).toHaveTextContent("Stub torn off"),
+  );
+  expect(
+    screen.queryByRole("button", { name: "Tear off stub to check in" }),
+  ).not.toBeInTheDocument();
 
   await userEvent.setup().click(screen.getByRole("button", { name: "New ticket" }));
-  expect(screen.getByRole("button", { name: "Tear off stub to check in" })).toBeInTheDocument();
+  await waitFor(() =>
+    expect(
+      screen.getByRole("button", { name: "Tear off stub to check in" }),
+    ).toBeInTheDocument(),
+  );
   expect(await axe(container)).toHaveNoViolations();
 });
 
