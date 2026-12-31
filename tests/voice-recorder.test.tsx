@@ -46,19 +46,20 @@ it("moves from recording to review and sends the take into the thread", async ()
     await screen.findByRole("button", { name: "Send voice note" }),
   ).toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent(
-    "Recording stopped at 0:00. Ready to review.",
+    /Recording stopped at \d+:\d{2}\. Ready to review\./,
   );
 
   await user.click(screen.getByRole("button", { name: "Send voice note" }));
   await waitFor(() => expect(onSend).toHaveBeenCalledOnce());
   expect(onSend.mock.calls[0][0]).toMatchObject({ meta: "Just now" });
+  expect(onSend.mock.calls[0][0].duration).toBeGreaterThanOrEqual(0.1);
   expect(
     await screen.findByRole("button", {
       name: /Play voice message from You/,
     }),
   ).toBeInTheDocument();
   expect(screen.getByRole("status")).toHaveTextContent(
-    "Voice message sent, 0:00.",
+    /Voice message sent, \d+:\d{2}\./,
   );
   expect(await axe(container)).toHaveNoViolations();
 });
