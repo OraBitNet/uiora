@@ -1,0 +1,12 @@
+.agent-tasks-demo {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: var(--space-6);
+}
+
+@media (max-width: 520px) {
+  .agent-tasks-demo {
+    padding: var(--space-4);
+  }
+}

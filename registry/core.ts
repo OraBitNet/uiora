@@ -2,6 +2,7 @@ export type RegistryFileType = "registry:ui" | "registry:file" | "registry:lib";
 
 export const KIND_ORDER = ["component", "block", "screen", "ai"] as const;
 export type RegistryKind = (typeof KIND_ORDER)[number];
+export type RegistryKindCounts = Record<RegistryKind, number>;
 
 /** 成熟度：stable 必须有可自动验证的 a11y 与键盘测试，beta / experimental 按覆盖程度递降。 */
 export type RegistryStatus = "stable" | "beta" | "experimental";
@@ -144,9 +145,16 @@ export function registryViews(items: RegistryItem[]) {
   const libraryItems = items.filter((item) =>
     item.kind === "block" ? item.type === "registry:block" : item.type === "registry:ui",
   );
+  const kindCounts = Object.fromEntries(
+    KIND_ORDER.map((kind) => [
+      kind,
+      libraryItems.filter((item) => item.kind === kind).length,
+    ]),
+  ) as RegistryKindCounts;
   return {
     getRegistryItem: (name: string) => byName.get(name),
     libraryItems,
     componentItems: libraryItems.filter((item) => item.kind === "component"),
+    kindCounts,
   };
 }

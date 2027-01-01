@@ -1,0 +1,5 @@
+.agent-run-demo {
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: var(--space-6);
+}

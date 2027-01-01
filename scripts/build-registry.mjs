@@ -18,7 +18,13 @@
 import { createHash } from "node:crypto";
 import { mkdir, readFile, readdir, rm, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { KIND_ORDER, RESERVED_NAMES, libraryItems, registry } from "../registry/registry.ts";
+import {
+  KIND_ORDER,
+  RESERVED_NAMES,
+  kindCounts,
+  libraryItems,
+  registry,
+} from "../registry/registry.ts";
 import { extractSignature } from "./lib/signatures.mjs";
 
 const ROOT = process.cwd();
@@ -156,6 +162,10 @@ await writeJson(path.join(OUT, "registry.json"), index);
 
 await writeJson(path.join(OUT, "catalog.json"), {
   name: "uiora",
+  counts: {
+    total: libraryItems.length,
+    ...kindCounts,
+  },
   items: catalogItems,
 });
 
@@ -163,6 +173,8 @@ const manifest = {
   name: "uiora",
   generatedAt: new Date().toISOString(),
   itemCount: registry.length,
+  libraryCount: libraryItems.length,
+  kindCounts,
   items,
 };
 await writeJson(path.join(OUT, "manifest.json"), manifest);
@@ -210,10 +222,13 @@ const core = await readFile(path.join(REGISTRY_ROOT, "core.ts"), "utf8");
 await writeJson(path.join(OUT, "registry-meta.json"), {
   generatedAt: new Date().toISOString(),
   itemNames: registry.map((item) => item.name),
+  itemCount: registry.length,
+  libraryCount: libraryItems.length,
+  kindCounts,
   registrySource: [
     core,
     `export const registry: RegistryItem[] = ${JSON.stringify(registry, null, 2)};`,
-    "export const { getRegistryItem, componentItems, libraryItems } = registryViews(registry);",
+    "export const { getRegistryItem, componentItems, libraryItems, kindCounts } = registryViews(registry);",
     "",
   ].join("\n"),
 });
@@ -234,6 +249,8 @@ for (const entry of await readdir(OUT, { withFileTypes: true })) {
 }
 
 const titles = { component: "Components", block: "Blocks", screen: "Screens", ai: "AI" };
+const quantity = (count, singular, plural = `${singular}s`) =>
+  `${count} ${count === 1 ? singular : plural}`;
 const llms = [
   "# uiora registry",
   "",
@@ -241,6 +258,7 @@ const llms = [
   '> In components.json, set registries["@uiora"] to "https://registry.orabit.net/r/{name}.json".',
   "> Run `npx shadcn@latest add @uiora/foundation` once and import `@/components/uiora/foundation.css`.",
   "> Install items with `npx shadcn@latest add @uiora/<name>`.",
+  `> Library: ${quantity(kindCounts.component, "component")}, ${quantity(kindCounts.block, "block")}, ${quantity(kindCounts.screen, "screen")}, ${quantity(kindCounts.ai, "AI item", "AI items")}.`,
   "",
   `- Full index (descriptions, dependencies, files): https://registry.orabit.net/r/registry.json`,
   `- Catalog (metadata only, no source): https://registry.orabit.net/r/catalog.json`,
@@ -249,7 +267,7 @@ const llms = [
 ];
 for (const kind of KIND_ORDER) {
   const items = libraryItems.filter((item) => item.kind === kind);
-  llms.push(`## ${titles[kind]}`, "");
+  llms.push(`## ${titles[kind]} (${kindCounts[kind]})`, "");
   if (!items.length) llms.push("No items yet.");
   for (const item of items) {
     llms.push(`- [${item.title}](/r/${item.name}.json)`);
@@ -259,3 +277,6 @@ for (const kind of KIND_ORDER) {
 await writeFile(path.join(PUBLIC, "llms.txt"), llms.join("\n"));
 
 console.log(`Registry built: ${registry.length} items → public/r`);
+console.log(
+  `Library counts: ${quantity(kindCounts.component, "component")} · ${quantity(kindCounts.block, "block")} · ${quantity(kindCounts.screen, "screen")} · ${quantity(kindCounts.ai, "AI item", "AI items")} · ${libraryItems.length} browsable · ${registry.length - libraryItems.length} assets`,
+);
