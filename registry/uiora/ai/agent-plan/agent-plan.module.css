@@ -1,0 +1,593 @@
+.root {
+  box-sizing: border-box;
+  width: min(100%, 560px);
+  overflow: hidden;
+  color: var(--foreground);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  box-shadow: none;
+  font-family: var(--font-body);
+  line-height: var(--leading-body);
+  letter-spacing: var(--tracking-body);
+  container-type: inline-size;
+}
+
+.header {
+  padding: 12px 16px 11px;
+}
+
+.headerTop,
+.headerIdentity,
+.footer,
+.footerActions,
+.runningFooter,
+.doneFooter,
+.runTitleLine,
+.agentNote,
+.substeps li {
+  display: flex;
+  align-items: center;
+}
+
+.headerTop {
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.headerIdentity {
+  min-width: 0;
+  gap: 10px;
+}
+
+.heading {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font: 500 var(--text-sm) / 20px var(--font-body);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.headingCount {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+.modelMark,
+.noteMark {
+  display: grid;
+  flex: none;
+  place-items: center;
+  color: var(--tone-claude);
+}
+
+.modelMark {
+  width: 20px;
+  height: 20px;
+}
+
+.modelName {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.headerCount {
+  flex: none;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.goal {
+  padding-left: 30px;
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  line-height: 18px;
+}
+
+.progress {
+  position: relative;
+  height: 2px;
+  overflow: hidden;
+  background: var(--border-subtle);
+}
+
+.progress span {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  background: var(--accent);
+  border-radius: inherit;
+}
+
+.body {
+  padding: 4px;
+}
+
+.steps {
+  display: grid;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+
+.stepRow,
+.runRow {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  align-items: start;
+}
+
+.stepRow {
+  grid-template-columns: 24px minmax(0, 1fr) 46px;
+  min-height: 32px;
+  align-items: center;
+  padding: 0 12px 0 10px;
+  background: transparent;
+  border-radius: var(--radius-control);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.stepRow[data-dragging] {
+  z-index: 1;
+  background: var(--surface);
+  box-shadow: var(--shadow-raised);
+}
+
+.grip,
+.remove {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  padding: 0;
+  color: var(--text-muted);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 2px);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.grip {
+  width: 24px;
+  height: 24px;
+  align-self: center;
+  cursor: grab;
+  touch-action: none;
+}
+
+.remove {
+  width: 32px;
+  height: 32px;
+  align-self: center;
+  justify-self: end;
+  color: var(--text-secondary);
+  opacity: 0;
+  border-radius: calc(var(--radius-control) - 1px);
+}
+
+.stepRow:hover .remove,
+.stepRow:focus-within .remove,
+.stepRow[data-dragging] .remove {
+  opacity: 1;
+}
+
+.grip:hover,
+.remove:hover {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+
+.stepRow[data-dragging] .grip {
+  color: var(--foreground);
+  cursor: grabbing;
+  background: var(--surface-muted);
+}
+
+.titleField {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 28px;
+  max-height: 110px;
+  padding: 4px 8px;
+  overflow: hidden;
+  color: var(--foreground);
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 2px);
+  box-shadow: inset 0 0 0 1px transparent;
+  outline: none;
+  font: 400 var(--text-sm) / 20px var(--font-body);
+  resize: none;
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.titleField:hover {
+  background: var(--surface-muted);
+}
+
+.titleField:focus {
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.addStep {
+  display: inline-flex;
+  width: 100%;
+  min-height: 34px;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 0 12px;
+  color: var(--text-secondary);
+  font: 500 var(--text-sm) / 1 var(--font-body);
+  text-align: left;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-control);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.addStep:hover {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+
+.runRow {
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  padding: 6px 12px;
+  overflow: hidden;
+  border-radius: var(--radius-control);
+  transition: background-color var(--duration-considered) var(--ease-standard);
+}
+
+.runRow[data-inserted] {
+  background: color-mix(in oklab, var(--accent) 7%, var(--surface));
+}
+
+.runLead {
+  display: grid;
+  width: 20px;
+  height: 20px;
+  place-items: center;
+  color: var(--text-muted);
+}
+
+.pendingGlyph {
+  color: var(--border-strong);
+}
+
+.doneGlyph {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  place-items: center;
+  color: var(--success);
+}
+
+.failedGlyph {
+  color: var(--danger);
+}
+
+.skippedGlyph {
+  color: var(--text-muted);
+}
+
+.stepSpinner {
+  color: var(--accent);
+  animation: spin 900ms linear infinite;
+}
+
+.runCopy {
+  min-width: 0;
+}
+
+.runTitleLine {
+  min-width: 0;
+  gap: 8px;
+}
+
+.runTitle {
+  min-width: 0;
+  flex: 1;
+  color: var(--foreground);
+  font-size: var(--text-sm);
+  line-height: 20px;
+}
+
+.runTitle[data-active] {
+  color: transparent;
+  background: linear-gradient(
+    90deg,
+    var(--text-muted),
+    var(--foreground) 45%,
+    var(--text-muted)
+  );
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation: shimmerText 1.8s linear infinite;
+}
+
+.duration,
+.skippedText,
+.runTrail {
+  flex: none;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+}
+
+.runTrail {
+  justify-self: end;
+  padding-top: 3px;
+}
+
+.runRow[data-state="done"] .runTitle {
+  color: var(--text-secondary);
+}
+
+.agentNote {
+  gap: 4px;
+  margin-top: 1px;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 18px;
+}
+
+.noteMark {
+  width: 12px;
+  height: 12px;
+}
+
+.noteMark svg {
+  width: 12px;
+  height: 12px;
+}
+
+.substeps {
+  display: grid;
+  gap: 2px;
+  padding: 1px 0 0;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 18px;
+  list-style: none;
+}
+
+.substeps li {
+  gap: 6px;
+  min-width: 0;
+}
+
+.substeps li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.failure {
+  display: grid;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.failure p {
+  display: flex;
+  gap: 4px;
+  margin: 0;
+  color: var(--danger);
+  font-size: var(--text-xs);
+  line-height: 18px;
+}
+
+.failure p strong {
+  flex: none;
+  font-weight: 500;
+}
+
+.failureActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.footer {
+  min-height: 52px;
+  justify-content: flex-end;
+  padding: 10px 16px;
+  background: transparent;
+}
+
+.footerActions {
+  gap: var(--space-2);
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  height: var(--control-height-sm);
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  font: 500 var(--text-sm) / 1 var(--font-body);
+  cursor: pointer;
+  border-radius: var(--radius-control);
+  transition:
+    background-color var(--duration-fast) var(--ease-standard),
+    color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    transform var(--duration-instant) var(--ease-standard);
+}
+
+.primaryButton {
+  color: var(--accent-foreground);
+  background: var(--accent);
+  border: 1px solid transparent;
+}
+
+.primaryButton:hover {
+  background: var(--accent-strong);
+}
+
+.secondaryButton {
+  color: var(--foreground);
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+
+.secondaryButton:hover {
+  color: var(--foreground);
+  border-color: var(--border-strong);
+}
+
+.ghostButton {
+  color: var(--text-secondary);
+  background: transparent;
+  border-color: transparent;
+}
+
+.ghostButton:hover {
+  color: var(--foreground);
+  background: var(--surface-muted);
+  border-color: transparent;
+}
+
+.primaryButton:active,
+.secondaryButton:active {
+  transform: scale(var(--press-scale));
+}
+
+.primaryButton:disabled,
+.secondaryButton:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.runningFooter,
+.doneFooter {
+  width: 100%;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.runningFooter > span {
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.doneFooter > div {
+  min-width: 0;
+}
+
+.doneFooter strong {
+  font-size: var(--text-xs);
+  font-weight: 500;
+}
+
+.doneFooter p {
+  margin: 2px 0 0;
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes shimmerText {
+  to {
+    background-position: -220% 0;
+  }
+}
+
+@container (max-width: 419px) {
+  .header {
+    padding-inline: var(--space-3);
+  }
+
+  .goal {
+    padding-left: 28px;
+  }
+
+  .stepRow {
+    padding-inline: var(--space-2) var(--space-3);
+  }
+
+  .remove {
+    opacity: 1;
+  }
+
+  .footer {
+    padding-inline: var(--space-3);
+  }
+
+  .footerActions {
+    width: 100%;
+  }
+
+  .footerActions button {
+    flex: 1;
+  }
+
+  .doneFooter {
+    align-items: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stepSpinner,
+  .runTitle[data-active] {
+    animation: none;
+  }
+
+  .runTitle[data-active] {
+    color: var(--foreground);
+    background: none;
+  }
+
+  .titleField,
+  .stepRow,
+  .addStep,
+  .primaryButton,
+  .secondaryButton {
+    transition: none;
+  }
+
+  .primaryButton:active,
+  .secondaryButton:active {
+    transform: none;
+  }
+}
+

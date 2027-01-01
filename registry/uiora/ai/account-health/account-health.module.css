@@ -1,0 +1,857 @@
+.root {
+  --card-pad: 24px;
+  --card-track: color-mix(in oklab, var(--foreground) 9%, transparent);
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 600px;
+  margin-inline: auto;
+  overflow: hidden;
+  color: var(--foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  line-height: 20px;
+  letter-spacing: var(--tracking-body);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-panel);
+  container-type: inline-size;
+}
+
+.root :where(p, h2, ul) {
+  padding: 0;
+  margin: 0;
+}
+
+.truncate {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.top {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding: var(--card-pad);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.accountLogo {
+  display: grid;
+  flex: 0 0 auto;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  color: var(--foreground);
+}
+
+.accountLogo > svg {
+  display: block;
+  width: 24px;
+  height: 24px;
+}
+
+.accountLogoFallback {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  background: var(--surface-muted);
+  border-radius: var(--radius-pill);
+}
+
+.accountCopy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.accountCopy h2 {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: var(--tracking-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accountCopy p {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.periods {
+  display: inline-flex;
+  flex: 0 0 auto;
+  gap: 2px;
+  min-width: 0;
+  max-width: 100%;
+  height: 38px;
+  padding: 3px;
+  overflow: hidden;
+  background: var(--surface-muted);
+  border: 1px solid
+    color-mix(in oklab, var(--border) 65%, var(--surface));
+  border-radius: var(--radius-control);
+}
+
+.periodButton {
+  position: relative;
+  isolation: isolate;
+  flex: 0 0 auto;
+  min-width: 40px;
+  min-height: 30px;
+  padding: 0 8px;
+  color: var(--text-muted);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: max(8px, calc(var(--radius-control) - 4px));
+  transition: color var(--duration-fast) var(--ease-standard);
+}
+
+.periodButton:hover,
+.periodButton[aria-pressed="true"] {
+  color: var(--link-accent);
+}
+
+.periodButton[aria-pressed="false"]:hover {
+  color: var(--foreground);
+}
+
+.periodSelection {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: var(--accent-soft);
+  border: 1px solid
+    color-mix(in oklab, var(--link-accent) 22%, transparent);
+  border-radius: inherit;
+}
+
+.periodLabel {
+  position: relative;
+  z-index: 1;
+}
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.scoreCell {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+  padding-inline-end: 24px;
+}
+
+.healthGauge {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: stretch;
+  min-width: 0;
+  gap: 16px;
+}
+
+.gaugeVisual {
+  position: relative;
+  flex: 0 0 auto;
+  width: 84px;
+  height: 76px;
+}
+
+.gaugeVisual > svg {
+  display: block;
+  width: 84px;
+  height: 76px;
+  overflow: visible;
+}
+
+.gaugeTrack,
+.gaugeArc {
+  fill: none;
+  stroke-width: 8;
+  stroke-linecap: round;
+}
+
+.gaugeTrack {
+  stroke: var(--card-track);
+}
+
+.gaugeArc {
+  stroke: var(--accent);
+}
+
+.gaugeScore {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding-block-start: 8px;
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.gaugeMeta {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  padding-block: 2px 4px;
+}
+
+.healthBadge,
+.signalStatus {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  padding: 2px 8px;
+  font-size: calc(var(--text-sm) - 1px);
+  font-weight: 500;
+  line-height: 16px;
+  white-space: nowrap;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+}
+
+.healthBadge {
+  width: fit-content;
+  max-width: 100%;
+}
+
+.healthBadge.good,
+.signalStatus[data-status="good"] {
+  color: var(--success);
+  background: var(--success-subtle);
+  border-color: color-mix(in oklab, var(--success) 22%, var(--surface));
+}
+
+.healthBadge.watch,
+.signalStatus[data-status="watch"] {
+  color: var(--warning);
+  background: var(--warning-subtle);
+  border-color: color-mix(in oklab, var(--warning) 22%, var(--surface));
+}
+
+.healthBadge.risk,
+.signalStatus[data-status="risk"] {
+  color: var(--danger);
+  background: var(--danger-subtle);
+  border-color: color-mix(in oklab, var(--danger) 22%, var(--surface));
+}
+
+.statusIcon {
+  display: inline-flex;
+  flex: 0 0 auto;
+  color: currentColor;
+}
+
+.trend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trend svg {
+  flex: 0 0 auto;
+}
+
+.renewalCell {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  height: 60px;
+  padding-inline-start: 24px;
+  border-inline-start: 1px solid var(--border-subtle);
+}
+
+.renewalLabel {
+  display: flex;
+  min-width: 0;
+  height: 18px;
+  padding-top: 2px;
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+}
+
+.term {
+  position: relative;
+  display: block;
+  height: 4px;
+  overflow: hidden;
+  background: var(--card-track);
+  border-radius: 2px;
+}
+
+.termFill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  border-radius: inherit;
+  transform-origin: left center;
+}
+
+.renewalDays {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  height: 28px;
+  white-space: nowrap;
+}
+
+.bigNumber {
+  font-size: var(--text-2xl);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.4;
+  letter-spacing: -0.02em;
+}
+
+.unit {
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+}
+
+.signals {
+  padding: 0 var(--card-pad);
+  list-style: none;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.signalRow {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr) 64px 56px 80px;
+  min-height: 48px;
+  align-items: center;
+  column-gap: 12px;
+}
+
+.signalRow + .signalRow {
+  border-top: 1px solid var(--border-subtle);
+}
+
+.signalSource,
+.signalSourceFallback {
+  display: grid;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+}
+
+.signalSource > svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.signalSourceFallback {
+  width: 5px;
+  height: 5px;
+  margin-inline-start: 4px;
+  background: var(--border-strong);
+  border-radius: var(--radius-pill);
+}
+
+.source0 {
+  color: var(--tone-amber);
+}
+
+.source1 {
+  color: var(--tone-sky);
+}
+
+.source2 {
+  color: var(--foreground);
+}
+
+.source3 {
+  color: var(--link-accent);
+}
+
+.source4 {
+  color: var(--tone-violet);
+}
+
+.signalCopy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.signalLabel {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 400;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signalDetail {
+  overflow: hidden;
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sparkline,
+.sparklineSpacer {
+  display: block;
+  width: 64px;
+  height: 20px;
+}
+
+.sparkline {
+  overflow: visible;
+  color: var(--accent);
+}
+
+.signalValue {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.signalStatus {
+  justify-self: end;
+  color: var(--text-secondary);
+}
+
+.emptySignals {
+  padding: 24px var(--card-pad);
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+  text-align: center;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.summarySection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px var(--card-pad) var(--card-pad);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.summaryHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 28px;
+  margin-inline-end: -6px;
+}
+
+.modelMark {
+  display: grid;
+  flex: 0 0 auto;
+  width: 14px;
+  height: 14px;
+  place-items: center;
+  color: var(--tone-amber);
+}
+
+.modelMark > svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+
+.summaryTitle {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.modelName {
+  flex: 0 0 auto;
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+  white-space: nowrap;
+}
+
+.regenerate {
+  display: grid;
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  color: var(--text-secondary);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: calc(var(--radius-control) - 1px);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard);
+}
+
+.regenerate:hover:not([aria-disabled="true"]) {
+  color: var(--foreground);
+  background: var(--surface-muted);
+}
+
+.regenerate[aria-disabled="true"] {
+  color: var(--text-muted);
+  cursor: default;
+}
+
+.summary {
+  display: grid;
+  min-width: 0;
+}
+
+.summaryGhost,
+.summaryText,
+.summaryError {
+  grid-area: 1 / 1;
+}
+
+.summaryGhost {
+  visibility: hidden;
+}
+
+.summaryText,
+.summaryError {
+  color: var(--text-secondary);
+  font-size: var(--text-sm);
+  line-height: 20px;
+}
+
+.summaryText {
+  text-wrap: pretty;
+}
+
+.summaryError {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.summaryError > svg {
+  flex: 0 0 auto;
+  margin-top: 3px;
+  color: var(--danger);
+}
+
+.summaryError > span {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.summaryError > button {
+  flex: 0 0 auto;
+  padding: 0;
+  color: var(--foreground);
+  font: 500 var(--text-sm) / 20px var(--font-body);
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.action {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding-top: 16px;
+  margin-top: 8px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.actionCopy {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.actionTitle {
+  overflow: hidden;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 20px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.actionMeta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: calc(var(--text-sm) - 1px);
+  line-height: 18px;
+}
+
+.actionMeta > svg {
+  flex: 0 0 auto;
+}
+
+.actionMeta[data-tone="done"] {
+  color: var(--success);
+}
+
+.actionMeta[data-tone="error"] {
+  color: var(--danger);
+}
+
+.actionButton {
+  display: inline-flex;
+  flex: 0 0 auto;
+  min-width: 128px;
+  min-height: 32px;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  color: var(--accent-foreground);
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  line-height: 1.45;
+  white-space: nowrap;
+  cursor: pointer;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: calc(var(--radius-control) - 1px);
+  transition:
+    transform var(--duration-instant) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    border-color var(--duration-fast) var(--ease-standard),
+    opacity var(--duration-fast) var(--ease-standard);
+}
+
+.actionButton:hover:not([aria-disabled="true"]) {
+  background: var(--accent-strong);
+  border-color: var(--accent-strong);
+}
+
+.actionButton:active:not([aria-disabled="true"]) {
+  transform: scale(var(--press-scale));
+}
+
+.actionButton[aria-disabled="true"] {
+  cursor: default;
+}
+
+.actionButton[data-state="pending"] {
+  opacity: 0.9;
+}
+
+.actionButton[data-state="done"] {
+  background: color-mix(in oklab, var(--accent) 88%, var(--foreground));
+  border-color: color-mix(in oklab, var(--accent) 88%, var(--foreground));
+  opacity: 0.96;
+}
+
+.actionSpinner {
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid
+    color-mix(in oklab, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  border-radius: var(--radius-pill);
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@container (max-width: 520px) {
+  .top,
+  .signals,
+  .summarySection,
+  .emptySignals {
+    --card-pad: 16px;
+  }
+
+  .scoreCell {
+    gap: 8px;
+  }
+
+  .signalRow {
+    grid-template-columns: 14px minmax(0, 1fr) auto 76px;
+    column-gap: 6px;
+    padding-block: 5px;
+  }
+
+  .sparkline,
+  .sparklineSpacer {
+    display: none;
+  }
+
+  .signalLabel,
+  .signalDetail,
+  .accountCopy p {
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+}
+
+@container (max-width: 440px) {
+  .overview {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 16px;
+  }
+
+  .scoreCell {
+    padding-inline-end: 0;
+  }
+
+  .renewalCell {
+    height: auto;
+    gap: 8px;
+    padding: 16px 0 0;
+    border-top: 1px solid var(--border-subtle);
+    border-inline-start: 0;
+  }
+
+  .modelName {
+    display: none;
+  }
+
+  .action {
+    flex-wrap: wrap;
+    row-gap: 12px;
+  }
+
+  .actionCopy {
+    flex-basis: 100%;
+  }
+
+  .actionButton {
+    width: 100%;
+  }
+}
+
+@container (max-width: 340px) {
+  .header {
+    gap: 8px;
+  }
+
+  .periodButton {
+    padding-inline: 4px;
+  }
+
+  .scoreCell,
+  .healthGauge {
+    flex-wrap: wrap;
+  }
+
+  .signalRow {
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+  }
+
+  .signalCopy {
+    grid-column: 2;
+    grid-row: span 2;
+  }
+
+  .signalStatus {
+    grid-column: 3;
+  }
+}
+
+@media (pointer: coarse) {
+  .periods {
+    height: 44px;
+  }
+
+  .periodButton {
+    min-height: 36px;
+    min-width: 44px;
+  }
+
+  .regenerate {
+    width: 44px;
+    height: 44px;
+  }
+
+  .summaryHead {
+    height: 44px;
+  }
+
+  .actionButton {
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .periodButton,
+  .regenerate,
+  .actionButton {
+    transition: none;
+  }
+
+  .actionButton:active:not([aria-disabled="true"]) {
+    transform: none;
+  }
+
+  .actionSpinner {
+    animation: none;
+  }
+}

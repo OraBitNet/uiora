@@ -1,0 +1,11 @@
+.agent-approvals-demo {
+  box-sizing: border-box;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  padding: var(--space-8) var(--space-4);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  background: transparent;
+}
+

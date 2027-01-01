@@ -1,0 +1,16 @@
+.agentConsoleStripe {
+  color: var(--tone-violet);
+}
+
+.agentConsoleSnowflake {
+  color: var(--tone-sky);
+}
+
+.agentConsoleGithub {
+  color: var(--foreground);
+}
+
+.agentConsoleLinear {
+  color: var(--tone-violet);
+}
+

@@ -1,0 +1,15 @@
+.agent-plan-demo {
+  box-sizing: border-box;
+  display: grid;
+  width: 100%;
+  place-items: center;
+  padding: clamp(var(--space-4), 6vw, 44px) var(--space-4);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  background: transparent;
+}
+
+.agent-plan-demo:has(section[data-status="running"]) {
+  padding-block: var(--space-6);
+}
+
