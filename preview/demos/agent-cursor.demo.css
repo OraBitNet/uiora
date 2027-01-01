@@ -1,0 +1,80 @@
+.agent-cursor-demo {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: var(--space-6) var(--space-4);
+  color: var(--foreground);
+  font-family: var(--font-body);
+  background: transparent;
+}
+
+.agent-cursor-demo > :first-child {
+  width: 100%;
+}
+
+.agent-cursor-scenario {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  margin: 0;
+  background: color-mix(in oklab, var(--foreground) 5%, var(--surface-muted));
+  border: 0;
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--border-subtle);
+}
+
+.agent-cursor-scenario-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.agent-cursor-scenario button {
+  height: var(--control-height-sm);
+  padding: 0 var(--space-3);
+  color: var(--text-muted);
+  font: 500 var(--text-xs) / 1 var(--font-body);
+  white-space: nowrap;
+  cursor: pointer;
+  background: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  transition:
+    color var(--duration-fast) var(--ease-standard),
+    background-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.agent-cursor-scenario button:hover {
+  color: var(--foreground);
+}
+
+.agent-cursor-scenario button[aria-pressed="true"] {
+  color: var(--foreground);
+  background: var(--surface);
+  box-shadow: var(--shadow-resting);
+}
+
+@media (max-width: 479px) {
+  .agent-cursor-demo {
+    padding-inline: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .agent-cursor-scenario button {
+    transition: none;
+  }
+}
+
