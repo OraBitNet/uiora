@@ -25,6 +25,11 @@
 }
 
 .edge {
+  --edge-a: var(--link-accent);
+  --edge-b: color-mix(in oklab, var(--tone-violet) 74%, var(--surface));
+  --edge-c: color-mix(in oklab, var(--tone-sky) 66%, var(--surface));
+  --edge-glow: 0.18;
+  --edge-dots: 0.8;
   position: absolute;
   z-index: 1;
   top: -1px;
@@ -34,13 +39,6 @@
   height: 72px;
   pointer-events: none;
   border-radius: var(--radius-surface) var(--radius-surface) 0 0;
-  mask-image: linear-gradient(to bottom, black 0, black 64%, transparent 100%);
-  opacity: 1;
-  transition: opacity var(--duration-slow) var(--ease-standard);
-}
-
-.edge[data-active="false"] {
-  opacity: 0;
 }
 
 .header {
@@ -501,10 +499,6 @@
   .toolResult,
   .toolRow {
     animation: none;
-  }
-
-  .edge {
-    transition: none;
   }
 
   .glyphDot {
