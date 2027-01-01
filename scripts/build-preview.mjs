@@ -13,7 +13,7 @@
 import { cp, mkdir, readFile, rm, stat, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { build } from "esbuild";
-import { libraryItems } from "../registry/registry.ts";
+import { kindCounts, libraryItems } from "../registry/registry.ts";
 
 const ROOT = process.cwd();
 const OUT = path.join(ROOT, "public", "preview");
@@ -227,6 +227,10 @@ await writeFile(
     {
       generatedAt: new Date().toISOString(),
       count: Object.keys(index).length,
+      counts: {
+        total: Object.keys(index).length,
+        ...kindCounts,
+      },
       items: index,
     },
     null,
@@ -235,3 +239,8 @@ await writeFile(
 );
 
 console.log(`Preview built: ${Object.keys(index).length} items → public/preview`);
+const quantity = (count, singular, plural = `${singular}s`) =>
+  `${count} ${count === 1 ? singular : plural}`;
+console.log(
+  `Preview counts: ${quantity(kindCounts.component, "component")} · ${quantity(kindCounts.block, "block")} · ${quantity(kindCounts.screen, "screen")} · ${quantity(kindCounts.ai, "AI item", "AI items")}`,
+);

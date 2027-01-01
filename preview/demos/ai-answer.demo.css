@@ -1,0 +1,11 @@
+.ai-answer-demo {
+  box-sizing: border-box;
+  width: 100%;
+  height: 820px;
+  padding: 0;
+  background: transparent;
+}
+
+.ai-answer-demo > div[role="region"] {
+  height: 100%;
+}

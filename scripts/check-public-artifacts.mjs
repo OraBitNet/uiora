@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { readdir, readFile, stat } from "node:fs/promises";
 import path from "node:path";
 import { isDeepStrictEqual } from "node:util";
-import { libraryItems, registry } from "../registry/registry.ts";
+import { kindCounts, libraryItems, registry } from "../registry/registry.ts";
 
 const OUT = path.resolve("public/r");
 const PREVIEW = path.resolve("public/preview");
@@ -141,4 +141,6 @@ if (problems.length > 0) {
   console.error(`公开产物校验失败：\n${problems.map((problem) => `  - ${problem}`).join("\n")}`);
   process.exit(1);
 }
-console.log(`公开产物 OK：${names.length} 个条目，${visibleNames.length} 个预览，文件和哈希与源码一致。`);
+console.log(
+  `公开产物 OK：${names.length} 个条目，${visibleNames.length} 个预览（${kindCounts.component} 组件 / ${kindCounts.block} 区块 / ${kindCounts.screen} 屏幕 / ${kindCounts.ai} AI），文件和哈希与源码一致。`,
+);

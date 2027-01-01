@@ -36,4 +36,5 @@ async function loadKind(kind: RegistryKind): Promise<RegistryItem[]> {
 }
 
 export const registry = (await Promise.all(KIND_ORDER.map(loadKind))).flat();
-export const { getRegistryItem, componentItems, libraryItems } = registryViews(registry);
+export const { getRegistryItem, componentItems, libraryItems, kindCounts } =
+  registryViews(registry);
