@@ -89,10 +89,9 @@ describe("agent console", () => {
       />,
     );
 
-    expect(container.querySelector("canvas")).toHaveAttribute(
-      "data-active",
-      "true",
-    );
+    const canvas = container.querySelector("canvas");
+    expect(canvas).toHaveAttribute("data-active", "true");
+    expect(canvas).toHaveAttribute("aria-hidden", "true");
 
     rerender(
       <AgentConsole
@@ -101,10 +100,7 @@ describe("agent console", () => {
         status="done"
       />,
     );
-    expect(container.querySelector("canvas")).toHaveAttribute(
-      "data-active",
-      "false",
-    );
+    expect(canvas).toHaveAttribute("data-active", "false");
   });
 });
 

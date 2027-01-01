@@ -14,7 +14,6 @@ import { ChevronRight, Play, RotateCcw, Square } from "lucide-react";
 import {
   AnimatePresence,
   motion,
-  useInView,
   useReducedMotion,
 } from "motion/react";
 import { cx } from "../../lib/cx";
@@ -69,6 +68,19 @@ export interface AgentConsoleProps
 
 const DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
 const MATRIX_DOTS = Array.from({ length: 16 }, (_, index) => index);
+const EDGE_LIGHTS = [
+  { speed: 0.62, phase: 0.4, reach: 0.4, width: 0.17, height: 1 },
+  { speed: 0.43, phase: 2.5, reach: 0.44, width: 0.21, height: 0.82 },
+  { speed: 0.81, phase: 4.4, reach: 0.38, width: 0.12, height: 0.72 },
+] as const;
+
+const edgeFalloff = (value: number, width: number) =>
+  Math.exp(-(value * value) / (2 * width * width));
+
+const smoothstep = (value: number) => {
+  const clamped = Math.min(1, Math.max(0, value));
+  return clamped * clamped * (3 - 2 * clamped);
+};
 
 function MatrixDots({
   active,
@@ -138,20 +150,37 @@ function RollingNumber({
 function AgentEdge({
   active,
   reduced,
+  results,
 }: {
   active: boolean;
   reduced: boolean;
+  results: number;
 }) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const inView = useInView(canvasRef, { margin: "72px" });
-  const [visible, setVisible] = useState(true);
+  const activeRef = useRef(active);
+  const reducedRef = useRef(reduced);
+  const inViewRef = useRef(true);
+  const animationRef = useRef({
+    frame: 0,
+    level: 0,
+    time: 0,
+    last: 0,
+    pulses: [] as number[],
+    results,
+  });
+  const kickRef = useRef<() => void>(() => undefined);
+
+  activeRef.current = active;
+  reducedRef.current = reduced;
 
   useEffect(() => {
-    const update = () => setVisible(document.visibilityState !== "hidden");
-    update();
-    document.addEventListener("visibilitychange", update);
-    return () => document.removeEventListener("visibilitychange", update);
-  }, []);
+    const animation = animationRef.current;
+    if (results > animation.results && active && !reduced) {
+      animation.pulses.push(0);
+    }
+    animation.results = results;
+    kickRef.current();
+  }, [active, reduced, results]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -159,20 +188,8 @@ function AgentEdge({
     const context = canvas.getContext("2d");
     if (!context) return;
 
-    let frame = 0;
     let mounted = true;
-    const start = performance.now();
-    const stylesheet = getComputedStyle(canvas);
-    const colors = [
-      stylesheet.getPropertyValue("--edge-a").trim() ||
-        stylesheet.getPropertyValue("--link-accent").trim() ||
-        stylesheet.getPropertyValue("--accent").trim() ||
-        "oklch(54% 0.2 259)",
-      stylesheet.getPropertyValue("--edge-c").trim() || "oklch(70% 0.14 218)",
-      stylesheet.getPropertyValue("--edge-b").trim() || "oklch(60% 0.2 292)",
-    ];
-    const rowFade = [0.7, 0.8, 0.86, 0.9, 0.52] as const;
-    const dotVariation = [0.8, 0.65, 0.5, 0.35, 0.15] as const;
+    const animation = animationRef.current;
     const sampler = document.createElement("canvas");
     sampler.width = 1;
     sampler.height = 1;
@@ -185,192 +202,309 @@ function AgentEdge({
       const [red, green, blue] = sample.getImageData(0, 0, 1, 1).data;
       return [red ?? 0, green ?? 0, blue ?? 0] as const;
     };
-    const rgbColors = colors.map(toRgb);
-    const toRgba = (color: readonly number[], alpha: number) =>
-      `rgba(${color[0] ?? 0}, ${color[1] ?? 0}, ${color[2] ?? 0}, ${alpha})`;
-    let gridWidth = 0;
-    let dots: Array<{ x: number; y: number; row: number; seed: number }> = [];
-    let glowGradient: CanvasGradient | null = null;
-    let lineGradient: CanvasGradient | null = null;
+    let colors: ReadonlyArray<readonly [number, number, number]> = [
+      [80, 130, 255],
+      [116, 93, 230],
+      [91, 177, 224],
+    ];
+    let glow = 0.18;
+    let dots = 0.8;
+    let radius = 24;
+    let width = 0;
+    let ratio = 1;
 
-    const buildGrid = (width: number) => {
-      if (Math.abs(width - gridWidth) < 1) return;
-      gridWidth = width;
-      dots = [];
-      for (let row = 0; row < 5; row += 1) {
-        const offset = (row % 2) * 2.5;
-        for (let x = 3 + offset; x < width - 2; x += 5) {
-          dots.push({
-            x,
-            y: 5.5 + row * 5,
-            row,
-            seed: Math.abs(Math.sin((x + 1) * 12.9898 + (row + 1) * 78.233)),
-          });
-        }
-      }
-      const gradient = (
-        stops: Array<[number, string]>,
-      ) => {
-        const value = context.createLinearGradient(0, 0, width, 0);
-        for (const [position, color] of stops) {
-          value.addColorStop(position, color);
-        }
-        return value;
-      };
-      const glow = context.createLinearGradient(0, 0, width, 0);
-      glow.addColorStop(0, toRgba(rgbColors[1] ?? [0, 0, 0], 0));
-      glow.addColorStop(0.08, toRgba(rgbColors[1] ?? [0, 0, 0], 0.7));
-      glow.addColorStop(0.3, toRgba(rgbColors[1] ?? [0, 0, 0], 1));
-      glow.addColorStop(0.52, toRgba(rgbColors[2] ?? [0, 0, 0], 0.92));
-      glow.addColorStop(0.7, toRgba(rgbColors[0] ?? [0, 0, 0], 0.72));
-      glow.addColorStop(0.86, toRgba(rgbColors[1] ?? [0, 0, 0], 0.8));
-      glow.addColorStop(1, toRgba(rgbColors[1] ?? [0, 0, 0], 0));
-      glowGradient = glow;
-      lineGradient = gradient([
-        [0, "transparent"],
-        [0.08, colors[0] ?? colors[2] ?? "black"],
-        [0.34, colors[2] ?? colors[0] ?? "black"],
-        [0.58, colors[1] ?? colors[2] ?? "black"],
-        [0.8, colors[2] ?? colors[0] ?? "black"],
-        [0.96, colors[0] ?? colors[1] ?? "black"],
-        [1, "transparent"],
-      ]);
+    const readStyle = () => {
+      const stylesheet = getComputedStyle(canvas);
+      colors = [
+        toRgb(
+          stylesheet.getPropertyValue("--edge-a").trim() ||
+            stylesheet.getPropertyValue("--link-accent").trim() ||
+            stylesheet.getPropertyValue("--accent").trim() ||
+            "oklch(54% 0.2 259)",
+        ),
+        toRgb(
+          stylesheet.getPropertyValue("--edge-b").trim() ||
+            "oklch(60% 0.2 292)",
+        ),
+        toRgb(
+          stylesheet.getPropertyValue("--edge-c").trim() ||
+            "oklch(70% 0.14 218)",
+        ),
+      ];
+      glow = Number(stylesheet.getPropertyValue("--edge-glow")) || 0.18;
+      dots = Number(stylesheet.getPropertyValue("--edge-dots")) || 0.8;
+      radius =
+        Number.parseFloat(stylesheet.getPropertyValue("border-top-left-radius")) ||
+        24;
+    };
+
+    const resize = () => {
+      ratio = Math.min(2, window.devicePixelRatio || 1);
+      width = Math.max(1, canvas.clientWidth);
+      const height = Math.max(1, canvas.clientHeight);
+      canvas.width = Math.round(width * ratio);
+      canvas.height = Math.round(height * ratio);
+    };
+
+    const addStop = (
+      gradient: CanvasGradient,
+      position: number,
+      color: readonly number[],
+      alpha: number,
+    ) => {
+      gradient.addColorStop(
+        position,
+        `rgba(${color[0] ?? 0}, ${color[1] ?? 0}, ${color[2] ?? 0}, ${Math.min(1, alpha).toFixed(4)})`,
+      );
     };
 
     const paint = (now: number) => {
       if (!mounted) return;
-      const ratio = Math.min(2, window.devicePixelRatio || 1);
-      const width = Math.max(1, canvas.clientWidth);
-      const height = Math.max(1, canvas.clientHeight);
-      if (
-        canvas.width !== Math.round(width * ratio) ||
-        canvas.height !== Math.round(height * ratio)
-      ) {
-        canvas.width = Math.round(width * ratio);
-        canvas.height = Math.round(height * ratio);
+      animation.frame = 0;
+
+      const elapsed = animation.last
+        ? Math.min(0.05, (now - animation.last) / 1000)
+        : 0;
+      animation.last = now;
+      const target = activeRef.current && !reducedRef.current ? 1 : 0;
+
+      if (reducedRef.current) {
+        animation.level = target;
+        animation.time = 2.2;
+        animation.pulses = [];
+      } else {
+        animation.level +=
+          (target - animation.level) *
+          (1 - Math.exp(-elapsed * (activeRef.current ? 3.2 : 5)));
+        animation.time += elapsed;
+        animation.pulses = animation.pulses
+          .map((pulse) => pulse + elapsed / 0.95)
+          .filter((pulse) => pulse < 1);
       }
-      buildGrid(width);
+
+      const finished =
+        !activeRef.current &&
+        animation.level < 0.003 &&
+        animation.pulses.length === 0;
+      if (finished) animation.level = 0;
+
+      const height = Math.max(1, canvas.clientHeight);
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
+      context.globalAlpha = 1;
       context.clearRect(0, 0, width, height);
 
-      const elapsed = active && !reduced ? (now - start) / 1000 : 0;
-      const drift = elapsed * 16;
-      const centers = [
-        {
-          x: ((width * 0.16 + drift) % (width + 240)) - 120,
-          y: -2,
-          rx: Math.max(190, width * 0.34),
-          ry: 34,
-          color: rgbColors[0] ?? [0, 0, 0],
-        },
-        {
-          x: ((width * 0.5 - drift * 0.68 + width * 3) % (width + 220)) - 110,
-          y: 1,
-          rx: Math.max(175, width * 0.31),
-          ry: 31,
-          color: rgbColors[2] ?? [0, 0, 0],
-        },
-        {
-          x: ((width * 0.84 + drift * 0.48) % (width + 230)) - 115,
-          y: -4,
-          rx: Math.max(180, width * 0.32),
-          ry: 36,
-          color: rgbColors[1] ?? [0, 0, 0],
-        },
-      ];
+      if (animation.level >= 0.003 || animation.pulses.length > 0) {
+        const sampleEdge = (position: number) => {
+          let total = 0;
+          let red = 0;
+          let green = 0;
+          let blue = 0;
+          const accumulate = (weight: number, color: readonly number[]) => {
+            total += weight;
+            red += weight * (color[0] ?? 0);
+            green += weight * (color[1] ?? 0);
+            blue += weight * (color[2] ?? 0);
+          };
 
-      context.globalCompositeOperation = "source-over";
-      if (glowGradient) {
-        for (let y = 0; y < 31; y += 1) {
-          const fade = Math.max(0, 1 - y / 32);
-          context.globalAlpha = 0.22 * fade ** 1.35;
-          context.fillStyle = glowGradient;
-          context.fillRect(0, y, width, 1);
-        }
-      }
+          EDGE_LIGHTS.forEach((light, index) => {
+            accumulate(
+              animation.level *
+                light.height *
+                edgeFalloff(
+                  position -
+                    0.5 -
+                    light.reach *
+                      Math.sin(animation.time * light.speed + light.phase),
+                  light.width,
+                ),
+              colors[index] ?? colors[0] ?? [0, 0, 0],
+            );
+          });
 
-      for (const dot of dots) {
-        let maxWeight = 0;
-        let weightTotal = 0;
-        let dominantIndex = 0;
-        let red = 0;
-        let green = 0;
-        let blue = 0;
-        for (let index = 0; index < centers.length; index += 1) {
-          const center = centers[index];
-          if (!center) continue;
-          const dx = (dot.x - center.x) / center.rx;
-          const dy = (dot.y - center.y) / center.ry;
-          const weight = Math.exp(-(dx * dx + dy * dy) * 1.85);
-          if (weight > maxWeight) {
-            maxWeight = weight;
-            dominantIndex = index;
+          for (const pulse of animation.pulses) {
+            const center = 0.56 * (1 - (1 - pulse) ** 2.2);
+            accumulate(
+              1.25 *
+                (1 - pulse) ** 1.4 *
+                edgeFalloff(Math.abs(position - 0.5) - center, 0.045),
+              colors[2] ?? colors[0] ?? [0, 0, 0],
+            );
           }
-          weightTotal += weight;
-          red += center.color[0] * weight;
-          green += center.color[1] * weight;
-          blue += center.color[2] * weight;
-        }
-        const fallback = centers[0]?.color ?? [0, 0, 0];
-        if (weightTotal > 0) {
-          red /= weightTotal;
-          green /= weightTotal;
-          blue /= weightTotal;
-        } else {
-          [red, green, blue] = fallback;
-        }
-        const dominant = centers[dominantIndex]?.color ?? fallback;
-        red = dominant[0] * 0.78 + red * 0.22;
-        green = dominant[1] * 0.78 + green * 0.22;
-        blue = dominant[2] * 0.78 + blue * 0.22;
-        const strength = 0.08 + maxWeight * 0.92;
-        const rowAlpha = rowFade[dot.row] ?? 0.5;
-        const horizontal = Math.min(
-          1,
-          Math.max(0, (dot.x - 6) / 58),
-          Math.max(0, (width - dot.x - 6) / 58),
-        );
-        const alpha =
-          (0.55 + strength * 0.45) *
-          rowAlpha *
-          horizontal *
-          ((dotVariation[dot.row] ?? 0.45) +
-            (1 - (dotVariation[dot.row] ?? 0.45)) * dot.seed);
-        if (alpha < 0.008) continue;
-        const dotSize = 1.2 + strength * 0.85;
-        context.globalAlpha = Math.min(1, alpha);
-        context.fillStyle = `rgb(${Math.round(red)}, ${Math.round(green)}, ${Math.round(blue)})`;
-        context.fillRect(dot.x, dot.y, dotSize, dotSize);
-      }
 
-      if (lineGradient) {
-        context.globalAlpha = 0.9;
-        context.fillStyle = lineGradient;
-        context.fillRect(0, 1, width, 1.5);
+          const edge =
+            smoothstep((position - 0.015) / 0.11) *
+            smoothstep((0.985 - position) / 0.11);
+          const divisor = total || 1;
+          return {
+            value: Math.min(1.35, total) * edge,
+            color: [
+              Math.round(red / divisor),
+              Math.round(green / divisor),
+              Math.round(blue / divisor),
+            ] as const,
+          };
+        };
+
+        const edgeGradient = (strength: number) => {
+          const gradient = context.createLinearGradient(0, 0, width, 0);
+          for (let index = 0; index <= 48; index += 1) {
+            const position = index / 48;
+            const edge = sampleEdge(position);
+            addStop(gradient, position, edge.color, edge.value * strength);
+          }
+          return gradient;
+        };
+
+        context.fillStyle = edgeGradient(glow);
+        context.fillRect(0, 0, width, height);
+
+        const verticalFade = context.createLinearGradient(0, 0, 0, height);
+        verticalFade.addColorStop(0, "rgba(0, 0, 0, 1)");
+        verticalFade.addColorStop(0.12, "rgba(0, 0, 0, 0.62)");
+        verticalFade.addColorStop(0.35, "rgba(0, 0, 0, 0.24)");
+        verticalFade.addColorStop(0.65, "rgba(0, 0, 0, 0.06)");
+        verticalFade.addColorStop(1, "rgba(0, 0, 0, 0)");
+        context.globalCompositeOperation = "destination-in";
+        context.fillStyle = verticalFade;
+        context.fillRect(0, 0, width, height);
+        context.globalCompositeOperation = "source-over";
+
+        const columns = Math.max(1, Math.floor(width / 5));
+        const startX = Math.round((width - columns * 5 + 3) / 2);
+        for (let column = 0; column < columns; column += 1) {
+          const edge = sampleEdge((column + 0.5) / columns);
+          if (edge.value < 0.03) continue;
+          const intensity =
+            edge.value *
+            (0.42 +
+              0.75 *
+                (0.5 +
+                  0.5 *
+                    Math.sin(0.43 * column + 1.5 * animation.time) *
+                    Math.sin(0.17 * column - 0.9 * animation.time + 1)));
+          context.fillStyle = `rgb(${edge.color[0]}, ${edge.color[1]}, ${edge.color[2]})`;
+          for (let row = 0; row < 11; row += 1) {
+            const strength = intensity - row / 11 - 0.1;
+            if (strength <= 0.02) break;
+            context.globalAlpha =
+              Math.min(1, 1.15 * strength) *
+              (0.72 +
+                0.28 *
+                  Math.sin(
+                    12.99 * column + 78.23 * row + 2.4 * animation.time,
+                  )) *
+              dots *
+              (row > 3 ? 0.5 : 1);
+            context.fillRect(startX + column * 5, 5 + row * 5, 2, 2);
+          }
+        }
+
+        context.globalAlpha = 1;
+        context.strokeStyle = edgeGradient(1.1);
+        context.lineWidth = 1.5;
+        const arcRadius = Math.max(
+          1,
+          Math.min(radius, width / 2, height / 2),
+        );
+        context.beginPath();
+        context.arc(
+          arcRadius,
+          arcRadius,
+          arcRadius - 0.75,
+          1.1 * Math.PI,
+          1.5 * Math.PI,
+        );
+        context.arc(
+          width - arcRadius,
+          arcRadius,
+          arcRadius - 0.75,
+          1.5 * Math.PI,
+          1.9 * Math.PI,
+        );
+        context.stroke();
       }
 
       context.globalAlpha = 1;
       context.globalCompositeOperation = "source-over";
-      if (active && !reduced) frame = requestAnimationFrame(paint);
+      if (
+        !mounted ||
+        reducedRef.current ||
+        finished ||
+        !inViewRef.current ||
+        document.hidden
+      ) {
+        return;
+      }
+      animation.frame = requestAnimationFrame(paint);
     };
 
-    if (active && !reduced && inView && visible) {
-      frame = requestAnimationFrame(paint);
-    } else {
-      paint(performance.now());
-    }
+    const start = () => {
+      if (animation.frame || !inViewRef.current || document.hidden) return;
+      animation.frame = requestAnimationFrame(paint);
+    };
+
+    kickRef.current = start;
+    readStyle();
+    resize();
+    paint(performance.now());
+    start();
+
+    const resizeObserver =
+      typeof ResizeObserver === "undefined"
+        ? null
+        : new ResizeObserver(() => {
+            if (canvas.clientWidth === width) return;
+            cancelAnimationFrame(animation.frame);
+            animation.frame = 0;
+            readStyle();
+            resize();
+            paint(performance.now());
+            start();
+          });
+    resizeObserver?.observe(canvas);
+
+    const intersectionObserver =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver(([entry]) => {
+            inViewRef.current = entry?.isIntersecting ?? true;
+            if (inViewRef.current) start();
+          });
+    intersectionObserver?.observe(canvas);
+
+    const themeObserver = new MutationObserver(() => {
+      readStyle();
+      start();
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme", "data-accent", "class"],
+    });
+
+    const visibility = () => {
+      if (!document.hidden) start();
+    };
+    document.addEventListener("visibilitychange", visibility);
 
     return () => {
       mounted = false;
-      cancelAnimationFrame(frame);
+      cancelAnimationFrame(animation.frame);
+      animation.frame = 0;
+      resizeObserver?.disconnect();
+      intersectionObserver?.disconnect();
+      themeObserver.disconnect();
+      document.removeEventListener("visibilitychange", visibility);
+      kickRef.current = () => undefined;
     };
-  }, [active, inView, reduced, visible]);
+  }, []);
 
   return (
     <canvas
       ref={canvasRef}
       className={styles.edge}
       data-active={active ? "true" : "false"}
+      aria-hidden="true"
+      tabIndex={-1}
     />
   );
 }
@@ -510,6 +644,9 @@ export const AgentConsole = forwardRef<HTMLElement, AgentConsoleProps>(
     const completedCalls = steps.filter(
       (step) => step.type === "tool" && step.state === "done",
     ).length;
+    const settledCalls = steps.filter(
+      (step) => step.type === "tool" && step.state !== "running",
+    ).length;
     const lastStep = steps[steps.length - 1];
     const liveText = useMemo(() => {
       if (status === "stopped") return "Agent stopped. Resume when you are ready.";
@@ -558,7 +695,11 @@ export const AgentConsole = forwardRef<HTMLElement, AgentConsoleProps>(
         data-status={status}
       >
         <article className={styles.card}>
-          <AgentEdge active={status === "running"} reduced={reduced} />
+          <AgentEdge
+            active={status === "running"}
+            reduced={reduced}
+            results={settledCalls}
+          />
           <header className={styles.header}>
             <MatrixDots active={status === "running"} />
             <h2>{title}</h2>
