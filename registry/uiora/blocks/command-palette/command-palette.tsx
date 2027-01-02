@@ -17,6 +17,17 @@ const GLIDE_ROWS = 6;
 /** Rows fade out while the rest glide into their place; when the list snaps they leave at once so nothing overlaps the new rows. */
 const rowExit: Variants = { exit: (glide: boolean) => ({ opacity: 0, transition: glide ? leave : { duration: 0 } }) };
 
+function revealInList(list: HTMLElement | null, target: HTMLElement | null) {
+  if (!list || !target) return;
+  const viewport = list.getBoundingClientRect();
+  const row = target.getBoundingClientRect();
+  if (row.top < viewport.top) {
+    list.scrollTop += row.top - viewport.top;
+  } else if (row.bottom > viewport.bottom) {
+    list.scrollTop += row.bottom - viewport.bottom;
+  }
+}
+
 type Range = [start: number, end: number];
 interface Ranked { item: CommandItem; score: number; ranges: Range[]; order: number }
 
@@ -134,7 +145,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     const focusShortcut = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
-        inputRef.current?.focus();
+        inputRef.current?.focus({ preventScroll: true });
       }
     };
     document.addEventListener("keydown", focusShortcut);
@@ -170,7 +181,10 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
 
   useEffect(() => {
     if (!activeId) return;
-    document.getElementById(`${inputId}-${activeId}`)?.scrollIntoView({ block: "nearest" });
+    revealInList(
+      listRef.current,
+      document.getElementById(`${inputId}-${activeId}`),
+    );
   }, [activeId, inputId]);
 
   function choose(item: CommandItem) {
@@ -181,7 +195,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
     }
     setQuery("");
     setActiveIndex(null);
-    inputRef.current?.focus();
+    inputRef.current?.focus({ preventScroll: true });
   }
   function handleKeyDown(event: ReactKeyboardEvent<HTMLInputElement>) {
     if (["ArrowDown", "ArrowUp", "Home", "End"].includes(event.key)) keyboardMove.current = true;
@@ -205,7 +219,7 @@ export function CommandPalette({ items, placeholder = "Search commands", onSelec
       <label className={styles.visuallyHidden} htmlFor={inputId}>{label}</label>
       <input ref={inputRef} id={inputId} role="combobox" aria-autocomplete="list" aria-expanded="true" aria-controls={`${inputId}-results`} aria-activedescendant={activeId ? `${inputId}-${activeId}` : undefined} value={query} onChange={event => { setQuery(event.target.value); setActiveIndex(null); }} onKeyDown={handleKeyDown} placeholder={placeholder} autoComplete="off"/>
       <AnimatePresence mode="popLayout" initial={false}>
-        {query ? <motion.button key="clear" className={styles.clearButton} type="button" aria-label="Clear search" onClick={() => { setQuery(""); setActiveIndex(null); inputRef.current?.focus(); }} initial={reduced ? false : { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)`, transition: leave }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant } }}><X width={15} height={15} aria-hidden="true"/></motion.button> : null}
+        {query ? <motion.button key="clear" className={styles.clearButton} type="button" aria-label="Clear search" onClick={() => { setQuery(""); setActiveIndex(null); inputRef.current?.focus({ preventScroll: true }); }} initial={reduced ? false : { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)` }} animate={{ opacity: 1, scale: 1, filter: "blur(0px)" }} exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { opacity: 0, scale: .7, filter: `blur(${motionTokens.blur.subtle}px)`, transition: leave }} transition={reduced ? { duration: 0 } : { default: motionTokens.spring.snappy, opacity: { duration: motionTokens.duration.instant } }}><X width={15} height={15} aria-hidden="true"/></motion.button> : null}
       </AnimatePresence>
       {onClose ? <button className={styles.closeButton} type="button" aria-label="Close command palette" onClick={onClose}>Esc</button> : null}
       <kbd className={styles.commandKey}>⌘ K</kbd>

@@ -280,6 +280,22 @@ function resultMeta(result: SearchResult, teams: SearchTeam[]) {
   return `${result.ext}, ${result.pages ? `${result.pages} pages, ` : ""}${result.size}, ${teamLabel(teams, result.team)}`;
 }
 
+function revealInScroller(
+  scroller: HTMLElement | null,
+  target: HTMLElement | null,
+  topInset = 0,
+) {
+  if (!scroller || !target) return;
+  const viewport = scroller.getBoundingClientRect();
+  const row = target.getBoundingClientRect();
+  const visibleTop = viewport.top + topInset;
+  if (row.top < visibleTop) {
+    scroller.scrollTop += row.top - visibleTop;
+  } else if (row.bottom > viewport.bottom) {
+    scroller.scrollTop += row.bottom - viewport.bottom;
+  }
+}
+
 const peoplePhotos: Record<string, string> = {
   "andre williams": "/media/people/andre-williams.svg",
   "ava mitchell": "/media/people/ava-mitchell.svg",
@@ -493,7 +509,9 @@ function BottomSheet({
 
   useEffect(() => {
     if (!open) return;
-    const frame = window.requestAnimationFrame(() => sheetRef.current?.focus());
+    const frame = window.requestAnimationFrame(() =>
+      sheetRef.current?.focus({ preventScroll: true }),
+    );
     const previousOverflow = document.documentElement.style.overflow;
     document.documentElement.style.overflow = "hidden";
     const handleKeyDown = (event: globalThis.KeyboardEvent) => {
@@ -511,17 +529,17 @@ function BottomSheet({
       ].filter((element) => element.getClientRects().length > 0);
       if (nodes.length === 0) {
         event.preventDefault();
-        sheetRef.current?.focus();
+        sheetRef.current?.focus({ preventScroll: true });
         return;
       }
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
       if (event.shiftKey && (document.activeElement === first || document.activeElement === sheetRef.current)) {
         event.preventDefault();
-        last.focus();
+        last.focus({ preventScroll: true });
       } else if (!event.shiftKey && document.activeElement === last) {
         event.preventDefault();
-        first.focus();
+        first.focus({ preventScroll: true });
       }
     };
     document.addEventListener("keydown", handleKeyDown);
@@ -529,7 +547,9 @@ function BottomSheet({
       window.cancelAnimationFrame(frame);
       document.removeEventListener("keydown", handleKeyDown);
       document.documentElement.style.overflow = previousOverflow;
-      if (restoreFocus) window.requestAnimationFrame(() => restoreFocus.focus());
+      if (restoreFocus) {
+        window.requestAnimationFrame(() => restoreFocus.focus({ preventScroll: true }));
+      }
     };
   }, [open, restoreFocus]);
 
@@ -785,6 +805,8 @@ export function SearchResults({
   const id = useId();
   const reduce = useReducedMotion() ?? false;
   const rootRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLDivElement>(null);
+  const mainHeadRef = useRef<HTMLDivElement>(null);
   const queryRef = useRef<HTMLInputElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -981,8 +1003,17 @@ export function SearchResults({
 
   useEffect(() => {
     if (!activeId) return;
-    const node = document.getElementById(`${id}-r-${activeId}`);
-    node?.scrollIntoView({ block: "nearest" });
+    const scroller = mainRef.current;
+    const header = mainHeadRef.current;
+    const headerHeight =
+      scroller && header
+        ? Math.max(0, header.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top)
+        : 0;
+    revealInScroller(
+      scroller,
+      document.getElementById(`${id}-r-${activeId}`),
+      headerHeight,
+    );
   }, [activeId, id]);
 
   const activeResult = filteredResults.find((result) => result.id === activeId) ?? null;
@@ -1024,7 +1055,7 @@ export function SearchResults({
         const first = filteredResults[0];
         if (first) {
           setActiveId(first.id);
-          document.getElementById(`${id}-results`)?.focus();
+          document.getElementById(`${id}-results`)?.focus({ preventScroll: true });
         }
       }
       return;
@@ -1061,7 +1092,7 @@ export function SearchResults({
   const handleResultsKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     if (event.key === "Escape") {
       event.preventDefault();
-      queryRef.current?.focus();
+      queryRef.current?.focus({ preventScroll: true });
       return;
     }
     if (filteredResults.length === 0) return;
@@ -1073,7 +1104,7 @@ export function SearchResults({
     if (event.key === "ArrowUp" || event.key.toLowerCase() === "k") {
       event.preventDefault();
       if (activeIndex === 0) {
-        queryRef.current?.focus();
+        queryRef.current?.focus({ preventScroll: true });
       } else {
         moveResult(-1);
       }
@@ -1107,7 +1138,7 @@ export function SearchResults({
         return;
       }
       event.preventDefault();
-      queryRef.current?.focus();
+      queryRef.current?.focus({ preventScroll: true });
     };
     document.addEventListener("keydown", handleSlash);
     return () => document.removeEventListener("keydown", handleSlash);
@@ -1347,7 +1378,7 @@ export function SearchResults({
                       setFiltersOpen(false);
                       onSearch?.("");
                       scheduleLoading(() => setStatus("All results loaded"));
-                      queryRef.current?.focus();
+                      queryRef.current?.focus({ preventScroll: true });
                     }}
                   >
                     <X size={16} strokeWidth={1.75} aria-hidden="true" />
@@ -1453,8 +1484,8 @@ export function SearchResults({
           <aside className={styles.sidebar} aria-label="Filters">
             {renderFacets()}
           </aside>
-          <div className={styles.main}>
-            <div className={styles.mainHead}>
+          <div ref={mainRef} className={styles.main}>
+            <div ref={mainHeadRef} className={styles.mainHead}>
               <p className={styles.count}>
                 <span className={styles.countValue}>
                   <RollingNumber value={filteredResults.length} />
@@ -1494,7 +1525,7 @@ export function SearchResults({
                         setSort(SORT_OPTIONS[next].value);
                         const parent = event.currentTarget.parentElement;
                         const buttons = parent?.querySelectorAll<HTMLButtonElement>("button");
-                        buttons?.[next]?.focus();
+                        buttons?.[next]?.focus({ preventScroll: true });
                       }}
                     >
                       {sort === option.value ? (
